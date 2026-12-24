@@ -47,10 +47,14 @@ public final class UebersichtLader {
             u.schemaStand = text(z[3]);
         });
         teil(u, "Quellen", () -> {
-            for (Object[] z : a.zeilen("SELECT name, titel, art, verzeichnis, pfad, mdb_quellen.zustand(name),"
-                    + " mdb_quellen.hinweis(name) FROM mdb_v_quelle ORDER BY quelle_id")) {
+            // befund liefert Zustand und Hinweis aus einer Probe (seit Schema 0.3.1; vorher je eine Probe)
+            for (Object[] z : a.zeilen("SELECT name, titel, art, verzeichnis, pfad, mdb_quellen.befund(name)"
+                    + " FROM mdb_v_quelle ORDER BY quelle_id")) {
+                String befund = text(z[5]) == null ? "" : text(z[5]);
+                int strich = befund.indexOf('|');
+                String hinweis = strich < 0 || strich == befund.length() - 1 ? null : befund.substring(strich + 1);
                 u.quellen.add(new Uebersicht.Quelle(text(z[0]), text(z[1]), text(z[2]), text(z[3]), text(z[4]),
-                        text(z[5]), text(z[6])));
+                        strich < 0 ? befund : befund.substring(0, strich), hinweis));
             }
         });
         teil(u, "Mediatabellen", () -> tabellen(a, u));

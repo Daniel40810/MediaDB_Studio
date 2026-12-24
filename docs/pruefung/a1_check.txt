@@ -1,5 +1,5 @@
 MediaDB_Studio · A1 Check – Schema MEDIADB, Katalog der Quellen
-Lauf 24.12.2026 21:43:58 · Java 21.0.8 · MediaDB_Studio 0.0.3 (Stufe A3)
+Lauf 24.12.2026 22:43:30 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
   info    verbunden: MEDIADB @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
 
 == 1 Verbindung
@@ -10,9 +10,9 @@ Lauf 24.12.2026 21:43:58 · Java 21.0.8 · MediaDB_Studio 0.0.3 (Stufe A3)
   info    JDBC Oracle JDBC driver 23.26.2.0.0
 
 == 2 Schema
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – A3-1
-  ok      mdb_info.version – 0.3.0
-  info    Stufe A, Teilstufe A3 (A1 ist darin enthalten)
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – B2-1
+  ok      mdb_info.version – 0.3.1
+  info    Stufe A, Teilstufe B2 (A1 ist darin enthalten)
   ok      Tablespace von MEDIADB – MEDIADB_DATA
   ok      alle 11 Objekte von A1 sind da – MDB_QUELLE, MDB_QUELLE_SEQ, MDB_QUELLE_BIU, MDB_V_QUELLE, MDB_INFO, MDB_FEHLER, MDB_QUELLEN, MDB_DATEI
   ok      alle Objekte sind gültig
@@ -43,7 +43,7 @@ Lauf 24.12.2026 21:43:58 · Java 21.0.8 · MediaDB_Studio 0.0.3 (Stufe A3)
   ok      Art außer LESEN und SCHREIBEN wird abgelehnt (Prüfbedingung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_ART_CK) verletzt
   ok      Name in Kleinbuchstaben wird abgelehnt (Prüfbedingung, auch bei deutscher Sortierung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_NAME_CK) verletzt
   ok      derselbe Name zweimal wird abgelehnt (eindeutig) – ORA-00001: Unique Constraint (MEDIADB.MDB_QUELLE_NAME_UK) verletzt
-  ok      Trigger vergibt den Schlüssel, Vorgaben greifen (Art LESEN, angelegt_am) – quelle_id 10
+  ok      Trigger vergibt den Schlüssel, Vorgaben greifen (Art LESEN, angelegt_am) – quelle_id 16
   ok      Trigger setzt geaendert_am beim Ändern
 
 == 5 Quellen lesen
@@ -95,4 +95,4 @@ Lauf 24.12.2026 21:43:58 · Java 21.0.8 · MediaDB_Studio 0.0.3 (Stufe A3)
   ok      Katalog vorher = nachher – 6 Quellen: VIDEOS_ORD/MEDIADB_VIDEOS_ORD/LESEN, VIDEOS_CTX/MEDIADB_VIDEOS_CTX/LESEN, VIDEOS_GEOTIFF/MEDIADB_VIDEOS_GEOTIFF/LESEN, VIDEOS_ORADEV/MEDIADB_VIDEOS_ORADEV/LESEN, MEDIEN/MEDIADB_MEDIEN/SCHREIBEN, STANDBILDER/MEDIADB_STANDBILDER/LESEN
   info    ROLLBACK ausgeführt
 
-70 bestanden, 0 fehlgeschlagen, 8 Hinweise · 12255 ms
+70 bestanden, 0 fehlgeschlagen, 8 Hinweise · 10705 ms

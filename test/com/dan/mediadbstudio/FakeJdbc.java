@@ -104,14 +104,35 @@ final class FakeJdbc {
             new BigDecimal(0)}));
         antwort("FROM session_roles", (s, b) -> zeilen(new Object[] {new BigDecimal(1)}));
         antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"1.0.0"}));
+        // Modul Mediatabellen (B2): Katalog mit Spalten, DDL und DDL-Protokoll
+        antwort("mdb_tabellen.anzahl(name)", (s, b) -> zeilen(
+                new Object[] {"ERKLAERVIDEO", "Erklärvideos", null, "ANGELEGT", new BigDecimal(40)},
+                new Object[] {"FOTO", "Fotos", "Urlaubsbilder", "ENTWURF", new BigDecimal(0)}));
+        antwort("FROM mdb_spalte s JOIN", (s, b) -> zeilen(
+                spalte("ERKLAERVIDEO", "REIHE", "Reihe", "TEXT", 100, "J", null, 1, "ANGELEGT"),
+                spalte("ERKLAERVIDEO", "STAFFEL", "Staffel", "TEXT", 50, "N", null, 2, "ANGELEGT"),
+                spalte("ERKLAERVIDEO", "STAND", "Stand der App", "TEXT", 200, "N", null, 3, "ANGELEGT"),
+                spalte("ERKLAERVIDEO", "ERSTELLT", "Erstellt am", "DATUM", null, "N", null, 4, "ANGELEGT"),
+                spalte("FOTO", "ORT", "Aufnahmeort", "TEXT", 100, "N", null, 1, "ENTWURF"),
+                spalte("FOTO", "STIMMUNG", "Stimmung", "AUSWAHL", null, "N", "ruhig|stürmisch", 2, "ENTWURF")));
+        antwort("mdb_tabellen.ddl(", (s, b) -> zeilen(new Object[] {"CREATE TABLE " + String.valueOf(b.get(0))
+            .toLowerCase(Locale.ROOT) + " (\n  medium_id NUMBER(10) NOT NULL\n);"}));
+        antwort("FROM mdb_protokoll", (s, b) -> zeilen(new Object[] {"24.12.2026 21:42:46", "ANLEGEN", "OK",
+            "CREATE TABLE erklaervideo (medium_id NUMBER(10) NOT NULL)", null}));
         antwort("FROM user_segments", (s, b) -> zeilen(new Object[] {"MEDIADB_DATA", new BigDecimal(20_971_520L)}));
         antwort("FROM user_ts_quotas", (s, b) -> zeilen(new Object[] {"MEDIADB_DATA", new BigDecimal(-1)}));
         return this;
     }
 
+    private static Object[] spalte(String tabelle, String name, String titel, String art, Integer laenge, String pflicht,
+            String auswahl, int position, String zustand) {
+        return new Object[] {tabelle, name, titel, art, laenge == null ? null : new BigDecimal(laenge), pflicht, auswahl,
+            new BigDecimal(position), zustand};
+    }
+
     /** Eine Zeile aus {@code MDB_V_QUELLE} mit Zustand OK. */
     static Object[] quelle(String name, String art, String ordner) {
-        return new Object[] {name, "Quelle " + name, art, "MEDIADB_" + name, "C:\\NetBeansProjects\\" + ordner, "OK", null};
+        return new Object[] {name, "Quelle " + name, art, "MEDIADB_" + name, "C:\\NetBeansProjects\\" + ordner, "OK|"};
     }
 
     static List<Object[]> zeilen(Object[]... z) {

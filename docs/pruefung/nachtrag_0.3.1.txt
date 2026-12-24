@@ -1,0 +1,61 @@
+
+MediaDB_Studio - Schema MEDIADB - Nachtrag 0.3.1
+================================================
+vorher: MEDIADB 0.3.0
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 20 MEDIADB: Paket MDB_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 25 MEDIADB: Paket MDB_QUELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 33 MEDIADB: Paket MDB_TABELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== Neu uebersetzen, was ungueltig ist ===
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Ergebnis ===
+nachher: MEDIADB 0.3.1, Stand B2-1
+Mediatabellen im Katalog: 1 - unveraendert
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Nachtrag 0.3.1 abgeschlossen.
+Naechster Schritt: in NetBeans A1Check bis A3Check, B1Check und B2Check als MEDIADB.

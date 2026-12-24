@@ -1,0 +1,64 @@
+MediaDB_Studio · B2 Check – Mediatabellen gegen PDBORCL
+Lauf 24.12.2026 22:41:35 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema-Nachtrag 0.3.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – B2-1
+
+== 1 Schema-Nachtrag 0.3.1 (Fortsetzung)
+  ok      mdb_info.version – 0.3.1
+  ok      die neuen Unterprogramme sind da – MDB_QUELLEN.BEFUND, MDB_TABELLEN.SPALTE_AENDERN, MDB_TABELLEN.SPALTE_VERSCHIEBEN, MDB_TABELLEN.TITEL_AENDERN
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      befund = Zustand|Hinweis, für alle 6 Quellen
+
+== 2 Katalog lesen
+  ok      drei Anweisungen – 3
+  ok      Version gelesen, passt zu diesem Studio – 0.3.1
+  ok      Mediatabellen wie im Katalog – ERKLAERVIDEO:ANGELEGT
+  ok      ERKLAERVIDEO: eigene Spalten in ihrer Reihenfolge – REIHE, STAFFEL, STAND, ERSTELLT
+  ok      ERKLAERVIDEO: Zahl der Medien – 40
+
+== 3 Entwurf
+  ok      Entwurf im Katalog mit drei Spalten – ORT, WERTUNG, STIMMUNG
+  ok      derselbe Name noch einmal: ORA-20911 – ORA-20911: Die Mediatabelle B2CHECK steht schon im Katalog.
+  ok      Spalte geändert: Titel, Länge, Pflicht – Stelle bleibt – Aufnahmeort · Text, 50 Zeichen · true · 1
+  ok      Ändern in eine Auswahl ohne Werte: ORA-20914 – ORA-20914: Eine Spalte der Art AUSWAHL braucht ihre Werte, getrennt durch |.
+  ok      nach dem abgelehnten Ändern ist die Spalte, wie sie war – Spalte[name=ORT, titel=Aufnahmeort, art=TEXT, laenge=50, pflicht=true, auswahl=null, position=1, angelegt=false]
+  ok      unbekannte Spalte ändern: ORA-20915 – ORA-20915: Die Mediatabelle B2CHECK hat keine eigene Spalte GIBTSNICHT.
+  ok      STIMMUNG nach vorn – STIMMUNG, ORT, WERTUNG
+  ok      Stelle 99: ans Ende – ORT, WERTUNG, STIMMUNG
+  ok      an Stelle 2 – ORT, STIMMUNG, WERTUNG
+  ok      die Stellen sind lückenlos 1 bis 3 – 1, 2, 3
+  ok      Titel der Spalte und der Mediatabelle geändert, Beschreibung geleert – Wertung von 1 bis 5 · Prüftabelle für B2 · null
+  ok      Titel leer: ORA-20906 – ORA-20906: Die Mediatabelle B2CHECK braucht einen Titel von hoechstens 200 Zeichen.
+  ok      DDL-Vorschau: Spalten in der neuen Reihenfolge, ORT mit 50 Zeichen und Pflicht – ort@800 stimmung@847 wertung@969
+  ok      noch kein Objekt im Schema – 0
+
+== 4 Anlegen
+  ok      angelegt, leer, drei eigene Spalten – Mediatabelle[name=B2CHECK, titel=Prüftabelle für B2, beschreibung=null, zustand=ANGELEGT, medien=0, spalten=[Spalte[name=ORT, titel=Aufnahmeort, art=TEXT, laenge=50, pflicht=true, auswahl=null, position=1, angelegt=true], Spalte[name=STIMMUNG, titel=Stimmung, art=AUSWAHL, laenge=null, pflicht=true, auswahl=ruhig|stürmisch, position=2, angelegt=true], Spalte[name=WERTUNG, titel=Wertung von 1 bis 5, art=ZAHL, laenge=null, pflicht=false, auswahl=null, position=3, angelegt=true]]]
+  ok      eigene Spalten in der Tabelle in der Reihenfolge des Entwurfs – ORT, STIMMUNG, WERTUNG
+  ok      Art ändern nach dem Anlegen: ORA-20912 – ORA-20912: Die Mediatabelle B2CHECK ist angelegt: An der Spalte ORT laesst sich nur noch der Titel aendern.
+  ok      verschieben nach dem Anlegen: ORA-20912 – ORA-20912: Die Mediatabelle B2CHECK ist angelegt: Die Reihenfolge ihrer Spalten steht fest.
+  ok      Titel ändern geht weiter – Ort · Prüftabelle B2, angelegt · mit Beschreibung
+  ok      Spalte hinzugefügt: im Katalog und in der Tabelle – 4 · 1
+  ok      leere Spalte entfernt – 3 · 0
+  ok      DDL-Protokoll: jüngste Zeile zuerst, alles OK – 21 Zeilen, zuerst SICHT
+  ok      alle Objekte im Schema sind gültig – 0
+
+== 5 Entfernen
+  ok      ein Medium eingefügt – 1
+  ok      entfernen ohne „mit Daten“: ORA-20913 – ORA-20913: Die Mediatabelle B2CHECK enthaelt 1 Medien. Entfernen samt Inhalt nur mit p_mit_daten => 'J'. Dateien auf der Platte bleiben in jedem Fall.
+  ok      Spalte mit Wert entfernen: ORA-20913 – ORA-20913: Die Spalte ORT hat in 1 Medien einen Wert und bleibt deshalb stehen.
+  ok      mit Daten entfernt: nicht mehr im Katalog, kein Objekt, nichts im Papierkorb
+
+== 6 Startseite
+  ok      gelesen ohne Probleme – []
+  ok      Quellen mit Zustand, alle OK – 6 Quellen
+  info    Quellen gelesen in 555 ms (in B1 mit zwei Proben je Quelle: 1217 ms), Startseite zusammen 613 ms
+  ok      Schema passt zu diesem Studio – 0.3.1 · B2-1
+
+== 7 Nichts geblieben
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 68 Objekte
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+42 bestanden, 0 fehlgeschlagen, 2 Hinweise · 10155 ms

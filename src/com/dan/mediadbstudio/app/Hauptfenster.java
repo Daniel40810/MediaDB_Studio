@@ -21,6 +21,7 @@ import com.dan.mediadbstudio.oberflaeche.Statuszeile;
 import com.dan.mediadbstudio.protokoll.Protokoll;
 import com.dan.mediadbstudio.protokoll.ProtokollAnsicht;
 import com.dan.mediadbstudio.start.StartModul;
+import com.dan.mediadbstudio.tabellen.TabellenModul;
 import com.dan.mediadbstudio.start.Uebersicht;
 import com.dan.mediadbstudio.verbindung.PasswortAbfrage;
 import java.util.Arrays;
@@ -113,7 +114,7 @@ public final class Hauptfenster {
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
             if (!e.kennung().equals("start")) {
-                uebrige.put(e.kennung(), new GeplantesModul(e));
+                uebrige.put(e.kennung(), "tabellen".equals(e.kennung()) ? new TabellenModul() : new GeplantesModul(e));
             }
         }
         start = new StartModul(this::modulOeffnen, this::verbinden,

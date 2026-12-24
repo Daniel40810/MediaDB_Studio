@@ -70,6 +70,26 @@ CREATE OR REPLACE PACKAGE mdb_tabellen AUTHID DEFINER AS
                    p_pflicht VARCHAR2 DEFAULT 'N',
                    p_auswahl VARCHAR2 DEFAULT NULL);
 
+  -- Aendert Titel und Beschreibung einer Mediatabelle, im Entwurf wie danach (seit 0.3.1).
+  PROCEDURE titel_aendern(p_name         VARCHAR2,
+                          p_titel        VARCHAR2,
+                          p_beschreibung VARCHAR2 DEFAULT NULL);
+
+  -- Aendert eine eigene Spalte (seit 0.3.1). Ohne p_art nur den Titel - das geht
+  -- immer. Mit p_art gelten Art, Laenge, Pflicht und Auswahl wie angegeben - das
+  -- geht nur im Entwurf (sonst ORA-20912). Der Name bleibt.
+  PROCEDURE spalte_aendern(p_tabelle VARCHAR2,
+                           p_name    VARCHAR2,
+                           p_titel   VARCHAR2,
+                           p_art     VARCHAR2 DEFAULT NULL,
+                           p_laenge  NUMBER   DEFAULT NULL,
+                           p_pflicht VARCHAR2 DEFAULT NULL,
+                           p_auswahl VARCHAR2 DEFAULT NULL);
+
+  -- Setzt eine eigene Spalte im Entwurf an die Stelle p_position (1 = vorn);
+  -- die uebrigen ruecken auf (seit 0.3.1). Nach dem Anlegen ORA-20912.
+  PROCEDURE spalte_verschieben(p_tabelle VARCHAR2, p_name VARCHAR2, p_position NUMBER);
+
   -- Nimmt eine eigene Spalte weg: im Entwurf immer, bei einer angelegten
   -- Tabelle nur, solange die Spalte in keinem Medium einen Wert hat.
   PROCEDURE spalte_entfernen(p_tabelle VARCHAR2, p_name VARCHAR2);
@@ -654,6 +674,114 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
     COMMIT;
     sichten_neu(t.name);
   END spalte;
+
+  PROCEDURE titel_aendern(p_name         VARCHAR2,
+                          p_titel        VARCHAR2,
+                          p_beschreibung VARCHAR2 DEFAULT NULL) IS
+    t       mdb_mediatabelle%ROWTYPE := zeile(p_name);
+    l_titel VARCHAR2(4000) := TRIM(p_titel);
+  BEGIN
+    IF l_titel IS NULL OR LENGTH(l_titel) > 200 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_angabe_ungueltig,
+        'Die Mediatabelle ' || t.name || ' braucht einen Titel von hoechstens 200 Zeichen.');
+    END IF;
+    UPDATE mdb_mediatabelle
+       SET titel = l_titel,
+           beschreibung = SUBSTR(p_beschreibung, 1, 4000),
+           geaendert_am = SYSDATE
+     WHERE tabelle_id = t.tabelle_id;
+    COMMIT;
+  END titel_aendern;
+
+  -- Die eigene Spalte einer Mediatabelle. ORA-20915, wenn es sie nicht gibt.
+  FUNCTION spalte_von(p_tabelle mdb_mediatabelle%ROWTYPE, p_name VARCHAR2) RETURN mdb_spalte%ROWTYPE IS
+    s      mdb_spalte%ROWTYPE;
+    l_name VARCHAR2(200) := UPPER(TRIM(p_name));
+  BEGIN
+    SELECT *
+      INTO s
+      FROM mdb_spalte
+     WHERE tabelle_id = p_tabelle.tabelle_id
+       AND name = l_name;
+    RETURN s;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_spalte_unbekannt,
+        'Die Mediatabelle ' || p_tabelle.name || ' hat keine eigene Spalte ' || NVL(SUBSTR(l_name, 1, 60), '(leer)') || '.');
+  END spalte_von;
+
+  PROCEDURE spalte_aendern(p_tabelle VARCHAR2,
+                           p_name    VARCHAR2,
+                           p_titel   VARCHAR2,
+                           p_art     VARCHAR2 DEFAULT NULL,
+                           p_laenge  NUMBER   DEFAULT NULL,
+                           p_pflicht VARCHAR2 DEFAULT NULL,
+                           p_auswahl VARCHAR2 DEFAULT NULL) IS
+    t       mdb_mediatabelle%ROWTYPE := zeile(p_tabelle);
+    s       mdb_spalte%ROWTYPE := spalte_von(t, p_name);
+    l_titel VARCHAR2(4000) := TRIM(p_titel);
+  BEGIN
+    IF l_titel IS NULL OR LENGTH(l_titel) > 200 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_spalte_ungueltig,
+        'Die Spalte ' || s.name || ' braucht einen Titel von hoechstens 200 Zeichen.');
+    END IF;
+    IF p_art IS NULL THEN
+      UPDATE mdb_spalte SET titel = l_titel WHERE spalte_id = s.spalte_id;
+      COMMIT;
+      RETURN;
+    END IF;
+    IF t.zustand <> c_entwurf THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_zustand_falsch,
+        'Die Mediatabelle ' || t.name || ' ist angelegt: An der Spalte ' || s.name ||
+        ' laesst sich nur noch der Titel aendern.');
+    END IF;
+    -- im Entwurf: die Spalte neu vormerken, mit denselben Pruefungen wie beim ersten Mal
+    SAVEPOINT mdb_spalte_aendern;
+    DELETE FROM mdb_spalte WHERE spalte_id = s.spalte_id;
+    BEGIN
+      spalte(t.name, s.name, l_titel, p_art, p_laenge, NVL(p_pflicht, 'N'), p_auswahl);
+    EXCEPTION
+      WHEN OTHERS THEN
+        ROLLBACK TO mdb_spalte_aendern;
+        RAISE;
+    END;
+    UPDATE mdb_spalte
+       SET position = s.position
+     WHERE tabelle_id = t.tabelle_id
+       AND name = s.name;
+    COMMIT;
+  END spalte_aendern;
+
+  PROCEDURE spalte_verschieben(p_tabelle VARCHAR2, p_name VARCHAR2, p_position NUMBER) IS
+    t      mdb_mediatabelle%ROWTYPE := zeile(p_tabelle);
+    s      mdb_spalte%ROWTYPE := spalte_von(t, p_name);
+    n      PLS_INTEGER;
+    l_ziel PLS_INTEGER;
+    i      PLS_INTEGER := 0;
+  BEGIN
+    IF t.zustand <> c_entwurf THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_zustand_falsch,
+        'Die Mediatabelle ' || t.name || ' ist angelegt: Die Reihenfolge ihrer Spalten steht fest.');
+    END IF;
+    IF p_position IS NULL OR p_position <> TRUNC(p_position) THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_spalte_ungueltig, 'Die Stelle einer Spalte ist eine ganze Zahl ab 1.');
+    END IF;
+    SELECT COUNT(*) INTO n FROM mdb_spalte WHERE tabelle_id = t.tabelle_id;
+    l_ziel := GREATEST(1, LEAST(n, p_position));
+    FOR r IN (SELECT spalte_id
+                FROM mdb_spalte
+               WHERE tabelle_id = t.tabelle_id
+                 AND spalte_id <> s.spalte_id
+               ORDER BY position, spalte_id) LOOP
+      i := i + 1;
+      IF i = l_ziel THEN
+        i := i + 1;
+      END IF;
+      UPDATE mdb_spalte SET position = i WHERE spalte_id = r.spalte_id;
+    END LOOP;
+    UPDATE mdb_spalte SET position = l_ziel WHERE spalte_id = s.spalte_id;
+    COMMIT;
+  END spalte_verschieben;
 
   PROCEDURE spalte_entfernen(p_tabelle VARCHAR2, p_name VARCHAR2) IS
     t      mdb_mediatabelle%ROWTYPE := zeile(p_tabelle);

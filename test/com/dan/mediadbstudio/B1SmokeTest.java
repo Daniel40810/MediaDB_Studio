@@ -522,7 +522,7 @@ public final class B1SmokeTest {
 
         fake.mediadb().antwort("FROM mdb_v_quelle", (q, b) -> FakeJdbc.zeilen(
                 FakeJdbc.quelle("VIDEOS_ORD", "LESEN", "x"), new Object[] {"MEDIEN", "Eigene Medien", "SCHREIBEN",
-                    "MEDIADB_MEDIEN", "C:\\medien", "NICHT_BESCHREIBBAR", "Zugriff verweigert"}));
+                    "MEDIADB_MEDIEN", "C:\\medien", "NICHT_BESCHREIBBAR|Zugriff verweigert"}));
         Uebersicht zu = s.jetzt("Quelle gestört", a -> UebersichtLader.laden(a, s));
         List<Punkt> zuP = Umgebungscheck.pruefen(gut, zu);
         p.pruefe("gestörte Quelle: Fehler mit Zustand und Hinweis", punkt(zuP, "Quelle MEDIEN") == Ampel.FEHLER
@@ -612,7 +612,7 @@ public final class B1SmokeTest {
         p.gleich("Abschnitte der Modulleiste", Arrays.asList(Hauptfenster.ABSCHNITT_STUDIO),
                 h.modulleiste().abschnitte());
         long geplant = h.module().stream().filter(Modul::geplant).count();
-        p.pruefe("nur Start gebaut, sechs geplant", geplant == 6 && !h.modul("start").geplant(), geplant + " geplant");
+        p.pruefe("Start und Mediatabellen gebaut, fünf geplant", geplant == 5 && !h.modul("tabellen").geplant() && !h.modul("start").geplant(), geplant + " geplant");
 
         // Dock
         p.gleich("Mitte: Start", "[start]", kennungen(h.dock().ansichten(Zone.MITTE)));
@@ -625,15 +625,15 @@ public final class B1SmokeTest {
         p.gleich("Karte Medien ohne Verbindung", "–", start.karte("Medien").angezeigt());
         p.gleich("Umgebungscheck: Datenbank offen", Ampel.OFFEN, punkt(start.ampeln().punkte(), "Datenbank"));
         p.pruefe("Unterzeile: nicht verbunden", start.unterzeile().startsWith("Nicht verbunden"), start.unterzeile());
-        p.pruefe("sechs Kacheln, alle geplant", start.kacheln().size() == 6
-                && start.kacheln().stream().allMatch(Kachel::geplant), null);
+        p.pruefe("sechs Kacheln, fünf geplant", start.kacheln().size() == 6
+                && start.kacheln().stream().filter(Kachel::geplant).count() == 5, null);
         p.pruefe("Statuszeile: erwartetes Schema, nicht verbunden", h.statuszeile().schema().contains(Version.SCHEMA_ERWARTET + " erwartet")
                 && h.statuszeile().sitzung().isEmpty(), h.statuszeile().schema());
 
         // Module wechseln
-        SwingUtilities.invokeAndWait(() -> h.befehle().finde("modul.tabellen").ausfuehren());
-        p.pruefe("Befehl „Mediatabellen“ öffnet das Modul", vorn(h).equals("tabellen")
-                && "tabellen".equals(h.modulleiste().gewaehlt()) && h.statuszeile().meldung().contains("Stufe B2"),
+        SwingUtilities.invokeAndWait(() -> h.befehle().finde("modul.betrachter").ausfuehren());
+        p.pruefe("Befehl „Betrachter“ öffnet das Modul", vorn(h).equals("betrachter")
+                && "betrachter".equals(h.modulleiste().gewaehlt()) && h.statuszeile().meldung().contains("Stufe D"),
                 vorn(h) + " · " + h.statuszeile().meldung());
         SwingUtilities.invokeAndWait(() -> start.kacheln().stream().filter(k -> k.titel().equals("Bibliothek"))
                 .findFirst().get().klicken());
@@ -650,15 +650,15 @@ public final class B1SmokeTest {
         boolean[] verbraucht = new boolean[1];
         SwingUtilities.invokeAndWait(() -> {
             KeyEvent ke = new KeyEvent(h.frame().getRootPane(), KeyEvent.KEY_PRESSED, System.currentTimeMillis(),
-                    InputEvent.ALT_DOWN_MASK, KeyEvent.VK_2, KeyEvent.CHAR_UNDEFINED);
+                    InputEvent.ALT_DOWN_MASK, KeyEvent.VK_4, KeyEvent.CHAR_UNDEFINED);
             verbraucht[0] = h.tastenVerteiler().dispatchKeyEvent(ke);
         });
         if (verbraucht[0]) {
-            p.gleich("Alt+2 holt die Mediatabellen", "tabellen", vorn(h));
+            p.gleich("Alt+4 holt den Betrachter", "betrachter", vorn(h));
         } else {
-            p.info("Alt+2 nicht übernommen (das Fenster hatte keinen Fokus) – Taste nicht gewertet");
+            p.info("Alt+4 nicht übernommen (das Fenster hatte keinen Fokus) – Taste nicht gewertet");
         }
-        p.gleich("vier Module offen", "[start, tabellen, bibliothek, suche]", kennungen(h.dock().ansichten(Zone.MITTE)));
+        p.gleich("vier Module offen", "[start, betrachter, bibliothek, suche]", kennungen(h.dock().ansichten(Zone.MITTE)));
 
         // Verbinden (ohne Dialog: das Profil direkt, wie nach der Profilwahl)
         SwingUtilities.invokeAndWait(() -> h.modulOeffnen("start"));
@@ -754,7 +754,7 @@ public final class B1SmokeTest {
             h.frame().dispose();
         });
         Einstellungen gelesen = new Einstellungen(new File(heim, "fenster.properties"));
-        p.gleich("gemerkte Module", "tabellen,bibliothek,suche", gelesen.text("module.offen", null));
+        p.gleich("gemerkte Module", "bibliothek,betrachter,suche", gelesen.text("module.offen", null));
         p.gleich("gemerktes Thema", Thema.LABOR.schluessel(), gelesen.text("thema", null));
         Thema.NAUTIK.anwenden();
         SwingUtilities.invokeAndWait(() -> {
@@ -763,7 +763,7 @@ public final class B1SmokeTest {
         });
         Hauptfenster h2 = hf[0];
         Thread.sleep(500);
-        p.gleich("nach Neustart: Module wieder offen", "[start, tabellen, bibliothek, suche]",
+        p.gleich("nach Neustart: Module wieder offen", "[start, bibliothek, betrachter, suche]",
                 kennungen(h2.dock().ansichten(Zone.MITTE)));
         p.gleich("nach Neustart: Suche vorn", "suche", vorn(h2));
         p.gleich("nach Neustart: Thema Labor", Thema.LABOR, Thema.aktuell());

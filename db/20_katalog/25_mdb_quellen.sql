@@ -78,6 +78,10 @@ CREATE OR REPLACE PACKAGE mdb_quellen AUTHID DEFINER AS
   -- Wie pruefen, nur der Hinweis - auch aus SQL aufrufbar
   FUNCTION hinweis(p_name VARCHAR2) RETURN VARCHAR2;
 
+  -- Zustand und Hinweis aus einer einzigen Probe, getrennt durch |, z. B. "OK|" oder
+  -- "RECHT_FEHLT|Das Recht READ fehlt." (seit 0.3.1, fuer die Startseite des Studios)
+  FUNCTION befund(p_name VARCHAR2) RETURN VARCHAR2;
+
 END mdb_quellen;
 /
 SHOW ERRORS PACKAGE mediadb.mdb_quellen
@@ -331,6 +335,14 @@ CREATE OR REPLACE PACKAGE BODY mdb_quellen AS
     pruefen(p_name, l_zustand, l_hinweis);
     RETURN l_hinweis;
   END hinweis;
+
+  FUNCTION befund(p_name VARCHAR2) RETURN VARCHAR2 IS
+    l_zustand VARCHAR2(20);
+    l_hinweis VARCHAR2(4000);
+  BEGIN
+    pruefen(p_name, l_zustand, l_hinweis);
+    RETURN SUBSTR(l_zustand || '|' || REPLACE(l_hinweis, '|', '/'), 1, 4000);
+  END befund;
 
 END mdb_quellen;
 /

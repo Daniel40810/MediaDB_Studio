@@ -1,5 +1,5 @@
 MediaDB_Studio · B1 Check – Verbindung und Startübersicht gegen PDBORCL
-Lauf 24.12.2026 22:10:47 · Java 21.0.8 · MediaDB_Studio 0.1.0 (Stufe B1)
+Lauf 24.12.2026 22:42:52 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
   info    verbunden: MEDIADB@PDBORCL über jdbc:oracle:thin:@//localhost:1521/PDBORCL (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Verbindung über das Studio
@@ -14,11 +14,11 @@ Lauf 24.12.2026 22:10:47 · Java 21.0.8 · MediaDB_Studio 0.1.0 (Stufe B1)
 
 == 2 Startübersicht gegen eigene Abfragen
   ok      gelesen ohne Probleme – []
-  ok      auf dem Faden der Sitzung – mediadbstudio-db-B1_Check · 1384 ms
-  info    langsamste Anweisung beim ersten Lesen: 1217 ms · SELECT name, titel, art, verzeichnis, pfad, mdb_quellen.zustand(name), mdb_quellen.hinweis
-  ok      Schema-Version wie mdb_info.version – 0.3.0
-  ok      Schema-Stand wie mdb_info.stand – A3-1
-  ok      Schema passt zu diesem Studio – erwartet 0.3.0 (A3-1)
+  ok      auf dem Faden der Sitzung – mediadbstudio-db-B1_Check · 583 ms
+  info    langsamste Anweisung beim ersten Lesen: 529 ms · SELECT name, titel, art, verzeichnis, pfad, mdb_quellen.befund(name) FROM mdb_v_quelle ORD
+  ok      Schema-Version wie mdb_info.version – 0.3.1
+  ok      Schema-Stand wie mdb_info.stand – B2-1
+  ok      Schema passt zu diesem Studio – erwartet 0.3.1 (B2-1)
   ok      Quellen – 6
   ok      Quelle VIDEOS_ORD: Zustand wie mdb_quellen.zustand – OK
   ok      Quelle VIDEOS_CTX: Zustand wie mdb_quellen.zustand – OK
@@ -45,7 +45,7 @@ Lauf 24.12.2026 22:10:47 · Java 21.0.8 · MediaDB_Studio 0.1.0 (Stufe B1)
   ok      Java: OK – 21.0.8 (Oracle Corporation)
   ok      VLC: OK – C:\Program Files\VideoLAN\VLC
   ok      Sitzung: OK – MEDIADB@PDBORCL
-  ok      Schema MEDIADB: OK – Version 0.3.0, Stufe A (A3), Stand A3-1 wie erwartet
+  ok      Schema MEDIADB: OK – Version 0.3.1, Stufe A (B2), Stand B2-1 wie erwartet
   ok      Quelle VIDEOS_ORD: OK – nur lesen · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\docs\videos
   ok      Quelle VIDEOS_CTX: OK – nur lesen · C:\Users\Dan40810\Documents\NetBeansProjects\CTX_Studio\docs\videos
   ok      Quelle VIDEOS_GEOTIFF: OK – nur lesen · C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
@@ -60,21 +60,21 @@ Lauf 24.12.2026 22:10:47 · Java 21.0.8 · MediaDB_Studio 0.1.0 (Stufe B1)
 == 4 Protokoll
   ok      Anweisungen protokolliert: acht und zwei je angelegter Mediatabelle – 10
   ok      alle ohne Fehler, mit Dauer und Zeilen
-  info    Summe der Anweisungen 1153 ms, Übersicht 1164 ms
+  info    Summe der Anweisungen 550 ms, Übersicht 562 ms
   ok      SQL-Skript enthält die Anweisungen
   ok      Tagesdatei geschrieben – C:\Users\Dan40810\.mediadbstudio\protokoll\mediadbstudio-2026-12-24.log
 
 == 5 Abbrechen
-  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 818 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
-  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5003 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
-  info    SLEEP(5) endet nach 5003 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
+  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 746 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5004 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  info    SLEEP(5) endet nach 5004 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
   ok      Sitzung danach nutzbar – 1
 
 == 6 Nichts verändert
-  ok      Zählung vorher = nachher (Mediatabellen, Ladeläufe, DDL-Protokoll, Objekte) – 1 Mediatabellen, 1 Ladeläufe, 69 Zeilen DDL-Protokoll, 68 Objekte
+  ok      Zählung vorher = nachher (Mediatabellen, Ladeläufe, DDL-Protokoll, Objekte) – 1 Mediatabellen, 1 Ladeläufe, 98 Zeilen DDL-Protokoll, 68 Objekte
   ok      keine offene Transaktion in der Studio-Sitzung
 
 == 7 Trennen
   ok      Sitzung und Verbindung zu
 
-56 bestanden, 0 fehlgeschlagen, 6 Hinweise · 27428 ms
+56 bestanden, 0 fehlgeschlagen, 6 Hinweise · 14575 ms
