@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 24.12.2026 (Stufen 0 und A1 abgeschlossen; A2 geliefert und noch nicht gelaufen, Schema MEDIADB 0.2.0, siehe [pruefung/A2.md](pruefung/A2.md))
+Stand: 24.12.2026 (Stufen 0, A1 und A2 abgeschlossen; A3 geliefert, Schema MEDIADB 0.3.0, Prüfung steht aus, siehe [pruefung/A3.md](pruefung/A3.md))
 
 ## Ziel
 
@@ -158,9 +158,28 @@ Alle sieben wie empfohlen („Alle A“).
 
 Aufbau der erzeugten Tabellen und die Festlegungen dazu stehen in [pruefung/A2.md](pruefung/A2.md).
 
+## Entscheidungen zu A3 (24.12.2026)
+
+Alle neun wie empfohlen („Alle A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Woher die Dateinamen | der Aufrufer nennt sie; die Liste der 40 Textdateien steht im Ladeskript. Einen Ordner auflisten kommt erst in Stufe F |
+| 2 | Kennung | Quelle und `KENNUNG`, z. B. `VIDEOS_CTX/E01`; ohne `KENNUNG` der Dateiname |
+| 3 | Fassungen | `DATEI` ist die Hauptfassung „Original“, `DATEI_OHNE_STIMME` die Fassung „Ohne Stimme“ |
+| 4 | Erneutes Laden | unveränderte Textdatei wird übersprungen, eine geänderte aktualisiert das Medium und ersetzt die Marken; gelöscht wird nichts |
+| 5 | Fehler in einer Datei | überspringen, protokollieren, weitermachen |
+| 6 | Ladeprotokoll | `MDB_LADELAUF` und `MDB_LADEZEILE` |
+| 7 | BLOB-Probe | je Folge ein Standbild als dritte Fassung, aus der Quelle `STANDBILDER` (`medien\standbilder`) |
+| 8 | URL-Probe | an einer Folge eine vierte Fassung, die auf das Standbild im GitHub-Repo zeigt |
+| 9 | Laden der Probedaten | eigenes Skript `db/laden.sql`, als MEDIADB, wiederholbar |
+
+Der Lader, die Probedaten und die Festlegungen dazu stehen in [pruefung/A3.md](pruefung/A3.md).
+
 ## Offene Punkte
 
-1. **Woher kennt der Lader die Dateien eines Ordners (A3)?** Die Datenbank kann einen Ordner nicht auflisten. Entweder nennt das Studio die Dateinamen, oder ein kleines Java-Stück in der Datenbank listet sie auf. Gehört in den Plan zu A3.
+1. **Ordner auflisten (Stufe F):** Die Datenbank kann einen Ordner nicht auflisten. Der Lader bekommt die Dateinamen genannt (Entscheidung 1 zu A3); für den Abgleich mit den Ordnern nennt sie das Studio, das auf demselben Rechner läuft.
 2. **Unterordner einer Quelle:** `MDB_DATEI` nimmt vorerst nur Dateinamen ohne Ordneranteil.
-3. **Git:** Repo [Daniel40810/MediaDB_Studio](https://github.com/Daniel40810/MediaDB_Studio), Zweig mit „Initial commit“ vom 24.12.2026.
+3. **Git:** Repo [Daniel40810/MediaDB_Studio](https://github.com/Daniel40810/MediaDB_Studio), öffentlich, Zweig `main`. Die URL-Probe aus A3 zeigt auf `medien/standbilder` in diesem Repo.
 4. **FMediaPlayer** muss für Stufe D als Ordner eingebunden werden.
+5. **`ORDX_FORMATE`:** Dieses eine Recht kann SYSTEM nicht weitergeben (ORA-01720); MEDIADB hat 11 von 12 ORDX-Rechten. Gehört in den Plan zu Stufe E.

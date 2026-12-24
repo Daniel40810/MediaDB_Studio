@@ -1,13 +1,15 @@
 -- ===========================================================================
--- MediaDB_Studio - Schema MEDIADB 0.2.0 (Stufe A2) - Installation
+-- MediaDB_Studio - Schema MEDIADB 0.3.0 (Stufe A3) - Installation
 --
 -- Legt an: den Tablespace MEDIADB_DATA, den Benutzer MEDIADB mit seinen
--- Rechten, die fuenf Verzeichnisobjekte MEDIADB_* (vier Videoordner zum Lesen,
--- der Ordner medien zum Lesen und Schreiben) und den Katalog der Quellen
+-- Rechten, die sechs Verzeichnisobjekte MEDIADB_* (vier Videoordner und die
+-- Standbilder zum Lesen, der Ordner medien zum Lesen und Schreiben) und den Katalog der Quellen
 -- (Tabelle MDB_QUELLE, Sicht MDB_V_QUELLE, die Pakete MDB_INFO, MDB_FEHLER,
 -- MDB_QUELLEN und MDB_DATEI) und ab A2 den Tabellen-Generator (Tabellen
 -- MDB_MEDIATABELLE, MDB_SPALTE, MDB_PROTOKOLL, Sicht MDB_V_MEDIATABELLE, Paket
--- MDB_TABELLEN). Was in welcher Stufe dazukommt, steht in docs/KONZEPT.md.
+-- MDB_TABELLEN) und ab A3 den Lader (Tabellen MDB_LADELAUF, MDB_LADEZEILE,
+-- Pakete MDB_TEXT und MDB_LADEN). Was in welcher Stufe dazukommt, steht in
+-- docs/KONZEPT.md. Die Probedaten laedt danach db/laden.sql als MEDIADB.
 --
 -- Aufruf als SYSTEM (oder SYS AS SYSDBA) direkt in der PDB, aus dem
 -- Projektordner MediaDB_Studio:
@@ -40,7 +42,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT MediaDB_Studio - Schema MEDIADB 0.2.0 (Stufe A2) - Installation
+PROMPT MediaDB_Studio - Schema MEDIADB 0.3.0 (Stufe A3) - Installation
 PROMPT ================================================================
 PROMPT Ein vorhandener Benutzer MEDIADB, die Verzeichnisobjekte MEDIADB_* und der
 PROMPT Tablespace MEDIADB_DATA werden geloescht und neu angelegt - mit allen Mediatabellen.
@@ -55,7 +57,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL docs/pruefung/install.txt
 
 PROMPT
-PROMPT Start: Installation MEDIADB 0.2.0
+PROMPT Start: Installation MEDIADB 0.3.0
 SELECT USER AS angemeldet,
        SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
@@ -86,6 +88,11 @@ SET DEFINE OFF
 @db/30_generator/32_trigger.sql
 @db/30_generator/33_mdb_tabellen.sql
 @db/30_generator/34_sichten.sql
+@db/40_lader/40_sequenzen.sql
+@db/40_lader/41_tabellen.sql
+@db/40_lader/42_trigger.sql
+@db/40_lader/43_mdb_text.sql
+@db/40_lader/44_mdb_laden.sql
 
 PROMPT
 PROMPT === Neu uebersetzen, was ungueltig ist ===
@@ -107,8 +114,8 @@ END;
 @db/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation MEDIADB 0.2.0 abgeschlossen.
-PROMPT Naechster Schritt: in NetBeans A1Check und A2Check als MEDIADB.
+PROMPT Installation MEDIADB 0.3.0 abgeschlossen.
+PROMPT Naechster Schritt: als MEDIADB die Probedaten laden:  sqlplus mediadb@pdborcl  und  @db/laden.sql
 
 SPOOL OFF
 WHENEVER SQLERROR CONTINUE

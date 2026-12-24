@@ -1,8 +1,9 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1 / 28: Die fuenf Quellen eintragen
+-- MEDIADB - Stufe A1, A3 / 28: Die sechs Quellen eintragen
 --
 -- Vier Videoordner der Erklaervideos (nur lesen, Probedatei videos.json) und
--- der eigene Ordner medien (schreiben). Umlaute stehen als UNISTR, damit die
+-- der eigene Ordner medien (schreiben), ab A3 der Ordner der Standbilder (nur
+-- lesen). Umlaute stehen als UNISTR, damit die
 -- Skripte reines ASCII bleiben.
 -- Danach nennt der Lauf den Zustand jeder Quelle. Ein Zustand ungleich OK
 -- bricht die Installation nicht ab: Windows-Rechte lassen sich nachholen.
@@ -22,6 +23,8 @@ BEGIN
     'MEDIADB_VIDEOS_ORADEV', 'LESEN', 'videos.json', 'Oracle_Developer\docs\videos');
   mediadb.mdb_quellen.eintragen('MEDIEN', 'Eigene Medien von MediaDB_Studio',
     'MEDIADB_MEDIEN', 'SCHREIBEN', NULL, 'MediaDB_Studio\medien');
+  mediadb.mdb_quellen.eintragen('STANDBILDER', UNISTR('Standbilder der Erkl\00E4rvideos'),
+    'MEDIADB_STANDBILDER', 'LESEN', 'e01_ctx_rundgang.jpg', 'MediaDB_Studio\medien\standbilder');
   COMMIT;
 END;
 /

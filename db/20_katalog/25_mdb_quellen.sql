@@ -57,7 +57,8 @@ CREATE OR REPLACE PACKAGE mdb_quellen AUTHID DEFINER AS
                       p_probedatei  VARCHAR2 DEFAULT NULL,
                       p_bemerkung   VARCHAR2 DEFAULT NULL);
 
-  -- Nimmt eine Quelle aus dem Katalog. Das Verzeichnisobjekt bleibt. ORA-20901 unbekannt.
+  -- Nimmt eine Quelle aus dem Katalog. Das Verzeichnisobjekt bleibt. ORA-20901 unbekannt,
+  -- ORA-20908, solange Medien auf die Quelle verweisen.
   PROCEDURE austragen(p_name VARCHAR2);
 
   -- Name des Verzeichnisobjekts einer Quelle. ORA-20901 unbekannt.
@@ -185,10 +186,17 @@ CREATE OR REPLACE PACKAGE BODY mdb_quellen AS
   END eintragen;
 
   PROCEDURE austragen(p_name VARCHAR2) IS
-    q mdb_quelle%ROWTYPE := zeile(p_name);
+    q         mdb_quelle%ROWTYPE := zeile(p_name);
+    e_benutzt EXCEPTION;
+    PRAGMA EXCEPTION_INIT(e_benutzt, -2292);
   BEGIN
     DELETE FROM mdb_quelle
      WHERE quelle_id = q.quelle_id;
+  EXCEPTION
+    WHEN e_benutzt THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_quelle_benutzt,
+        'Die Quelle ' || q.name || ' wird noch von Medien benutzt (Beschreibung oder Fassung) und ' ||
+        'laesst sich deshalb nicht austragen.');
   END austragen;
 
   FUNCTION verzeichnis(p_name VARCHAR2) RETURN VARCHAR2 IS

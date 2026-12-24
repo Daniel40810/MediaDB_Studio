@@ -1,0 +1,118 @@
+MediaDB_Studio · A3 Check – Lader und Probedaten
+Lauf 24.12.2026 21:45:57 · Java 21.0.8 · MediaDB_Studio 0.0.3 (Stufe A3)
+  info    verbunden: MEDIADB @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
+
+== 1 Schema
+  ok      angemeldet als MEDIADB – MEDIADB
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – A3-1
+  ok      mdb_info.version – 0.3.0
+  ok      alle 10 Objekte des Laders sind da
+  ok      alle Objekte im Schema sind gültig
+  ok      Quelle STANDBILDER: Zustand OK – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien\standbilder
+  ok      Mediatabelle ERKLAERVIDEO ist angelegt
+
+== 2 Leser der Textdatei (mdb_text)
+  ok      ms: 0:08, 1:07, 1:02:03, abc, 1:7, leer – 8000 · 67000 · 3723000 · null · null · null
+  ok      VIDEOS_ORD: Kopfzeilen wie der Leser in Java – e06_studio_aehnliche_bilder.txt · 13 Kopfzeilen
+  ok      VIDEOS_ORD: Abschnitte und ihre Zeilenzahl – [KURZBESCHREIBUNG=2, KAPITEL=7, SCHRITTE=8, TASTEN=5, GESPROCHENER TEXT=11, SIEHE AUCH=2, NACHWEISE=5]
+  ok      VIDEOS_ORD: Sprungmarken (Kapitel und gesprochener Text) – 18 Marken
+  ok      VIDEOS_ORD: kopf('titel') und Abschnitt KURZBESCHREIBUNG – Ähnliche Bilder · Das Video zeigt die Suche nach ähnlichen Bildern: ein Suchbild wählen, die Merkmale gewichten, nach einer
+Farbe suchen, Fast-Dubletten finden und das Archiv als Bilderkarte ansehen.
+  ok      VIDEOS_CTX: Kopfzeilen wie der Leser in Java – e06_ctx_thesaurus.txt · 13 Kopfzeilen
+  ok      VIDEOS_CTX: Abschnitte und ihre Zeilenzahl – [KURZBESCHREIBUNG=2, KAPITEL=5, SCHRITTE=7, TASTEN=2, GESPROCHENER TEXT=9, SIEHE AUCH=3, NACHWEISE=6]
+  ok      VIDEOS_CTX: Sprungmarken (Kapitel und gesprochener Text) – 14 Marken
+  ok      VIDEOS_CTX: kopf('titel') und Abschnitt KURZBESCHREIBUNG – Thesaurus · Das Video zeigt im Modul „Thesaurus“ von CTX Studio die Begriffe rund um die Küste, sucht mit ihnen nach
+allen Arten von Schiffen auf einmal und ergänzt ein neues Wort.
+  ok      VIDEOS_GEOTIFF: Kopfzeilen wie der Leser in Java – e06_geotiff_messen_profil.txt · 13 Kopfzeilen
+  ok      VIDEOS_GEOTIFF: Abschnitte und ihre Zeilenzahl – [KURZBESCHREIBUNG=2, KAPITEL=5, SCHRITTE=7, TASTEN=9, GESPROCHENER TEXT=8, SIEHE AUCH=3, NACHWEISE=9]
+  ok      VIDEOS_GEOTIFF: Sprungmarken (Kapitel und gesprochener Text) – 13 Marken
+  ok      VIDEOS_GEOTIFF: kopf('titel') und Abschnitt KURZBESCHREIBUNG – Messen und Profil · Das Video misst einen Gletscher auf Spitzbergen: seine Länge, seinen Höhenverlauf 2009 und 1990
+und die Fläche in seinem Umriss. Am Ende wird daraus ein Ausschnitt.
+  ok      VIDEOS_ORADEV: Kopfzeilen wie der Leser in Java – e06_oracledev_spatial.txt · 13 Kopfzeilen
+  ok      VIDEOS_ORADEV: Abschnitte und ihre Zeilenzahl – [KURZBESCHREIBUNG=2, KAPITEL=5, SCHRITTE=8, TASTEN=3, GESPROCHENER TEXT=11, SIEHE AUCH=3, NACHWEISE=6]
+  ok      VIDEOS_ORADEV: Sprungmarken (Kapitel und gesprochener Text) – 16 Marken
+  ok      VIDEOS_ORADEV: kopf('titel') und Abschnitt KURZBESCHREIBUNG – Karte und Spatial · Das Video legt eine Tabelle mit Koordinaten auf die Karte und sucht alle Orte im Umkreis von 40 Kilometern um Kiel.
+Danach zeichnet es um jeden Ort einen Kreis von fünf Kilometern und holt die Karte näher.
+
+== 3 Probedaten gegen videos.json
+  ok      VIDEOS_ORD: 10 Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand, Datum, Textdatei mit SHA-256)
+  ok      VIDEOS_ORD: 20 Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json
+  ok      VIDEOS_ORD: Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json
+  ok      VIDEOS_ORD: Marken des gesprochenen Textes, je Folge so viele wie Zeilen in der Textdatei
+  ok      VIDEOS_CTX: 10 Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand, Datum, Textdatei mit SHA-256)
+  ok      VIDEOS_CTX: 20 Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json
+  ok      VIDEOS_CTX: Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json
+  ok      VIDEOS_CTX: Marken des gesprochenen Textes, je Folge so viele wie Zeilen in der Textdatei
+  ok      VIDEOS_GEOTIFF: 10 Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand, Datum, Textdatei mit SHA-256)
+  ok      VIDEOS_GEOTIFF: 20 Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json
+  ok      VIDEOS_GEOTIFF: Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json
+  ok      VIDEOS_GEOTIFF: Marken des gesprochenen Textes, je Folge so viele wie Zeilen in der Textdatei
+  ok      VIDEOS_ORADEV: 10 Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand, Datum, Textdatei mit SHA-256)
+  ok      VIDEOS_ORADEV: 20 Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json
+  ok      VIDEOS_ORADEV: Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json
+  ok      VIDEOS_ORADEV: Marken des gesprochenen Textes, je Folge so viele wie Zeilen in der Textdatei
+  ok      zusammen: Medien – 40
+  ok      zusammen: Fassungen je Speicherart – 80 BFILE, 40 BLOB, 1 URL
+  ok      zusammen: Kapitel – 252
+  info    Marken des gesprochenen Textes: 439 · Laufzeit zusammen 2732 s
+  ok      jedes Medium hat genau eine Hauptfassung – 40 · 40
+
+== 4 Standbilder als BLOB
+  ok      Standbilder als BLOB – 40
+  ok      jedes Standbild: Inhalt aus der Datenbank = Datei (Größe, SHA-256), als JPEG 640 × 360 dekodiert – 1,2 MB in der Datenbank
+
+== 5 URL-Probe
+  ok      eine Fassung als URL: Medium, Bezeichnung, Adresse, MIME-Typ, Dateiname, keine Quelle – VIDEOS_CTX/E01 · Standbild im Netz · https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/e01_ctx_rundgang.jpg · image/jpeg · e01_ctx_rundgang.jpg · leer
+  info    Adresse noch nicht erreichbar (HTTP 404) – das Standbild liegt erst nach dem Push im Repo
+
+== 6 Ladeprotokoll
+  ok      es gibt einen Ladelauf für ERKLAERVIDEO
+  info    letzter Lauf 1 vom 24.12.2026 21:42:46, 8 s: 40 geladen, 0 aktualisiert, 0 unverändert, 0 Fehler
+  ok      letzter Lauf ist beendet und ohne Fehler – FERTIG · 0
+  ok      letzter Lauf: 40 Dateien – 40
+  ok      je Datei eine Zeile im Protokoll, jede mit Kennung, 2 bis 4 Fassungen und Marken – 40 · 40
+  ok      Hinweis des Laders: die Kopfzeile FORMAT hat keine Spalte – Kopfzeilen ohne Spalte: FORMAT
+
+== 7 Lader im Kleinen (A3CHECK)
+  ok      medium: erstes Laden – GELADEN
+  ok      Medium: Kennung, Titel, Art, Schlagworte, Sprache, Dauer aus DAUER – MEDIEN/P1 · Prüfmedium Größe · BILD · Probe, Größe, Maß · de · 65000
+  ok      eigene Spalten: Text, Zahl mit Komma, deutsches Datum, Ja – Am Hafen · 4.5 · 2026-12-24 · J
+  ok      Beschreibung: Quelle, Datei, SHA-256 wie die Datei; der Text beginnt (hinter einem BOM) mit KENNUNG – MEDIEN · a3check_eins.txt · 7d01dd7b55ada861f3f12aee130c689d528857d34fbe96c1fdbcdc6375edb0ac · KENNUNG: P1
+  ok      Fassungen aus DATEI und DATEI_ZWEITE_ANSICHT – Original J BFILE a3check_bild.jpg image/jpeg 27148 062f7061f7cefa0ddb8e0bb98a735e8deb1100e0fb463c337d97af146a635366 | Zweite Ansicht N BFILE a3check_zwei.jpg image/jpeg 40988 212e4c3f7a2bb98a3e183058a83aae67fb5dcb86b972d9abb0fa7e9bc74e0b66
+  ok      Marken: Kapitel, Fortsetzungszeile, Zeit mit Stunden – KAPITEL 0 Anfang | KAPITEL 30000 Mitte | TEXT 1000 Erster Satz, der weitergeht. | TEXT 3723000 Später Satz.
+  ok      medium: noch einmal, Textdatei unverändert – UNVERAENDERT
+  ok      medium: nach Änderung der Textdatei – AKTUALISIERT
+  ok      geändertes Medium: Titel neu, Felder ohne Kopfzeile leer, Marken ersetzt, Fassungen geblieben – 1 · Prüfmedium, geändert · leer · 5 · N · KAPITEL 0 Anfang | KAPITEL 30000 Mitte | KAPITEL 50000 Schluss · 2
+  ok      Ladelauf: Zustand und Zahlen (geladen, aktualisiert, unverändert, Fehler) – FERTIG · 1 · 0 · 1 · 6
+  ok      Ladezeilen: Ergebnis je Datei mit der Fehlernummer – a3check_eins.txt UNVERAENDERT | a3check_fehlt.txt FEHLER ORA-20904 | a3check_ohne_datei.txt FEHLER ORA-20923 | a3check_falsche_zahl.txt FEHLER ORA-20922 | a3check_falsches_datum.txt FEHLER ORA-20922 | a3check_ohne_kopf.txt FEHLER ORA-20921 | a3check_ohne_kennung.txt GELADEN | a3check_eins.txt FEHLER ORA-20901
+  ok      gescheiterte Dateien hinterlassen kein Medium; ohne KENNUNG zählt der Dateiname – MEDIEN/P1, MEDIEN/a3check_ohne_kennung
+  ok      Hinweis im Protokoll: Kopfzeilen, zu denen es keine Spalte gibt – Kopfzeilen ohne Spalte: KAMERA, UNBEKANNT
+  ok      lade in einen beendeten Lauf: ORA-20920 – ORA-20920: Der Ladelauf 2 ist schon beendet.
+  ok      lade in einen unbekannten Lauf: ORA-20920 – ORA-20920: Den Ladelauf -1 gibt es nicht.
+  ok      medium in eine unbekannte Mediatabelle: ORA-20910 – ORA-20910: Die Mediatabelle GIBTSNICHT steht nicht im Katalog.
+  ok      medium in einen Entwurf: ORA-20912 – ORA-20912: Die Mediatabelle A3CHECK_E ist noch ein Entwurf - erst mdb_tabellen.anlegen.
+  ok      medium mit Fehler wirft und ändert nichts: ORA-20923 – ORA-20923: Die Datei a3check_gibt_es_nicht.jpg der Fassung "Original" gibt es in der Quelle MEDIEN nicht.
+  ok      einlagern: neue Fassung als BLOB – GELADEN
+  ok      einlagern: dieselbe Datei noch einmal – UNVERAENDERT
+  ok      einlagern: andere Datei unter derselben Bezeichnung – AKTUALISIERT
+  ok      eingelagerte Fassung: BLOB mit Größe und SHA-256 der Datei – BLOB · e01_geotiff_rundgang.jpg · image/jpeg · 40988 · 40988 · 212e4c3f7a2bb98a3e183058a83aae67fb5dcb86b972d9abb0fa7e9bc74e0b66 · leer
+  ok      einlagern über eine BFILE-Fassung: aus dem Verweis wird der Inhalt (Baustein fürs Umlagern) – AKTUALISIERT
+  ok      umgelagerte Fassung: BLOB, kein Verweis mehr, SHA-256 gleich – BLOB · leer · leer · 40988 · 212e4c3f7a2bb98a3e183058a83aae67fb5dcb86b972d9abb0fa7e9bc74e0b66
+  ok      medium: Textdatei noch einmal geändert – AKTUALISIERT
+  ok      danach: Original weiter BFILE, die umgelagerte Fassung und das Standbild weiter BLOB – Original BFILE | Zweite Ansicht BLOB | Standbild BLOB
+  ok      einlagern für ein unbekanntes Medium: ORA-20924 – ORA-20924: Die Mediatabelle A3CHECK hat kein Medium mit der Kennung MEDIEN/P9.
+  ok      einlagern einer Datei, die es nicht gibt: ORA-20904 – ORA-20904: Die Datei a3check_gibt_es_nicht.jpg gibt es in der Quelle MEDIEN nicht.
+  ok      einlagern ohne Bezeichnung: ORA-20925 – ORA-20925: Die Bezeichnung einer Fassung hat 1 bis 100 Zeichen.
+  ok      verweisen: neue Fassung als URL – GELADEN
+  ok      verweisen: dieselbe Adresse noch einmal – UNVERAENDERT
+  ok      URL-Fassung: Dateiname und MIME-Typ aus der Adresse – URL · hafen.png · image/png · leer · leer
+  ok      verweisen mit ftp://: ORA-20925 – ORA-20925: Eine Adresse beginnt mit http:// oder https://, hat keine Leerzeichen und hoechstens 2000 Zeichen: ftp://example.org/x.png
+  ok      verweisen mit Leerzeichen in der Adresse: ORA-20925 – ORA-20925: Eine Adresse beginnt mit http:// oder https://, hat keine Leerzeichen und hoechstens 2000 Zeichen: https://example.org/mein bild.png
+  ok      MIME-Typ und Art nach der Endung – video/mp4 · TON · DOKUMENT · BILD · application/octet-stream · SONSTIGES
+  ok      eine Quelle, auf die Medien verweisen, lässt sich nicht austragen: ORA-20908 – ORA-20908: Die Quelle MEDIEN wird noch von Medien benutzt (Beschreibung oder Fassung) und laesst sich deshalb nicht austragen.
+
+== 8 Nichts geblieben
+  ok      Katalog, Objekte und Probedaten vorher = nachher – 1 Mediatabellen · 68 Objekte · 1 Ladeläufe · 40 Medien · 121 Fassungen · 691 Marken
+  ok      keine Prüfdateien mehr im Ordner medien – []
+
+90 bestanden, 0 fehlgeschlagen, 4 Hinweise · 9918 ms

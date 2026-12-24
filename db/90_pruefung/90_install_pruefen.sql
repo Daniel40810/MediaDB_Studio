@@ -1,7 +1,7 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1, A2 / 90: Installation pruefen (als SYSTEM oder SYS)
+-- MEDIADB - Stufe A1 bis A3 / 90: Installation pruefen (als SYSTEM oder SYS)
 -- Zeigt, was angelegt wurde, und bricht mit Fehler ab, wenn Objekte ungueltig
--- sind, die Version nicht stimmt, eine der fuenf Quellen fehlt oder MEDIADB
+-- sind, die Version nicht stimmt, eine der sechs Quellen fehlt oder MEDIADB
 -- ein Recht auf einem Verzeichnisobjekt fehlt.
 -- ===========================================================================
 
@@ -103,19 +103,20 @@ BEGIN
     WHEN OTHERS THEN
       l_version := SUBSTR(SQLERRM, 1, 50);
   END;
-  melde(l_version = '0.2.0', 'mdb_info.version: ' || l_version);
+  melde(l_version = '0.3.0', 'mdb_info.version: ' || l_version);
 
   SELECT COUNT(*) INTO l_quellen
     FROM mediadb.mdb_quelle
-   WHERE name IN ('VIDEOS_ORD', 'VIDEOS_CTX', 'VIDEOS_GEOTIFF', 'VIDEOS_ORADEV', 'MEDIEN');
-  melde(l_quellen = 5, 'Quellen eingetragen: ' || l_quellen || ' von 5');
+   WHERE name IN ('VIDEOS_ORD', 'VIDEOS_CTX', 'VIDEOS_GEOTIFF', 'VIDEOS_ORADEV', 'MEDIEN', 'STANDBILDER');
+  melde(l_quellen = 6, 'Quellen eingetragen: ' || l_quellen || ' von 6');
 
   SELECT COUNT(*) INTO l_rechte
     FROM dba_tab_privs
    WHERE grantee = 'MEDIADB'
      AND ((table_name LIKE 'MEDIADB\_VIDEOS\_%' ESCAPE '\' AND privilege = 'READ')
+       OR (table_name = 'MEDIADB_STANDBILDER' AND privilege = 'READ')
        OR (table_name = 'MEDIADB_MEDIEN' AND privilege IN ('READ', 'WRITE')));
-  melde(l_rechte = 6, 'Rechte auf den Verzeichnisobjekten: ' || l_rechte || ' von 6');
+  melde(l_rechte = 7, 'Rechte auf den Verzeichnisobjekten: ' || l_rechte || ' von 7');
 
   SELECT COUNT(*) INTO l_rechte
     FROM dba_tab_privs

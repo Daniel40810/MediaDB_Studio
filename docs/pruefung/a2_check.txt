@@ -1,12 +1,12 @@
 MediaDB_Studio · A2 Check – Tabellen-Generator
-Lauf 24.12.2026 21:10:34 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
+Lauf 24.12.2026 21:45:02 · Java 21.0.8 · MediaDB_Studio 0.0.3 (Stufe A3)
   info    verbunden: MEDIADB @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
 
 == 1 Schema
   ok      angemeldet als MEDIADB – MEDIADB
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – A2-2
-  ok      mdb_info.version – 0.2.0
-  info    Stufe A, Teilstufe A2 · Sortierung der Sitzung (NLS_SORT): GERMAN
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – A3-1
+  ok      mdb_info.version – 0.3.0
+  info    Stufe A, Teilstufe A3 · Sortierung der Sitzung (NLS_SORT): GERMAN
   ok      alle 12 Objekte des Generators sind da
   ok      alle Objekte des Katalogs sind gültig
 
@@ -68,7 +68,7 @@ Lauf 24.12.2026 21:10:34 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
   ok      Marke vor dem Anfang: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_MARKE_AB_CK) verletzt
   ok      Sicht A2CHECK_V: Quelle, Zähler, eigene Spalte, Umlaut im Titel – VIDEOS_ORD · MEDIADB_VIDEOS_ORD · 3 · 2 · Rock'n'Roll · Prüfmedium Größe
   ok      BFILE aus A2CHECK_V (Beschreibung), gelesen über JDBC: SHA-256 wie die Datei – 47cb89388917af47b4ce56e666420e178e7bcce50f4fd1b50e94bba8efecdc24
-  ok      BFILE aus A2CHECK_FASSUNG_V (Film), gelesen über JDBC: SHA-256 wie die Datei – e01_studio_rundgang.mp4 · 22,9 MB in 123 ms
+  ok      BFILE aus A2CHECK_FASSUNG_V (Film), gelesen über JDBC: SHA-256 wie die Datei – e01_studio_rundgang.mp4 · 22,9 MB in 119 ms
   ok      Fassungen ohne Datei haben keinen BFILE-Wert – 2
   ok      Trigger setzt geaendert_am beim Ändern
   ok      anzahl nach dem Speichern – 1
@@ -95,8 +95,8 @@ Lauf 24.12.2026 21:10:34 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
   ok      ein Entwurf lässt sich ohne Weiteres entfernen – 0
 
 == 7 Nichts geblieben
-  ok      Katalog und Objekte vorher = nachher – 0 Mediatabellen · 0 Spalten · 33 Objekte
-  ok      Quellen aus A1 unberührt – 5
+  ok      Katalog und Objekte vorher = nachher – 1 Mediatabellen · 4 Spalten · 68 Objekte
+  ok      Quellen des Katalogs unberührt – 6
   info    neue Zeilen in MDB_PROTOKOLL: 29 (bleiben stehen)
 
-81 bestanden, 0 fehlgeschlagen, 3 Hinweise · 7457 ms
+81 bestanden, 0 fehlgeschlagen, 3 Hinweise · 7725 ms

@@ -1,0 +1,124 @@
+
+MediaDB_Studio - Probedaten laden (ERKLAERVIDEO)
+=================================================
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+ANGEMELDET
+--------------------------------------------------------------------------------------------------------------------------------
+VERSION
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STAND
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT
+-------------------
+MEDIADB
+0.3.0
+A3-1
+24.12.2026 21:42:46
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 50 Mediatabelle ERKLAERVIDEO ===
+ERKLAERVIDEO angelegt.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 51 Erklaerfolgen laden ===
+VIDEOS_ORD/E01      GELADEN        2 Fassungen  21 Marken    310 ms  e01_studio_rundgang.txt
+VIDEOS_ORD/E02      GELADEN        2 Fassungen  19 Marken    170 ms  e02_studio_verbinden.txt
+VIDEOS_ORD/E03      GELADEN        2 Fassungen  24 Marken    250 ms  e03_studio_archiv_stoebern.txt
+VIDEOS_ORD/E04      GELADEN        2 Fassungen  18 Marken    190 ms  e04_studio_medien_ansehen.txt
+VIDEOS_ORD/E05      GELADEN        2 Fassungen  20 Marken    170 ms  e05_studio_suche_karte.txt
+VIDEOS_ORD/E06      GELADEN        2 Fassungen  18 Marken    180 ms  e06_studio_aehnliche_bilder.txt
+VIDEOS_ORD/E07      GELADEN        2 Fassungen  18 Marken    180 ms  e07_studio_laden_exportieren.txt
+VIDEOS_ORD/E08      GELADEN        2 Fassungen  16 Marken    140 ms  e08_studio_werkstatt_metadaten.txt
+VIDEOS_ORD/E09      GELADEN        2 Fassungen  20 Marken    240 ms  e09_studio_labor_pruefstand.txt
+VIDEOS_ORD/E10      GELADEN        2 Fassungen  17 Marken    170 ms  e10_studio_migration_dashboard.txt
+VIDEOS_CTX/E01      GELADEN        2 Fassungen  20 Marken    230 ms  e01_ctx_rundgang.txt
+VIDEOS_CTX/E02      GELADEN        2 Fassungen  18 Marken    180 ms  e02_ctx_query_labor.txt
+VIDEOS_CTX/E03      GELADEN        2 Fassungen  18 Marken    180 ms  e03_ctx_index_anlegen.txt
+VIDEOS_CTX/E04      GELADEN        2 Fassungen  18 Marken    160 ms  e04_ctx_dokumente.txt
+VIDEOS_CTX/E05      GELADEN        2 Fassungen  17 Marken    160 ms  e05_ctx_preferences.txt
+VIDEOS_CTX/E06      GELADEN        2 Fassungen  14 Marken    130 ms  e06_ctx_thesaurus.txt
+VIDEOS_CTX/E07      GELADEN        2 Fassungen  15 Marken    200 ms  e07_ctx_index_pflegen.txt
+VIDEOS_CTX/E08      GELADEN        2 Fassungen  20 Marken    140 ms  e08_ctx_klassifikation.txt
+VIDEOS_CTX/E09      GELADEN        2 Fassungen  18 Marken    200 ms  e09_ctx_textanalyse.txt
+VIDEOS_CTX/E10      GELADEN        2 Fassungen  16 Marken    110 ms  e10_ctx_sql_konsole.txt
+VIDEOS_GEOTIFF/E01  GELADEN        2 Fassungen  19 Marken    190 ms  e01_geotiff_rundgang.txt
+VIDEOS_GEOTIFF/E02  GELADEN        2 Fassungen  20 Marken    200 ms  e02_geotiff_karte_gelaende.txt
+VIDEOS_GEOTIFF/E03  GELADEN        2 Fassungen  17 Marken    180 ms  e03_geotiff_farben_licht.txt
+VIDEOS_GEOTIFF/E04  GELADEN        2 Fassungen  15 Marken    150 ms  e04_geotiff_ebenen_projekt.txt
+VIDEOS_GEOTIFF/E05  GELADEN        2 Fassungen  15 Marken    200 ms  e05_geotiff_auswertung.txt
+VIDEOS_GEOTIFF/E06  GELADEN        2 Fassungen  13 Marken    160 ms  e06_geotiff_messen_profil.txt
+VIDEOS_GEOTIFF/E07  GELADEN        2 Fassungen  13 Marken    240 ms  e07_geotiff_export.txt
+VIDEOS_GEOTIFF/E08  GELADEN        2 Fassungen  14 Marken    150 ms  e08_geotiff_zwei_zeiten.txt
+VIDEOS_GEOTIFF/E09  GELADEN        2 Fassungen  16 Marken    140 ms  e09_geotiff_koordinaten.txt
+VIDEOS_GEOTIFF/E10  GELADEN        2 Fassungen  14 Marken    140 ms  e10_geotiff_oracle_georaster.txt
+VIDEOS_ORADEV/E01   GELADEN        2 Fassungen  17 Marken    100 ms  e01_oracledev_rundgang.txt
+VIDEOS_ORADEV/E02   GELADEN        2 Fassungen  18 Marken    180 ms  e02_oracledev_ansichten.txt
+VIDEOS_ORADEV/E03   GELADEN        2 Fassungen  18 Marken    180 ms  e03_oracledev_tabellen.txt
+VIDEOS_ORADEV/E04   GELADEN        2 Fassungen  19 Marken    140 ms  e04_oracledev_worksheet.txt
+VIDEOS_ORADEV/E05   GELADEN        2 Fassungen  17 Marken    120 ms  e05_oracledev_diagramme.txt
+VIDEOS_ORADEV/E06   GELADEN        2 Fassungen  16 Marken    250 ms  e06_oracledev_spatial.txt
+VIDEOS_ORADEV/E07   GELADEN        2 Fassungen  17 Marken    100 ms  e07_oracledev_powershell.txt
+VIDEOS_ORADEV/E08   GELADEN        2 Fassungen  16 Marken    180 ms  e08_oracledev_berichte.txt
+VIDEOS_ORADEV/E09   GELADEN        2 Fassungen  17 Marken    210 ms  e09_oracledev_plan_cockpit.txt
+VIDEOS_ORADEV/E10   GELADEN        2 Fassungen  15 Marken    200 ms  e10_oracledev_raster_vektor.txt
+Hinweis (40 Dateien): Kopfzeilen ohne Spalte: FORMAT
+Lauf 1: 40 geladen, 0 aktualisiert, 0 unveraendert, 0 Fehler
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 52 Standbilder einlagern ===
+Standbilder: 40 geladen, 0 aktualisiert, 0 unveraendert
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 53 URL-Probe ===
+VIDEOS_CTX/E01, Fassung "Standbild im Netz": GELADEN
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 59 Ergebnis ===
+
+REIHE                                        MEDIEN   SEKUNDEN  FASSUNGEN     MARKEN
+---------------------------------------- ---------- ---------- ---------- ----------
+CTX Studio - Erklärvideos                        10        664         31        174
+GeoTIFF Studio - Erklärvideos                    10        627         30        156
+Oracle_Developer - Erklärvideos                  10        715         30        170
+ORD_Studio - Erklärvideos                        10        727         30        191
+
+4 Zeilen ausgewählt.
+
+
+SPEIC  FASSUNGEN         MB
+----- ---------- ----------
+BFILE         80     1284,2
+BLOB          40        1,2
+URL            1
+
+3 Zeilen ausgewählt.
+
+
+ART            MARKEN
+---------- ----------
+KAPITEL           252
+TEXT              439
+
+2 Zeilen ausgewählt.
+
+40 Medien, Fassungen: 80 BFILE, 40 BLOB, 1 URL
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Probedaten geladen.
+Naechster Schritt: in NetBeans A1Check, A2Check und A3Check als MEDIADB.

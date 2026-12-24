@@ -1,5 +1,5 @@
 
-Start: Installation MEDIADB 0.2.0
+Start: Installation MEDIADB 0.3.0
 
 ANGEMELDET
 --------------------------------------------------------------------------------------------------------------------------------
@@ -9,7 +9,7 @@ ZEITPUNKT           PROJEKTORDNER
 ------------------- --------------------------------------------
 SYSTEM
 PDBORCL
-24.12.2026 21:08:48 C:\Users\Dan40810\Documents\NetBeansProjects
+24.12.2026 21:40:42 C:\Users\Dan40810\Documents\NetBeansProjects
 
 
 1 Zeile wurde ausgewählt.
@@ -79,6 +79,12 @@ Verzeichnis wurde erstellt.
 
 
 Verzeichnis wurde erstellt.
+
+
+Verzeichnis wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
 
 
 Benutzerzugriff (Grant) wurde erteilt.
@@ -209,6 +215,7 @@ VIDEOS_CTX      LESEN      OK                  C:\Users\Dan40810\Documents\NetBe
 VIDEOS_GEOTIFF  LESEN      OK                  C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
 VIDEOS_ORADEV   LESEN      OK                  C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
 MEDIEN          SCHREIBEN  OK                  C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+STANDBILDER     LESEN      OK                  C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien\standbilder
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -324,6 +331,91 @@ View wurde erstellt.
 Kommentar wurde angelegt.
 
 
+=== 40 MEDIADB: Sequenzen (Lader) ===
+
+Session wurde geändert.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+=== 41 MEDIADB: Tabellen (Lader) ===
+
+Session wurde geändert.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Index wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 42 MEDIADB: Trigger (Lader) ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+=== 43 MEDIADB: Paket MDB_TEXT ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 44 MEDIADB: Paket MDB_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
 === Neu uebersetzen, was ungueltig ist ===
 0 Objekte waren nach dem Anlegen ungueltig.
 
@@ -403,6 +495,9 @@ READ
 SYS                                                                                                                              MEDIADB_MEDIEN
 WRITE
 
+SYS                                                                                                                              MEDIADB_STANDBILDER
+READ
+
 SYS                                                                                                                              MEDIADB_VIDEOS_CTX
 READ
 
@@ -416,7 +511,7 @@ SYS                                                                             
 READ
 
 
-18 Zeilen ausgewählt.
+19 Zeilen ausgewählt.
 
 
 === 90.4 Tablespace ===
@@ -437,21 +532,22 @@ VIDEOS_CTX       MEDIADB_VIDEOS_CTX       LESEN      READ         C:\Users\Dan40
 VIDEOS_GEOTIFF   MEDIADB_VIDEOS_GEOTIFF   LESEN      READ         C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
 VIDEOS_ORADEV    MEDIADB_VIDEOS_ORADEV    LESEN      READ         C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
 MEDIEN           MEDIADB_MEDIEN           SCHREIBEN  READ, WRITE  C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+STANDBILDER      MEDIADB_STANDBILDER      LESEN      READ         C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien\standbilder
 
-5 Zeilen ausgewählt.
+6 Zeilen ausgewählt.
 
 
 === 90.6 Objekte ===
 
 OBJECT_TYPE                 ANZAHL  UNGUELTIG
 ----------------------- ---------- ----------
-INDEX                            9          0
+INDEX                           12          0
 LOB                              1          0
-PACKAGE                          5          0
-PACKAGE BODY                     4          0
-SEQUENCE                         4          0
-TABLE                            4          0
-TRIGGER                          4          0
+PACKAGE                          7          0
+PACKAGE BODY                     6          0
+SEQUENCE                         6          0
+TABLE                            6          0
+TRIGGER                          6          0
 VIEW                             2          0
 
 8 Zeilen ausgewählt.
@@ -459,13 +555,13 @@ VIEW                             2          0
 
 === 90.7 Ergebnis ===
 OK      ungueltige Objekte: 0
-OK      mdb_info.version: 0.2.0
-OK      Quellen eingetragen: 5 von 5
-OK      Rechte auf den Verzeichnisobjekten: 6 von 6
+OK      mdb_info.version: 0.3.0
+OK      Quellen eingetragen: 6 von 6
+OK      Rechte auf den Verzeichnisobjekten: 7 von 7
 OK      EXECUTE auf DBMS_CRYPTO
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
 
-Installation MEDIADB 0.2.0 abgeschlossen.
-Naechster Schritt: in NetBeans A1Check und A2Check als MEDIADB.
+Installation MEDIADB 0.3.0 abgeschlossen.
+Naechster Schritt: als MEDIADB die Probedaten laden:  sqlplus mediadb@pdborcl  und  @db/laden.sql

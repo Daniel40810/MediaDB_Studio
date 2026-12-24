@@ -1,7 +1,7 @@
 -- ===========================================================================
 -- MEDIADB - Stufe A1 / 20: Paket MDB_INFO, die Selbstauskunft des Schemas
 --
---   SELECT mdb_info.version FROM dual;      -- 0.2.0
+--   SELECT mdb_info.version FROM dual;      -- 0.3.0
 --
 -- Version, Stufe und Teilstufe des Schemas. MediaDB_Studio vergleicht die
 -- Version beim Verbinden mit der, die es erwartet.
@@ -15,21 +15,21 @@ ALTER SESSION SET CURRENT_SCHEMA = MEDIADB;
 
 CREATE OR REPLACE PACKAGE mdb_info AUTHID DEFINER AS
   -- Selbstauskunft des Schemas MEDIADB
-  c_version   CONSTANT VARCHAR2(20) := '0.2.0';
+  c_version   CONSTANT VARCHAR2(20) := '0.3.0';
   c_stufe     CONSTANT VARCHAR2(5)  := 'A';
-  c_teilstufe CONSTANT VARCHAR2(5)  := 'A2';
-  c_stand     CONSTANT VARCHAR2(20) := 'A2-2';
+  c_teilstufe CONSTANT VARCHAR2(5)  := 'A3';
+  c_stand     CONSTANT VARCHAR2(20) := 'A3-1';
 
-  -- Version des Schemas, z. B. 0.2.0
+  -- Version des Schemas, z. B. 0.3.0
   FUNCTION version RETURN VARCHAR2;
 
   -- Stufe laut Stufenplan (docs/KONZEPT.md), z. B. A
   FUNCTION stufe RETURN VARCHAR2;
 
-  -- Teilstufe, z. B. A2
+  -- Teilstufe, z. B. A3
   FUNCTION teilstufe RETURN VARCHAR2;
 
-  -- Stand der Skripte, aus denen das Schema installiert wurde, z. B. A2-2.
+  -- Stand der Skripte, aus denen das Schema installiert wurde, z. B. A3-1.
   -- Aendert sich mit jeder Lieferung, auch wenn die Version bleibt. Die
   -- Pruefklassen erkennen daran eine Datenbank, die aelter ist als die Skripte.
   FUNCTION stand RETURN VARCHAR2;

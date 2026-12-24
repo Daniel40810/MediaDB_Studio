@@ -1,5 +1,5 @@
 MediaDB_Studio · A1 Check – Schema MEDIADB, Katalog der Quellen
-Lauf 24.12.2026 21:09:53 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
+Lauf 24.12.2026 21:43:58 · Java 21.0.8 · MediaDB_Studio 0.0.3 (Stufe A3)
   info    verbunden: MEDIADB @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
 
 == 1 Verbindung
@@ -10,13 +10,13 @@ Lauf 24.12.2026 21:09:53 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
   info    JDBC Oracle JDBC driver 23.26.2.0.0
 
 == 2 Schema
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – A2-2
-  ok      mdb_info.version – 0.2.0
-  info    Stufe A, Teilstufe A2 (A1 ist darin enthalten)
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – A3-1
+  ok      mdb_info.version – 0.3.0
+  info    Stufe A, Teilstufe A3 (A1 ist darin enthalten)
   ok      Tablespace von MEDIADB – MEDIADB_DATA
   ok      alle 11 Objekte von A1 sind da – MDB_QUELLE, MDB_QUELLE_SEQ, MDB_QUELLE_BIU, MDB_V_QUELLE, MDB_INFO, MDB_FEHLER, MDB_QUELLEN, MDB_DATEI
   ok      alle Objekte sind gültig
-  info    darüber hinaus im Schema: [MDB_MEDIATABELLE (TABLE), MDB_MEDIATABELLE_BIU (TRIGGER), MDB_MEDIATABELLE_SEQ (SEQUENCE), MDB_PROTOKOLL (TABLE), MDB_PROTOKOLL_BI (TRIGGER), MDB_PROTOKOLL_SEQ (SEQUENCE), MDB_SPALTE (TABLE), MDB_SPALTE_BI (TRIGGER), MDB_SPALTE_SEQ (SEQUENCE), MDB_TABELLEN (PACKAGE), MDB_TABELLEN (PACKAGE BODY), MDB_V_MEDIATABELLE (VIEW), SYS_LOB0000129949C00005$$ (LOB)]
+  info    darüber hinaus im Schema: [ERKLAERVIDEO (TABLE), ERKLAERVIDEO_BIU (TRIGGER), ERKLAERVIDEO_FASSUNG (TABLE), ERKLAERVIDEO_FASSUNG_BIU (TRIGGER), ERKLAERVIDEO_FASSUNG_SEQ (SEQUENCE), ERKLAERVIDEO_FASSUNG_V (VIEW), ERKLAERVIDEO_MARKE (TABLE), ERKLAERVIDEO_MARKE_BI (TRIGGER), ERKLAERVIDEO_MARKE_SEQ (SEQUENCE), ERKLAERVIDEO_SEQ (SEQUENCE), ERKLAERVIDEO_V (VIEW), MDB_LADELAUF (TABLE), MDB_LADELAUF_BI (TRIGGER), MDB_LADELAUF_SEQ (SEQUENCE), MDB_LADEN (PACKAGE), MDB_LADEN (PACKAGE BODY), MDB_LADEZEILE (TABLE), MDB_LADEZEILE_BI (TRIGGER), MDB_LADEZEILE_SEQ (SEQUENCE), MDB_MEDIATABELLE (TABLE), MDB_MEDIATABELLE_BIU (TRIGGER), MDB_MEDIATABELLE_SEQ (SEQUENCE), MDB_PROTOKOLL (TABLE), MDB_PROTOKOLL_BI (TRIGGER), MDB_PROTOKOLL_SEQ (SEQUENCE), MDB_SPALTE (TABLE), MDB_SPALTE_BI (TRIGGER), MDB_SPALTE_SEQ (SEQUENCE), MDB_TABELLEN (PACKAGE), MDB_TABELLEN (PACKAGE BODY), MDB_TEXT (PACKAGE), MDB_TEXT (PACKAGE BODY), MDB_V_MEDIATABELLE (VIEW), SYS_LOB0000130010C00005$$ (LOB), SYS_LOB0000130036C00010$$ (LOB), SYS_LOB0000130041C00006$$ (LOB)]
 
 == 3 Rechte
   ok      Systemrechte für Tabellen, Sichten, Sequenzen, Trigger, Pakete, Typen – 7 Rechte in der Sitzung
@@ -27,7 +27,7 @@ Lauf 24.12.2026 21:09:53 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
   info    Rechte auf ORDX: 11 (ORD_DEMO hat 12; als SYSTEM installiert fehlt SELECT auf ORDX_FORMATE)
 
 == 4 Katalog der Quellen
-  ok      Quellen im Katalog – 5
+  ok      Quellen im Katalog – 6
   ok      VIDEOS_ORD: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Erklärvideos ORD_Studio · MEDIADB_VIDEOS_ORD · LESEN · videos.json · READ
   ok      VIDEOS_ORD: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\docs\videos
   ok      VIDEOS_CTX: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Erklärvideos CTX Studio · MEDIADB_VIDEOS_CTX · LESEN · videos.json · READ
@@ -38,10 +38,12 @@ Lauf 24.12.2026 21:09:53 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
   ok      VIDEOS_ORADEV: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
   ok      MEDIEN: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Eigene Medien von MediaDB_Studio · MEDIADB_MEDIEN · SCHREIBEN · null · READ, WRITE
   ok      MEDIEN: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+  ok      STANDBILDER: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Standbilder der Erklärvideos · MEDIADB_STANDBILDER · LESEN · e01_ctx_rundgang.jpg · READ
+  ok      STANDBILDER: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien\standbilder
   ok      Art außer LESEN und SCHREIBEN wird abgelehnt (Prüfbedingung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_ART_CK) verletzt
   ok      Name in Kleinbuchstaben wird abgelehnt (Prüfbedingung, auch bei deutscher Sortierung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_NAME_CK) verletzt
   ok      derselbe Name zweimal wird abgelehnt (eindeutig) – ORA-00001: Unique Constraint (MEDIADB.MDB_QUELLE_NAME_UK) verletzt
-  ok      Trigger vergibt den Schlüssel, Vorgaben greifen (Art LESEN, angelegt_am) – quelle_id 9
+  ok      Trigger vergibt den Schlüssel, Vorgaben greifen (Art LESEN, angelegt_am) – quelle_id 10
   ok      Trigger setzt geaendert_am beim Ändern
 
 == 5 Quellen lesen
@@ -65,6 +67,10 @@ Lauf 24.12.2026 21:09:53 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
   ok      VIDEOS_ORADEV: eine Datei, die es nicht gibt, ist nicht vorhanden – 0
   ok      VIDEOS_ORADEV: SHA-256 aus der Datenbank = Datei = videos.json – e01_oracledev_rundgang.txt · 7f3fabaee9b61062366c7c11464923f5e5702417781e5ed15a54c94c921de9a3
   ok      VIDEOS_ORADEV: Text aus der Datenbank Zeichen für Zeichen wie die Datei – 3073 Zeichen
+  ok      STANDBILDER: Zustand OK – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien\standbilder
+  ok      STANDBILDER: e01_ctx_rundgang.jpg vorhanden, Länge wie auf der Platte – 27148 Bytes
+  ok      STANDBILDER: eine Datei, die es nicht gibt, ist nicht vorhanden – 0
+  ok      STANDBILDER: SHA-256 der Probedatei aus der Datenbank = Datei – 062f7061f7cefa0ddb8e0bb98a735e8deb1100e0fb463c337d97af146a635366
 
 == 6 Quelle MEDIEN: Schreibprobe
   ok      Ordner medien im Projekt vorhanden – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
@@ -81,11 +87,12 @@ Lauf 24.12.2026 21:09:53 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
   ok      eintragen als SCHREIBEN ohne WRITE: ORA-20902 – ORA-20902: MEDIADB fehlt das Recht WRITE auf dem Verzeichnisobjekt MEDIADB_VIDEOS_ORD - als Quelle der Art SCHREIBEN laesst es sich so nicht eintragen.
   ok      eintragen, was schon eingetragen ist: ORA-20907 – ORA-20907: Die Quelle MEDIEN oder das Verzeichnisobjekt MEDIADB_MEDIEN ist schon eingetragen.
   ok      austragen einer unbekannten Quelle: ORA-20901 – ORA-20901: Die Quelle GIBTSNICHT ist nicht eingetragen.
-  ok      austragen (auch klein geschrieben): eine Quelle weniger – 4
-  ok      eintragen: wieder da, Name und Verzeichnisobjekt groß geschrieben, Zustand OK – VIDEOS_ORD · MEDIADB_VIDEOS_ORD · LESEN · OK
+  ok      austragen (auch klein geschrieben): eine Quelle weniger – 5
+  ok      eintragen: wieder da, Name und Verzeichnisobjekt groß geschrieben, Zustand OK – STANDBILDER · MEDIADB_STANDBILDER · LESEN · OK
+  ok      austragen einer Quelle, auf die Medien verweisen: ORA-20908 – ORA-20908: Die Quelle VIDEOS_ORD wird noch von Medien benutzt (Beschreibung oder Fassung) und laesst sich deshalb nicht austragen.
 
 == 8 Nichts verändert
-  ok      Katalog vorher = nachher – 5 Quellen: VIDEOS_ORD/MEDIADB_VIDEOS_ORD/LESEN, VIDEOS_CTX/MEDIADB_VIDEOS_CTX/LESEN, VIDEOS_GEOTIFF/MEDIADB_VIDEOS_GEOTIFF/LESEN, VIDEOS_ORADEV/MEDIADB_VIDEOS_ORADEV/LESEN, MEDIEN/MEDIADB_MEDIEN/SCHREIBEN
+  ok      Katalog vorher = nachher – 6 Quellen: VIDEOS_ORD/MEDIADB_VIDEOS_ORD/LESEN, VIDEOS_CTX/MEDIADB_VIDEOS_CTX/LESEN, VIDEOS_GEOTIFF/MEDIADB_VIDEOS_GEOTIFF/LESEN, VIDEOS_ORADEV/MEDIADB_VIDEOS_ORADEV/LESEN, MEDIEN/MEDIADB_MEDIEN/SCHREIBEN, STANDBILDER/MEDIADB_STANDBILDER/LESEN
   info    ROLLBACK ausgeführt
 
-63 bestanden, 0 fehlgeschlagen, 8 Hinweise · 11095 ms
+70 bestanden, 0 fehlgeschlagen, 8 Hinweise · 12255 ms

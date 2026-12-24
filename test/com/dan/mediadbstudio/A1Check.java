@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
  *   <li>Schema: Version, Tablespace, alle Objekte aus A1 da und gültig (spätere Stufen
  *       bringen weitere mit).</li>
  *   <li>Rechte: Systemrechte, CTXAPP, Kontingent, DBMS_CRYPTO, ORDX.</li>
- *   <li>Katalog: die fünf Quellen mit Verzeichnisobjekt, Art, Rechten und Ordner; die
+ *   <li>Katalog: die sechs Quellen mit Verzeichnisobjekt, Art, Rechten und Ordner; die
  *       Prüfbedingungen und der Trigger der Tabelle.</li>
  *   <li>Quellen lesen: Zustand, Probedatei, Länge, SHA-256 und Text je Videoordner – gegen
  *       die Dateien auf der Platte und gegen {@code videos.json}.</li>
@@ -38,6 +38,10 @@ import java.util.regex.Pattern;
  *   <li>Fehlerfälle: die Meldungen ORA-20901 bis ORA-20907; austragen und eintragen.</li>
  *   <li>Nichts verändert: Katalog vorher und nachher gleich, am Ende ROLLBACK.</li>
  * </ol>
+ *
+ * <p>Seit A3 gehört die Quelle STANDBILDER dazu (Ordner {@code medien/standbilder}). Sind die
+ * Probedaten geladen, verweisen Medien auf die Videoordner – der Check prüft dann auch, dass sich
+ * eine solche Quelle nicht austragen lässt (ORA-20908).</p>
  *
  * <p>Der Lauf ändert nichts Bleibendes: Schritt 6 legt über die Datenbank eine Probedatei im
  * Ordner {@code medien} an und löscht sie wieder; alles andere endet mit ROLLBACK.</p>
@@ -64,7 +68,9 @@ public final class A1Check {
             new Quelle("VIDEOS_ORADEV", "Erklärvideos Oracle_Developer", "MEDIADB_VIDEOS_ORADEV", "LESEN",
                     "videos.json", "READ", "../Oracle_Developer/docs/videos"),
             new Quelle("MEDIEN", "Eigene Medien von MediaDB_Studio", "MEDIADB_MEDIEN", "SCHREIBEN", null,
-                    "READ, WRITE", "medien"));
+                    "READ, WRITE", "medien"),
+            new Quelle("STANDBILDER", "Standbilder der Erklärvideos", "MEDIADB_STANDBILDER", "LESEN",
+                    "e01_ctx_rundgang.jpg", "READ", "medien/standbilder"));
 
     /** Was A1 im Schema anlegt: Name → Objektarten. */
     private static final Map<String, List<String>> OBJEKTE = new LinkedHashMap<>();
@@ -294,6 +300,16 @@ public final class A1Check {
                     probe.length() + " Bytes");
             p.gleich(q.name() + ": eine Datei, die es nicht gibt, ist nicht vorhanden", "0",
                     eins("SELECT mdb_datei.vorhanden(?, 'gibt_es_nicht.txt') FROM dual", q.name()));
+            if (!"videos.json".equals(q.probedatei())) {
+                // kein Videoordner: SHA-256 gegen die Datei, ohne Text und ohne videos.json
+                String hierBild;
+                try (InputStream in = new FileInputStream(probe)) {
+                    hierBild = sha(in);
+                }
+                p.gleich(q.name() + ": SHA-256 der Probedatei aus der Datenbank = Datei", hierBild,
+                        eins("SELECT mdb_datei.sha256(?, ?) FROM dual", q.name(), q.probedatei()));
+                continue;
+            }
 
             File[] texte = ordner.listFiles((d, n) -> n.endsWith(".txt"));
             if (texte == null || texte.length == 0) {
@@ -376,15 +392,31 @@ public final class A1Check {
         p.pruefe("austragen einer unbekannten Quelle: ORA-20901",
                 scheitert(20901, "BEGIN mdb_quellen.austragen('GIBTSNICHT'); END;"), letzte);
 
-        aendere("BEGIN mdb_quellen.austragen('videos_ord'); END;");
-        p.gleich("austragen (auch klein geschrieben): eine Quelle weniger", "4", eins("SELECT COUNT(*) FROM mdb_quelle"));
-        aendere("BEGIN mdb_quellen.eintragen('videos_ord', 'wieder da', 'mediadb_videos_ord', 'lesen',"
-                + " 'videos.json'); END;");
+        // seit A3 mit STANDBILDER: auf die Videoordner verweisen die Probedaten, auf diese Quelle nichts
+        aendere("BEGIN mdb_quellen.austragen('standbilder'); END;");
+        p.gleich("austragen (auch klein geschrieben): eine Quelle weniger", String.valueOf(QUELLEN.size() - 1),
+                eins("SELECT COUNT(*) FROM mdb_quelle"));
+        aendere("BEGIN mdb_quellen.eintragen('standbilder', 'wieder da', 'mediadb_standbilder', 'lesen',"
+                + " 'e01_ctx_rundgang.jpg'); END;");
         p.gleich("eintragen: wieder da, Name und Verzeichnisobjekt groß geschrieben, Zustand OK",
-                "VIDEOS_ORD · MEDIADB_VIDEOS_ORD · LESEN · OK",
+                "STANDBILDER · MEDIADB_STANDBILDER · LESEN · OK",
                 eins("SELECT name || ' · ' || verzeichnis || ' · ' || art || ' · ' || mdb_quellen.zustand(name)"
                         + " FROM mdb_quelle WHERE titel = 'wieder da'"));
         c.rollback();
+
+        String medien;
+        try {
+            medien = eins("SELECT COUNT(*) FROM erklaervideo");
+        } catch (SQLException x) {
+            medien = null;
+        }
+        if (medien == null || "0".equals(medien)) {
+            p.info("Probedaten noch nicht geladen – der Fall ORA-20908 (Quelle in Benutzung) entfällt");
+        } else {
+            p.pruefe("austragen einer Quelle, auf die Medien verweisen: ORA-20908",
+                    scheitert(20908, "BEGIN mdb_quellen.austragen('VIDEOS_ORD'); END;"), letzte);
+            c.rollback();
+        }
     }
 
     // ================================================================ Hilfen

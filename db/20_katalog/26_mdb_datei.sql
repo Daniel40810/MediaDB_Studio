@@ -42,6 +42,13 @@ CREATE OR REPLACE PACKAGE mdb_datei AUTHID DEFINER AS
   -- Inhalt einer Textdatei in UTF-8 als CLOB (temporaer, gilt fuer die Sitzung)
   FUNCTION text(p_quelle VARCHAR2, p_datei VARCHAR2) RETURN CLOB;
 
+  -- Inhalt einer Datei als BLOB (temporaer, gilt fuer die Sitzung) - zum
+  -- Einlagern (ab A3). Der Aufrufer gibt ihn mit DBMS_LOB.FREETEMPORARY frei.
+  FUNCTION inhalt(p_quelle VARCHAR2, p_datei VARCHAR2) RETURN BLOB;
+
+  -- SHA-256 eines Inhalts, 64 Hexziffern in Kleinbuchstaben
+  FUNCTION sha256(p_inhalt BLOB) RETURN VARCHAR2;
+
   -- Der BFILE-Zeiger aus Verzeichnisobjekt und Dateiname, NULL, wenn eines von
   -- beiden fehlt. Fuer die Sichten der Mediatabellen (X_V, X_FASSUNG_V, ab A2).
   FUNCTION verweis(p_verzeichnis VARCHAR2, p_datei VARCHAR2) RETURN BFILE;
@@ -178,6 +185,42 @@ CREATE OR REPLACE PACKAGE BODY mdb_datei AS
       uebersetze(l_code, l_meldung, p_quelle, p_datei);
       RAISE;
   END text;
+
+  FUNCTION inhalt(p_quelle VARCHAR2, p_datei VARCHAR2) RETURN BLOB IS
+    l_zeiger  BFILE;
+    l_inhalt  BLOB;
+    l_ziel    INTEGER := 1;
+    l_quelle  INTEGER := 1;
+    l_code    PLS_INTEGER;
+    l_meldung VARCHAR2(4000);
+  BEGIN
+    l_zeiger := zeiger_da(p_quelle, p_datei);
+    DBMS_LOB.CREATETEMPORARY(l_inhalt, TRUE, DBMS_LOB.SESSION);
+    IF DBMS_LOB.GETLENGTH(l_zeiger) > 0 THEN
+      DBMS_LOB.FILEOPEN(l_zeiger, DBMS_LOB.FILE_READONLY);
+      DBMS_LOB.LOADBLOBFROMFILE(l_inhalt, l_zeiger, DBMS_LOB.LOBMAXSIZE, l_ziel, l_quelle);
+      DBMS_LOB.FILECLOSE(l_zeiger);
+    END IF;
+    RETURN l_inhalt;
+  EXCEPTION
+    WHEN OTHERS THEN
+      l_code    := SQLCODE;
+      l_meldung := SQLERRM;
+      schliesse(l_zeiger);
+      uebersetze(l_code, l_meldung, p_quelle, p_datei);
+      RAISE;
+  END inhalt;
+
+  FUNCTION sha256(p_inhalt BLOB) RETURN VARCHAR2 IS
+  BEGIN
+    IF p_inhalt IS NULL THEN
+      RETURN NULL;
+    END IF;
+    IF DBMS_LOB.GETLENGTH(p_inhalt) = 0 THEN
+      RETURN c_sha256_leer;
+    END IF;
+    RETURN LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(p_inhalt, DBMS_CRYPTO.HASH_SH256)));
+  END sha256;
 
   FUNCTION verweis(p_verzeichnis VARCHAR2, p_datei VARCHAR2) RETURN BFILE IS
   BEGIN

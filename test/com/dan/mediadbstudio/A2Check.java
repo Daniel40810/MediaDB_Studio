@@ -89,7 +89,7 @@ public final class A2Check {
             p.abschnitt("7 Nichts geblieben");
             aufraeumen(false);
             p.gleich("Katalog und Objekte vorher = nachher", vorher, schnappschuss());
-            p.gleich("Quellen aus A1 unberührt", "5", eins("SELECT COUNT(*) FROM mdb_quelle"));
+            p.gleich("Quellen des Katalogs unberührt", "6", eins("SELECT COUNT(*) FROM mdb_quelle"));
             p.info("neue Zeilen in MDB_PROTOKOLL: " + eins("SELECT COUNT(*) FROM mdb_protokoll WHERE protokoll_id > ?",
                     protokollVorher) + " (bleiben stehen)");
         } catch (Throwable t) {

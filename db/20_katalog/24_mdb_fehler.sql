@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1, A2 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
+-- MEDIADB - Stufe A1 bis A3 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
 --
 -- MEDIADB meldet eigene Fehler im Bereich ORA-20900 bis ORA-20949 (ORDX nutzt
 -- 207xx, das Kuestenarchiv 208xx). Der Text nennt immer, was zu tun ist.
@@ -26,6 +26,8 @@ CREATE OR REPLACE PACKAGE mdb_fehler AUTHID DEFINER AS
   c_angabe_ungueltig   CONSTANT PLS_INTEGER := -20906;
   -- Name oder Verzeichnisobjekt ist schon als Quelle eingetragen
   c_schon_eingetragen  CONSTANT PLS_INTEGER := -20907;
+  -- Die Quelle wird noch von Medien benutzt und laesst sich nicht austragen
+  c_quelle_benutzt     CONSTANT PLS_INTEGER := -20908;
 
   -- Tabellen-Generator (Stufe A2)
   -- Die Mediatabelle steht nicht im Katalog
@@ -42,6 +44,20 @@ CREATE OR REPLACE PACKAGE mdb_fehler AUTHID DEFINER AS
   c_spalte_unbekannt   CONSTANT PLS_INTEGER := -20915;
   -- Eine DDL-Anweisung des Generators ist gescheitert (MDB_PROTOKOLL nennt sie)
   c_ddl_gescheitert    CONSTANT PLS_INTEGER := -20916;
+
+  -- Lader (Stufe A3)
+  -- Der Ladelauf ist unbekannt oder schon beendet
+  c_lauf_unbekannt     CONSTANT PLS_INTEGER := -20920;
+  -- Die Textdatei ist leer oder hat keine Kopfzeilen
+  c_text_ungueltig     CONSTANT PLS_INTEGER := -20921;
+  -- Der Wert einer Kopfzeile passt nicht zur Art der Spalte
+  c_wert_ungueltig     CONSTANT PLS_INTEGER := -20922;
+  -- Die Datei einer Fassung gibt es in der Quelle nicht
+  c_fassung_fehlt      CONSTANT PLS_INTEGER := -20923;
+  -- Die Mediatabelle hat kein Medium mit dieser Kennung
+  c_medium_unbekannt   CONSTANT PLS_INTEGER := -20924;
+  -- Bezeichnung oder Adresse einer Fassung ist ungueltig
+  c_fassung_ungueltig  CONSTANT PLS_INTEGER := -20925;
 END mdb_fehler;
 /
 SHOW ERRORS PACKAGE mediadb.mdb_fehler
