@@ -1,0 +1,150 @@
+# MediaDB_Studio – Konzept
+
+Stand: 24.12.2026 (Stufe 0 abgeschlossen; Stufe A1 geliefert und noch nicht gelaufen, siehe [pruefung/A1.md](pruefung/A1.md))
+
+## Ziel
+
+MediaDB_Studio verwaltet Mediendateien in Oracle: Bilder, Ton, Filme und Dokumente, jeweils mit einer Beschreibung als Textdatei. Ein Medium liegt wahlweise als BLOB in der Datenbank, als BFILE auf der Platte des Servers oder hinter einer URL. Das Studio legt Mediatabellen an, pflegt die Datensätze (anlegen, ändern, löschen), schreibt die Textdatei zum Medium, zeigt und spielt die Medien ab und sucht im Volltext. Eine Swing-Oberfläche im F-Style, im Zuschnitt wie ORD_Studio und CTX Studio.
+
+## Abgrenzung
+
+| Studio | Aufgabe |
+|---|---|
+| ORD_Studio | Schaufenster und Prüfstand für Oracle Multimedia und ORDX, mit dem festen Küstenarchiv |
+| CTX Studio | Werkzeug für Oracle Text: Indizes, Preferences, Abfragen |
+| **MediaDB_Studio** | Medienverwaltung für beliebige eigene Tabellen; ORDX und Oracle Text sind hier Hilfsmittel, nicht das Thema |
+
+## Ausgangslage (24.12.2026)
+
+- **MediaDB_Studio** ist ein leeres NetBeans-Gerüst (JDK 21) mit `FStyle.jar`, `Steuerhaus.jar` und `ojdbc11.jar` in `lib/`. `src/` ist leer, `test/` ist als Testordner eingetragen, eine Hauptklasse fehlt, Git gibt es nicht.
+- **Die drei Bibliotheken** sind Byte für Byte dieselben wie in ORD_Studio, CTX_Studio und Oracle_Developer (nur GeoTiffReader hat ein anderes `Steuerhaus.jar`). FStyle bringt `FFileChooser`, `FCodeEditor`, `FTable` und `fdal.text` mit.
+- **Probedaten** liegen in vier Projekten unter `docs/videos`: je 10 Folgen in zwei Fassungen (mit und ohne Stimme), dazu je Folge eine Textdatei und je Ordner eine `videos.json`.
+
+| Projekt | Filme | Texte | Größe | Laufzeit |
+|---|---|---|---|---|
+| ORD_Studio | 20 | 10 | 372 MB | 12:06 |
+| CTX_Studio | 20 | 10 | 325 MB | 11:03 |
+| GeoTiffReader | 20 | 10 | 336 MB | 10:26 |
+| Oracle_Developer | 20 | 10 | 314 MB | 11:54 |
+| **zusammen** | **80** | **40** | **1,35 GB** | **45:29** |
+
+- **Die Filme** sind MP4 mit H.264 (High) und AAC (LC, 48 kHz, Stereo), 1920 × 1080, 30 Bilder/s, rund 2,5 Mbit/s. Beide Fassungen einer Folge sind gleich lang.
+- **Die Textdateien** sind alle gleich gebaut (siehe „Die Textdatei“), UTF-8 ohne BOM, Zeilenende LF, 2,9 bis 4,1 KB.
+- **`videos.json`** nennt je Folge Titel, Staffel, Dauer, Maße, Schlagworte, Kapitel in Millisekunden und zu jeder der drei Dateien Größe und SHA-256. Alle 120 Prüfsummen stimmen mit den Dateien überein. Zusammen sind es 252 Kapitel.
+- **Der Filmabspieler von ORD_Studio** spielt nur Motion-JPEG, DIB und raw. Für H.264 braucht MediaDB_Studio einen anderen Weg (Entscheidung 9).
+- **Die Datenbank** (PDBORCL, 21.3, AL32UTF8) läuft auf demselben Rechner unter dem Windows-Konto `OracleHomeUser1`. Sie liest nur Ordner, an denen dieses Konto Rechte hat; an den vier Videoordnern hat es seit dem 24.12.2026 Leserecht. Das Schema MEDIADB ist frei. ORDX 1.0.0 und Oracle Text sind da und gültig; Rechte auf ORDX hat bisher nur ORD_DEMO, DBMS_CRYPTO ist nicht freigegeben.
+- **Tempo:** Über BFILE kommen 71,6 MB Film in 333 ms ins Studio und in 190 ms in einen BLOB.
+- **Wiedergabe:** VLC (64 Bit) ist installiert, FMediaPlayer bringt vlcj 4.7.3 und jna 5.15.0 mit.
+- **Neben dem Projekt** liegen laut Ordnerliste `FMediaPlayer`, `FMediaControl`, `FFileChooser`, `Steuerhaus` und `ORD_DEMO`. Sie sind in dieser Sitzung nicht eingebunden; ihren Inhalt kenne ich hier nur aus dem Konzept von ORD_Studio.
+
+### Vorlagen
+
+| Projekt | Was das Studio davon nimmt |
+|---|---|
+| ORD_Studio | Fensterhülle (FFrame, Steuerhaus), Modulleiste und Dock, Profile mit Passwort-Tresor, Protokoll, Betrachter für Bild, Ton und Dokument, Dateiwahl über FFileChooser, Prüfklassen `…SmokeTest` und `…Check` |
+| CTX Studio | Umgang mit Oracle Text: Index anlegen und pflegen, Query-Labor |
+| Oracle_Developer | Editor und Ergebnisraster (Pakete `editor`, `grid`) für die DDL-Vorschau |
+| FMediaPlayer | Wiedergabe über vlcj/VLC, Transportleiste, Suchleiste |
+
+Wie bei ORD_Studio werden Klassen kopiert und angepasst; ein gemeinsames JAR gibt es nicht.
+
+## Entscheidungen (24.12.2026)
+
+Alle zwölf wie empfohlen („1–12 A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Schema | eigenes Schema MEDIADB mit eigenem Tablespace |
+| 2 | Speicherarten | BLOB, BFILE und URL, je Fassung wählbar |
+| 3 | Mediatabellen | ein Assistent erzeugt sie nach festem Kern plus frei ergänzbaren Spalten und trägt sie in einen Katalog ein; die DDL steht vor dem Ausführen zur Ansicht da; Schlüssel über Sequence und Trigger |
+| 4 | Datenmodell | ein Medium hat mehrere Fassungen und eine Beschreibung |
+| 5 | Textdatei-Format | wie die vorhandenen `eNN_….txt`: Kopfzeilen und Abschnitte; im Studio als Formular plus Freitext |
+| 6 | Textdatei schreiben | über die Datenbank (UTL_FILE in das Verzeichnisobjekt) |
+| 7 | Volltext | der Text wird als CLOB geladen, das BFILE bleibt der Verweis auf die Quelle; der Oracle-Text-Index liegt auf dem CLOB |
+| 8 | Verzeichnisobjekte | ein Installationsskript legt sie einmalig als DBA an; das Studio nutzt nur vorhandene |
+| 9 | Wiedergabe von MP4 | vlcj/VLC wie im FMediaPlayer |
+| 10 | ORDSYS | Eigenschaften über ORDX, wenn ORDX da ist und MEDIADB es nutzen darf; sonst liest das Studio sie selbst |
+| 11 | Löschen | entfernt nur den Datensatz; Dateien bleiben liegen |
+| 12 | Probedaten | die 40 Folgen als BFILE, einige kleine Medien als BLOB, eine URL als Probe |
+
+## Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| Medium | das, was der Anwender meint: „Folge E03“, „Foto vom Leuchtturm“. Trägt Titel, Art, Schlagworte und die Beschreibung |
+| Fassung | eine Datei zu einem Medium, etwa „mit Stimme“ und „ohne Stimme“. Jede Fassung hat ihre Speicherart, Größe und Prüfsumme |
+| Speicherart | BLOB (Inhalt in der Datenbank), BFILE (Verzeichnisobjekt und Dateiname), URL (Adresse; das Studio holt den Inhalt selbst) |
+| Beschreibung | die Textdatei zum Medium: als BFILE verwiesen, als CLOB geladen, im Volltext durchsuchbar |
+| Quelle | ein Verzeichnisobjekt der Datenbank, in dem Medien und Textdateien liegen |
+| Mediatabelle | eine vom Assistenten angelegte Tabelle mit dem festen Kern und eigenen Spalten |
+| Katalog | das Verzeichnis der Mediatabellen und Quellen im Schema MEDIADB; daraus weiß das Studio, was es anzeigen und ändern kann |
+
+## Die Textdatei
+
+So sind alle 40 vorhandenen Beschreibungen gebaut; das Studio liest und schreibt dieses Format.
+
+**Kopfzeilen** (`NAME: Wert`, eine je Zeile, bis zur ersten Leerzeile):
+`KENNUNG`, `TITEL`, `REIHE`, `STAFFEL`, `DATEI`, `DATEI_OHNE_STIMME`, `DAUER`, `DAUER_S`, `FORMAT`, `SPRACHE`, `STAND`, `ERSTELLT`, `SCHLAGWORTE` (durch Komma getrennt).
+
+**Abschnitte** (`== NAME ==`, danach freier Text bis zum nächsten Abschnitt):
+`KURZBESCHREIBUNG`, `KAPITEL`, `SCHRITTE`, `TASTEN`, `GESPROCHENER TEXT`, `SIEHE AUCH`, `NACHWEISE`.
+
+`KAPITEL` und `GESPROCHENER TEXT` beginnen jede Zeile mit einer Zeitmarke (`0:42`). Daraus werden die Sprungmarken im Abspieler: Ein Treffer der Volltextsuche im gesprochenen Text führt auf die Sekunde genau in den Film.
+
+Für andere Medien als Erklärvideos gilt dasselbe Gerüst mit weniger Zeilen: Welche Kopfzeilen und Abschnitte Pflicht sind, legt der Plan zu Stufe A fest.
+
+## Festlegungen
+
+Diese folgen ORD_Studio; ändere sie, wenn du es anders willst.
+
+- Paket `com.dan.mediadbstudio`, Teilpakete je Modul, Namen deutsch.
+- Java 21 im Studio (FStyle.jar und Steuerhaus.jar sind Java-21-Klassen).
+- Lokale Ablage `~/.mediadbstudio/`.
+- Das Studio meldet sich als MEDIADB an. Was ein Verzeichnisobjekt anlegt oder Rechte vergibt, steht im Installationsskript und läuft einmalig als DBA.
+- Jede Stufe beginnt mit einem Plan samt Empfehlungen und endet mit Prüfklassen und einem Bericht in `docs/pruefung/`.
+
+## Stufenplan
+
+| Stufe | Inhalt |
+|---|---|
+| 0 | Konzept und Inventar: Dateien, Rechte, Verzeichnisobjekte, Lesezugriff des Datenbankdienstes, ORDX, Oracle Text, VLC |
+| A | Schema MEDIADB: Katalog, Tabellen-Generator, Laden in den drei Speicherarten, Probedaten |
+| B | Studio-Grundgerüst: Hülle, Verbindung, Tabellen-Assistent |
+| C | Bibliothek: Datensätze anlegen, ändern, löschen; Textdatei-Editor |
+| D | Betrachter und Wiedergabe mit Kapitelmarken |
+| E | Volltextsuche (Oracle Text) und Eigenschaften (ORDX) |
+| F | Abgleich mit den Ordnern, Umlagern zwischen den Speicherarten, Dashboard |
+
+## Entscheidungen zu Stufe A (24.12.2026)
+
+Alle elf wie empfohlen („Alle A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | drei Teilstufen mit je einem Check: A1 Schema, Katalog, Quellen · A2 Tabellen-Generator · A3 Lader und Probedaten |
+| 2 | Ablage der Skripte | im Projekt unter `db/` |
+| 3 | Tablespace | eigener `MEDIADB_DATA`, klein beginnend, wächst selbst |
+| 4 | Installieren | SQL-Skripte, als SYSTEM gestartet; ein vorhandenes MEDIADB wird gelöscht und neu angelegt |
+| 5 | SHA-256 in der Datenbank | über DBMS_CRYPTO; das Recht vergibt ein einmaliger kleiner Schritt als SYS |
+| 6 | Quellen | jede Quelle ist „nur lesen“ oder „schreiben“; die vier Videoordner nur lesen, dazu der eigene Ordner `MediaDB_Studio\medien` mit Änderungsrecht |
+| 7 | Aufbau einer Mediatabelle | drei Tabellen je Mediatabelle: Medien, Fassungen, Marken (Kapitel und gesprochener Text mit Zeit) |
+| 8 | Eigene Spalten | der Generator kennt feste Arten: Text, Zahl, Datum, Ja/Nein, Auswahl |
+| 9 | Quelle der Beschreibung | nur die Textdatei; `videos.json` dient der Prüfklasse als Sollwert |
+| 10 | Probedaten | Tabelle ERKLAERVIDEO: 40 Medien, 80 Fassungen als BFILE; als BLOB 40 Standbilder aus den Filmen; die URL-Probe wird in A3 festgelegt |
+| 11 | Git | eigenes Repo, von dir angelegt; Push nach jeder Teilstufe |
+
+Festlegungen dazu:
+
+- Pakete und Katalogtabellen beginnen mit `MDB_`, die Verzeichnisobjekte mit `MEDIADB_`.
+- Schlüssel aus Sequenz und Trigger.
+- MEDIADB bekommt CTXAPP und auf ORDX dieselben Rechte wie ORD_DEMO.
+- Eigene Fehler liegen im Bereich ORA-20900 bis ORA-20949 (ORDX nutzt 207xx, das Küstenarchiv 208xx).
+- Der Katalog prüft jede Quelle mit einem echten Dateizugriff (`mdb_quellen.zustand`) und nennt fehlende Windows-Rechte im Klartext.
+- Die Skripte sind gebaut wie die von ORD_DEMO: nummerierte Unterskripte, Start aus dem Projektordner, reines ASCII, Protokoll nach `docs/pruefung/`.
+
+## Offene Punkte
+
+1. **Woher kennt der Lader die Dateien eines Ordners (A3)?** Die Datenbank kann einen Ordner nicht auflisten. Entweder nennt das Studio die Dateinamen, oder ein kleines Java-Stück in der Datenbank listet sie auf. Gehört in den Plan zu A3.
+2. **Unterordner einer Quelle:** `MDB_DATEI` nimmt vorerst nur Dateinamen ohne Ordneranteil.
+3. **Git:** MediaDB_Studio hat noch kein Repo; `.gitignore` und `.gitattributes` liegen bereit.
+4. **FMediaPlayer** muss für Stufe D als Ordner eingebunden werden.

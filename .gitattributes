@@ -1,0 +1,10 @@
+# Binaerdateien nie umwandeln
+*.jar  binary
+*.png  binary
+*.jpg  binary
+*.gif  binary
+*.pdf  binary
+*.ico  binary
+*.mp4  binary
+# Windows-Skripte behalten CRLF
+*.cmd  text eol=crlf

@@ -1,0 +1,89 @@
+MediaDB_Studio · A1 Check – Schema MEDIADB, Katalog der Quellen
+Lauf 24.12.2026 20:35:54 · Java 21.0.8 · MediaDB_Studio 0.0.1 (Stufe A1)
+  info    verbunden: MEDIADB @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
+
+== 1 Verbindung
+  ok      angemeldet als MEDIADB – MEDIADB
+  ok      ohne DBA-Rolle – 0
+  info    Container PDBORCL
+  info    Oracle Database 21c Enterprise Edition Release 21.0.0.0.0 - Production Version 21.3.0.0.0
+  info    JDBC Oracle JDBC driver 23.26.2.0.0
+
+== 2 Schema
+  ok      mdb_info.version – 0.1.0
+  ok      mdb_info.stufe und teilstufe – A / A1
+  ok      Tablespace von MEDIADB – MEDIADB_DATA
+  ok      alle 11 Objekte von A1 sind da – MDB_QUELLE, MDB_QUELLE_SEQ, MDB_QUELLE_BIU, MDB_V_QUELLE, MDB_INFO, MDB_FEHLER, MDB_QUELLEN, MDB_DATEI
+  ok      alle Objekte sind gültig
+
+== 3 Rechte
+  ok      Systemrechte für Tabellen, Sichten, Sequenzen, Trigger, Pakete, Typen – 7 Rechte in der Sitzung
+  ok      Rolle CTXAPP (Oracle Text, Stufe E) – 1
+  ok      Kontingent auf MEDIADB_DATA unbegrenzt – -1
+  ok      EXECUTE auf DBMS_CRYPTO direkt erteilt – 1
+  ok      ORDX für MEDIADB aufrufbar (Entscheidung 10) – ORDX 1.0.0
+  info    Rechte auf ORDX: 11 (ORD_DEMO hat 12; als SYSTEM installiert fehlt SELECT auf ORDX_FORMATE)
+
+== 4 Katalog der Quellen
+  ok      Quellen im Katalog – 5
+  ok      VIDEOS_ORD: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Erklärvideos ORD_Studio · MEDIADB_VIDEOS_ORD · LESEN · videos.json · READ
+  ok      VIDEOS_ORD: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\docs\videos
+  ok      VIDEOS_CTX: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Erklärvideos CTX Studio · MEDIADB_VIDEOS_CTX · LESEN · videos.json · READ
+  ok      VIDEOS_CTX: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\CTX_Studio\docs\videos
+  ok      VIDEOS_GEOTIFF: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Erklärvideos GeoTIFF Studio · MEDIADB_VIDEOS_GEOTIFF · LESEN · videos.json · READ
+  ok      VIDEOS_GEOTIFF: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
+  ok      VIDEOS_ORADEV: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Erklärvideos Oracle_Developer · MEDIADB_VIDEOS_ORADEV · LESEN · videos.json · READ
+  ok      VIDEOS_ORADEV: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
+  ok      MEDIEN: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Eigene Medien von MediaDB_Studio · MEDIADB_MEDIEN · SCHREIBEN · null · READ, WRITE
+  ok      MEDIEN: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+  ok      Art außer LESEN und SCHREIBEN wird abgelehnt (Prüfbedingung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_ART_CK) verletzt
+  ok      Name in Kleinbuchstaben wird abgelehnt (Prüfbedingung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_NAME_CK) verletzt
+  ok      derselbe Name zweimal wird abgelehnt (eindeutig) – ORA-00001: Unique Constraint (MEDIADB.MDB_QUELLE_NAME_UK) verletzt
+  ok      Trigger vergibt den Schlüssel, Vorgaben greifen (Art LESEN, angelegt_am) – quelle_id 9
+  ok      Trigger setzt geaendert_am beim Ändern
+
+== 5 Quellen lesen
+  ok      VIDEOS_ORD: Zustand OK – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\docs\videos
+  ok      VIDEOS_ORD: videos.json vorhanden, Länge wie auf der Platte – 18710 Bytes
+  ok      VIDEOS_ORD: eine Datei, die es nicht gibt, ist nicht vorhanden – 0
+  ok      VIDEOS_ORD: SHA-256 aus der Datenbank = Datei = videos.json – e01_studio_rundgang.txt · 5beba0834f6292ce1569a089602d5a1da77cccb44bf550c2d1f7b37a51f4eda5
+  ok      VIDEOS_ORD: Text aus der Datenbank Zeichen für Zeichen wie die Datei – 3787 Zeichen
+  ok      VIDEOS_CTX: Zustand OK – C:\Users\Dan40810\Documents\NetBeansProjects\CTX_Studio\docs\videos
+  ok      VIDEOS_CTX: videos.json vorhanden, Länge wie auf der Platte – 18076 Bytes
+  ok      VIDEOS_CTX: eine Datei, die es nicht gibt, ist nicht vorhanden – 0
+  ok      VIDEOS_CTX: SHA-256 aus der Datenbank = Datei = videos.json – e01_ctx_rundgang.txt · 4c3692ab105392a51be01dc5ddf9eb5c9d2fe00d48c46240425a70554d9be74a
+  ok      VIDEOS_CTX: Text aus der Datenbank Zeichen für Zeichen wie die Datei – 3353 Zeichen
+  ok      VIDEOS_GEOTIFF: Zustand OK – C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
+  ok      VIDEOS_GEOTIFF: videos.json vorhanden, Länge wie auf der Platte – 17957 Bytes
+  ok      VIDEOS_GEOTIFF: eine Datei, die es nicht gibt, ist nicht vorhanden – 0
+  ok      VIDEOS_GEOTIFF: SHA-256 aus der Datenbank = Datei = videos.json – e01_geotiff_rundgang.txt · e286f53a74174ea79fe112d9b961bec69adfb4b8165f31b304581e169b40ab62
+  ok      VIDEOS_GEOTIFF: Text aus der Datenbank Zeichen für Zeichen wie die Datei – 4031 Zeichen
+  ok      VIDEOS_ORADEV: Zustand OK – C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
+  ok      VIDEOS_ORADEV: videos.json vorhanden, Länge wie auf der Platte – 17555 Bytes
+  ok      VIDEOS_ORADEV: eine Datei, die es nicht gibt, ist nicht vorhanden – 0
+  ok      VIDEOS_ORADEV: SHA-256 aus der Datenbank = Datei = videos.json – e01_oracledev_rundgang.txt · 7f3fabaee9b61062366c7c11464923f5e5702417781e5ed15a54c94c921de9a3
+  ok      VIDEOS_ORADEV: Text aus der Datenbank Zeichen für Zeichen wie die Datei – 3073 Zeichen
+
+== 6 Quelle MEDIEN: Schreibprobe
+  ok      Ordner medien im Projekt vorhanden – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+  ok      MEDIEN: Zustand OK – die Datenbank schreibt, liest zurück und löscht – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+  ok      keine Probedatei bleibt im Ordner liegen – []
+
+== 7 Fehlerfälle
+  ok      unbekannte Quelle: ORA-20901 – ORA-20901: Die Quelle GIBTSNICHT ist nicht eingetragen.
+  ok      Datei fehlt: ORA-20904 – ORA-20904: Die Datei gibt_es_nicht.txt gibt es in der Quelle VIDEOS_ORD nicht.
+  ok      Dateiname mit Ordneranteil: ORA-20906 – ORA-20906: Ein Dateiname ohne Ordneranteil wird erwartet, nicht: ..\videos.json
+  ok      eintragen mit ungültigem Namen: ORA-20906 – ORA-20906: Der Name einer Quelle beginnt mit einem Buchstaben und besteht aus hoechstens 30 Buchstaben, Ziffern und Unterstrichen: 1FALSCH
+  ok      eintragen mit unbekannter Art: ORA-20906 – ORA-20906: Die Art einer Quelle ist LESEN oder SCHREIBEN, nicht KOPIEREN.
+  ok      eintragen ohne Verzeichnisobjekt: ORA-20902 – ORA-20902: Das Verzeichnisobjekt GIBT_ES_NICHT_DIR gibt es nicht, oder MEDIADB hat kein Recht darauf. Verzeichnisobjekte legt ein Installationsskript als DBA an.
+  ok      eintragen als SCHREIBEN ohne WRITE: ORA-20902 – ORA-20902: MEDIADB fehlt das Recht WRITE auf dem Verzeichnisobjekt MEDIADB_VIDEOS_ORD - als Quelle der Art SCHREIBEN laesst es sich so nicht eintragen.
+  ok      eintragen, was schon eingetragen ist: ORA-20907 – ORA-20907: Die Quelle MEDIEN oder das Verzeichnisobjekt MEDIADB_MEDIEN ist schon eingetragen.
+  ok      austragen einer unbekannten Quelle: ORA-20901 – ORA-20901: Die Quelle GIBTSNICHT ist nicht eingetragen.
+  ok      austragen (auch klein geschrieben): eine Quelle weniger – 4
+  ok      eintragen: wieder da, Name und Verzeichnisobjekt groß geschrieben, Zustand OK – VIDEOS_ORD · MEDIADB_VIDEOS_ORD · LESEN · OK
+
+== 8 Nichts verändert
+  ok      Katalog vorher = nachher – 5 Quellen: VIDEOS_ORD/MEDIADB_VIDEOS_ORD/LESEN, VIDEOS_CTX/MEDIADB_VIDEOS_CTX/LESEN, VIDEOS_GEOTIFF/MEDIADB_VIDEOS_GEOTIFF/LESEN, VIDEOS_ORADEV/MEDIADB_VIDEOS_ORADEV/LESEN, MEDIEN/MEDIADB_MEDIEN/SCHREIBEN
+  info    ROLLBACK ausgeführt
+
+63 bestanden, 0 fehlgeschlagen, 6 Hinweise · 11786 ms

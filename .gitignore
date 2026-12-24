@@ -1,0 +1,19 @@
+# Build- und Ausgabeordner (Ant/NetBeans)
+build/
+dist/
+*.class
+
+# Paketierung
+exe/
+
+# Lokale NetBeans-Einstellungen
+nbproject/private/
+
+# Schreibprobe der Quelle MEDIEN
+medien/mdb_probe_*.tmp
+
+# Backups und temporaere Dateien
+*.bak
+*~
+Thumbs.db
+.DS_Store

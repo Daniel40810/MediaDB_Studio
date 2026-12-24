@@ -1,0 +1,11 @@
+MediaDB_Studio - Ordner medien
+
+Die eigene Quelle des Studios (Katalogname MEDIEN, Verzeichnisobjekt
+MEDIADB_MEDIEN). Hier liegen Medien, die MediaDB_Studio selbst verwaltet,
+und hierhin schreibt es die Textdateien zu den Medien.
+
+Der Datenbankdienst braucht an diesem Ordner das Windows-Recht "Aendern":
+tools\rechte_medienordner.cmd einmal ausfuehren.
+
+Die Dateien mdb_probe_*.tmp legt die Schreibprobe an (mdb_quellen.zustand)
+und loescht sie sofort wieder.

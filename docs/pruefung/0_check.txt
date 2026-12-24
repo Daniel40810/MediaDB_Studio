@@ -1,0 +1,96 @@
+MediaDB_Studio · Stufe 0 – Inventar
+Lauf 24.12.2026 20:06:10 · Java 21.0.8 · MediaDB_Studio 0.0.0 (Stufe 0)
+  info    verbunden: SYSTEM @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
+
+== 1 Verbindung
+  info    angemeldet als SYSTEM · Container PDBORCL · Datenbank PDBORCL
+  info    Oracle Database 21c Enterprise Edition Release 21.0.0.0.0 - Production Version 21.3.0.0.0
+  info    JDBC Oracle JDBC driver 23.26.2.0.0
+  ok      mit DBA-Rolle angemeldet (DBA_-Sichten, Probe-Verzeichnis) – SYSTEM
+  ok      Zeichensatz der Datenbank – AL32UTF8
+  info    Parameter: compatible=21.0.0 · db_block_size=8192 · db_create_file_dest=(leer) · db_securefile=PREFERRED · max_string_size=STANDARD
+  ok      Datenbank läuft auf diesem Rechner (ein Pfad gilt hier wie dort) – Server dan40810 · hier Dan40810
+
+== 2 Schema und Speicher
+  info    vorhandene Schemata: CTXSYS (28.09.2021), ORD_DEMO (22.12.2026), ORDSYS (28.09.2021), ORDX (22.12.2026)
+  info    Schema MEDIADB ist frei (Entscheidung 1 A)
+  info    Namen, die mit MEDIADB beginnen: 0 Rollen · 0 Tablespaces · 0 Verzeichnisse
+  info    Tablespace APEX_1467086167395717: 10 MB, frei 9 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\APEX_1467086167395717.DBF
+  info    Tablespace ATOMMODEL_TS: 50 MB, frei 47 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\ATOMMODEL_TS01.DBF
+  info    Tablespace DEV_IAS_OPSS: 60 MB, frei 19 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\DEV_IAS_OPSS.DBF
+  info    Tablespace DEV_IAS_UMS: 100 MB, frei 88 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\DEV_UMS.DBF
+  info    Tablespace DEV_IAU: 60 MB, frei 58 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\DEV_IAU.DBF
+  info    Tablespace DEV_MDS: 100 MB, frei 99 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\DEV_MDS.DBF
+  info    Tablespace DEV_STB: 10 MB, frei 8 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\DEV_SVCTBL.DBF
+  info    Tablespace DEV_WLS: 60 MB, frei 59 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\DEV_WLSSERVICES.DBF
+  info    Tablespace ORD_DEMO_DATA: 350 MB, frei 62 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\ORD_DEMO_DATA01.DBF
+  info    Tablespace SYSAUX: 1990 MB, frei 101 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\SYSAUX01.DBF
+  info    Tablespace SYSTEM: 530 MB, frei 1 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\SYSTEM01.DBF
+  info    Tablespace USERS: 11468 MB, frei 3094 MB, 1 Datei(en), wächst selbst: YES – C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\USERS01.DBF
+  info    Laufwerk der Datendateien (C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL): 33,8 GB frei
+  info    Dauer des Schritts: 4755 ms
+
+== 3 Verzeichnisobjekte
+  info    ORD_DEMO_EXPORT → C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export (Ordner vorhanden)
+  info        ORD_DEMO: READ, WRITE
+  info    ORD_DEMO_MEDIEN → C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Ordner vorhanden)
+  info        ORD_DEMO: READ
+  info    20 Verzeichnisobjekte, davon 2 in den NetBeans-Projekten
+
+== 4 BFILE: Liest der Datenbankdienst die Videoordner?
+  ok      ORD_Studio: Textdatei über BFILE sichtbar, Länge wie hier – e01_studio_rundgang.txt · Datenbank 3832 Bytes · hier 3832 Bytes
+  ok      ORD_Studio: Text als CLOB geladen (UTF-8), Zeichen für Zeichen wie die Datei – 3787 Zeichen
+  ok      ORD_Studio: Film über BFILE ins Studio gestreamt, SHA-256 wie die Datei – e01_studio_rundgang.mp4 · 22,9 MB in 104 ms
+  ok      ORD_Studio: Film in der Datenbank als BLOB geladen (temporär), Länge wie hier – 22,9 MB in 60 ms
+  ok      CTX_Studio: Textdatei über BFILE sichtbar, Länge wie hier – e01_ctx_rundgang.txt · Datenbank 3436 Bytes · hier 3436 Bytes
+  ok      CTX_Studio: Text als CLOB geladen (UTF-8), Zeichen für Zeichen wie die Datei – 3353 Zeichen
+  ok      CTX_Studio: Film über BFILE ins Studio gestreamt, SHA-256 wie die Datei – e01_ctx_rundgang.mp4 · 21,8 MB in 106 ms
+  ok      CTX_Studio: Film in der Datenbank als BLOB geladen (temporär), Länge wie hier – 21,8 MB in 60 ms
+  ok      GeoTiffReader: Textdatei über BFILE sichtbar, Länge wie hier – e01_geotiff_rundgang.txt · Datenbank 4109 Bytes · hier 4109 Bytes
+  ok      GeoTiffReader: Text als CLOB geladen (UTF-8), Zeichen für Zeichen wie die Datei – 4031 Zeichen
+  ok      GeoTiffReader: Film über BFILE ins Studio gestreamt, SHA-256 wie die Datei – e01_geotiff_rundgang.mp4 · 17,5 MB in 79 ms
+  ok      GeoTiffReader: Film in der Datenbank als BLOB geladen (temporär), Länge wie hier – 17,5 MB in 50 ms
+  ok      Oracle_Developer: Textdatei über BFILE sichtbar, Länge wie hier – e01_oracledev_rundgang.txt · Datenbank 3102 Bytes · hier 3102 Bytes
+  ok      Oracle_Developer: Text als CLOB geladen (UTF-8), Zeichen für Zeichen wie die Datei – 3073 Zeichen
+  ok      Oracle_Developer: Film über BFILE ins Studio gestreamt, SHA-256 wie die Datei – e01_oracledev_rundgang.mp4 · 9,4 MB in 44 ms
+  ok      Oracle_Developer: Film in der Datenbank als BLOB geladen (temporär), Länge wie hier – 9,4 MB in 20 ms
+  info    zusammen 71,6 MB: Strom ins Studio 333 ms, Laden als BLOB 190 ms – hochgerechnet auf alle 80 Filme (1,35 GB) etwa 6 s bzw. 3 s
+
+== 5 ORDX und ORDSYS
+  info    Komponenten laut DBA_REGISTRY: CONTEXT 21.0.0.0.0 VALID · JAVAVM 21.0.0.0.0 VALID · ORDIM 21.0.0.0.0 VALID · SDO 21.0.0.0.0 VALID · XDB 21.0.0.0.0 VALID
+  info    ORDSYS-Medientypen vorhanden: 5 von 5
+  ok      Schema ORDX vorhanden (Entscheidung 10 A)
+  info    ORDX 1.0.0 · Stufe 9 (9b) · Engine 1.0.0 · OJVM Java 1.8.0_301 · Original-Methoden von ORDSYS aktiv: NEIN
+  info    Objekte von ORDX: 3 INDEX · 162 JAVA CLASS · 119 JAVA SOURCE · 14 PACKAGE · 14 PACKAGE BODY · 3 TABLE · 1 VIEW
+  ok      alle Objekte von ORDX gültig – 0
+  info    Pakete: ORDX_AUDIO, ORDX_DOC, ORDX_ENGINE, ORDX_FEHLER, ORDX_FORMAT, ORDX_IMAGE, ORDX_INFO, ORDX_INTERN, ORDX_KOMMENTAR, ORDX_MODERN, ORDX_SI, ORDX_SOURCE, ORDX_VIDEO, ORDX_VORLAGE
+  info    Rechte auf ORDX: ORD_DEMO hat EXECUTE auf 11 Objekten
+  info    Rechte auf ORDX: ORD_DEMO hat SELECT auf 1 Objekten
+  info    Rollen zu ORDX: ORDADMIN, ORDS_ADMINISTRATOR_ROLE, ORDS_RUNTIME_ROLE
+
+== 6 Oracle Text
+  ok      Benutzer CTXSYS vorhanden
+  ok      Oracle Text eingerichtet und gültig – 21.0.0.0.0 VALID
+  ok      Rolle CTXAPP vorhanden – 1
+  info    CTXAPP haben: CTX_DEMO, MDSYS, ORD_DEMO, SYS, XDB
+  info    EXECUTE auf CTX_DDL haben: CTXAPP, CTX_DEMO, DSS, MDSYS, XDB
+  info    Text-Indizes je Schema: CTX_DEMO 28, CTXSYS 6, DSS 1, ORD_DEMO 5
+
+== 7 Hilfspakete
+  info    EXECUTE auf DBMS_CRYPTO: APEX_240200, DBSNMP, GSMADMIN_INTERNAL, ORDS_METADATA, ORDX
+  info    EXECUTE auf DBMS_LOB: APEX_240200, APEX_PUBLIC_ROUTER, APEX_PUBLIC_USER, DEV_MDS, ORDPLUGINS, ORDSYS, ORDS_RUNTIME_ROLE, PUBLIC, WMSYS
+  info    EXECUTE auf UTL_FILE: ORACLE_OCM, ORDPLUGINS, ORDSYS, PUBLIC, WMSYS
+  info    EXECUTE auf UTL_HTTP: APEX_240200, ORDPLUGINS, PUBLIC
+
+== 8 Wiedergabe auf diesem Rechner
+  info    Java 21.0.8 (amd64) · Windows 11
+  ok      VLC auf diesem Rechner gefunden (Entscheidung 9 A) – C:\Program Files\VideoLAN\VLC
+  info    FMediaPlayer: C:\Users\Dan40810\Documents\NetBeansProjects\FMediaPlayer · Bibliotheken: [jna-5.15.0.jar, jna-platform-5.12.0.jar, vlcj-4.7.3.jar, vlcj-natives-4.7.0.jar]
+  info    JavaFX Media in dieser Laufzeit: nein (wäre Entscheidung 9 B)
+  info    Systemplayer aufrufbar: ja
+
+== 9 Nichts verändert
+  ok      Probe-Verzeichnis MEDIADB_INV_TMP ist wieder weg – 0
+  ok      Zählung vorher = nachher (Verzeichnisse, Benutzer, Tablespaces) – 20 Verzeichnisse · 87 Benutzer · 15 Tablespaces
+
+27 bestanden, 0 fehlgeschlagen, 47 Hinweise · 23426 ms
