@@ -1,0 +1,102 @@
+MediaDB_Studio · A2 Check – Tabellen-Generator
+Lauf 24.12.2026 21:10:34 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
+  info    verbunden: MEDIADB @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
+
+== 1 Schema
+  ok      angemeldet als MEDIADB – MEDIADB
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – A2-2
+  ok      mdb_info.version – 0.2.0
+  info    Stufe A, Teilstufe A2 · Sortierung der Sitzung (NLS_SORT): GERMAN
+  ok      alle 12 Objekte des Generators sind da
+  ok      alle Objekte des Katalogs sind gültig
+
+== 2 Entwurf
+  ok      Entwurf im Katalog: Name groß, Titel mit Umlaut, Zustand, fünf Spalten – A2CHECK · Prüftabelle für A2 · ENTWURF · 5
+  ok      Spalten in der Reihenfolge der Eingabe, Vorgaben gesetzt – REIHE TEXT 100 J, STAFFEL AUSWAHL  N, FOLGE ZAHL  N, ERSTELLT DATUM  N, FREIGEGEBEN JANEIN  N
+  ok      ein Entwurf erzeugt noch kein Objekt – null
+  ok      anzahl eines Entwurfs ist leer – null
+  ok      DDL-Vorschau nennt Tabellen, Sequenzen, Sichten, eigene Spalten und Prüfbedingungen – 6359 Zeichen
+  ok      DDL-Vorschau: drei Trigger, je mit / abgeschlossen – 3
+  ok      reserviertes Wort als Name: ORA-20906 – ORA-20906: SELECT ist ein reserviertes Wort von Oracle und taugt nicht als Name einer Mediatabelle.
+  ok      Name mit MDB_: ORA-20906 – ORA-20906: Namen, die mit MDB_ beginnen, gehoeren dem Katalog: MDB_X
+  ok      Name mit 21 Zeichen: ORA-20906 – ORA-20906: Der Name einer Mediatabelle beginnt mit einem Buchstaben und besteht aus hoechstens 20 Buchstaben, Ziffern und Unterstrichen: ABCDEFGHIJKLMNOPQRSTU
+  ok      Name beginnt mit Ziffer: ORA-20906 – ORA-20906: Der Name einer Mediatabelle beginnt mit einem Buchstaben und besteht aus hoechstens 20 Buchstaben, Ziffern und Unterstrichen: 1X
+  ok      Name mit Umlaut: ORA-20906 – ORA-20906: Der Name einer Mediatabelle beginnt mit einem Buchstaben und besteht aus hoechstens 20 Buchstaben, Ziffern und Unterstrichen: BÄR
+  ok      Name in Kleinbuchstaben direkt in den Katalog: Prüfbedingung (auch bei deutscher Sortierung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_MEDIATABELLE_NAME_CK) verletzt
+  ok      Name steht schon im Katalog: ORA-20911 – ORA-20911: Die Mediatabelle A2CHECK steht schon im Katalog.
+  ok      eigene Spalte mit Namen des festen Kerns: ORA-20914 – ORA-20914: TITEL gehoert zum festen Kern einer Mediatabelle und kann keine eigene Spalte sein.
+  ok      unbekannte Spaltenart: ORA-20914 – ORA-20914: Die Art einer Spalte ist TEXT, ZAHL, DATUM, JANEIN oder AUSWAHL, nicht BILD.
+  ok      Textlänge 5000: ORA-20914 – ORA-20914: Die Laenge einer Textspalte liegt zwischen 1 und 4000 Zeichen, nicht 5000.
+  ok      Länge bei ZAHL: ORA-20914 – ORA-20914: Eine Laenge gibt es nur bei der Art TEXT, nicht bei ZAHL.
+  ok      AUSWAHL ohne Werte: ORA-20914 – ORA-20914: Eine Spalte der Art AUSWAHL braucht ihre Werte, getrennt durch |.
+  ok      AUSWAHL mit doppeltem Wert: ORA-20914 – ORA-20914: Der Wert a steht doppelt in der Auswahl.
+  ok      reserviertes Wort als Spalte: ORA-20906 – ORA-20906: COMMENT ist ein reserviertes Wort von Oracle und taugt nicht als Name einer Spalte.
+  ok      Spalte zweimal: ORA-20911 – ORA-20911: Die Mediatabelle A2CHECK hat schon eine Spalte FOLGE.
+  ok      Spalte für unbekannte Mediatabelle: ORA-20910 – ORA-20910: Die Mediatabelle GIBTSNICHT steht nicht im Katalog.
+  ok      unbekannte Spalte entfernen: ORA-20915 – ORA-20915: Die Mediatabelle A2CHECK hat keine eigene Spalte GIBTSNICHT.
+  ok      im Entwurf lässt sich eine Spalte wieder streichen – 5
+
+== 3 Anlegen
+  ok      Zustand nach anlegen, erzeugt_am gesetzt, Spalten angelegt – ANGELEGT · 1 · 5
+  ok      erzeugte Objekte – 7 INDEX, 3 SEQUENCE, 3 TABLE, 3 TRIGGER, 2 VIEW
+  ok      alle erzeugten Objekte gültig – 0
+  ok      LOBs als SecureFile in MEDIADB_DATA – A2CHECK.TEXT YES MEDIADB_DATA, A2CHECK_FASSUNG.INHALT YES MEDIADB_DATA
+  ok      eigene Spalten mit Typ, Länge und Pflicht – ERSTELLT DATE Y, FOLGE NUMBER Y, FREIGEGEBEN CHAR Y, REIHE VARCHAR2 100 N, STAFFEL VARCHAR2 100 Y
+  ok      Protokoll: 16 Anweisungen ANLEGEN, alle OK – 16 · 0
+  ok      anzahl einer leeren Tabelle – 0
+  ok      ein zweites Mal anlegen: ORA-20912 – ORA-20912: Die Mediatabelle A2CHECK ist schon angelegt.
+  ok      eine Mediatabelle, deren Namen A2CHECK schon belegt (A2CHECK_FASSUNG): ORA-20911 – ORA-20911: Fuer die Mediatabelle A2CHECK_FASSUNG sind Namen im Schema schon vergeben: A2CHECK_FASSUNG, A2CHECK_FASSUNG_BIU, A2CHECK_FASSUNG_PK, A2CHECK_FASSUNG_SEQ, A2CHECK_FASSUNG_V
+
+== 4 Daten
+  ok      Medium angelegt, Trigger vergibt den Schlüssel, Auswahlwert mit Apostroph geht – medium_id 1
+  ok      unbekannte Art: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_ART_CK) verletzt
+  ok      Wert außerhalb der Auswahl: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_STAFFEL_CK) verletzt
+  ok      Ja/Nein mit X: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_FREIGEGEBEN_CK) verletzt
+  ok      Pflichtspalte leer: ORA-01400 – ORA-01400: Einfügen von NULL in ("MEDIADB"."A2CHECK"."REIHE") nicht möglich
+  ok      Kennung zweimal: eindeutig – ORA-00001: Unique Constraint (MEDIADB.A2CHECK_KENNUNG_UK) verletzt
+  ok      Textdatei ohne Quelle: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_TEXT_CK) verletzt
+  ok      Quelle, die es nicht gibt: Fremdschlüssel – ORA-02291: Integritäts-Constraint (MEDIADB.A2CHECK_TEXT_FK) verletzt - übergeordneter Schlüssel nicht gefunden
+  ok      drei Fassungen: BFILE, URL und BLOB (7 Byte) – 3 · 7
+  ok      zweite Hauptfassung: eindeutig – ORA-00001: Unique Constraint (MEDIADB.A2CHECK_FASSUNG_HAUPT_UX) verletzt
+  ok      Bezeichnung zweimal je Medium: eindeutig – ORA-00001: Unique Constraint (MEDIADB.A2CHECK_FASSUNG_BEZ_UK) verletzt
+  ok      BLOB ohne Inhalt: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_FASSUNG_FELD_CK) verletzt
+  ok      BFILE mit URL dazu: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_FASSUNG_FELD_CK) verletzt
+  ok      unbekannte Speicherart: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_FASSUNG_FELD_CK) verletzt
+  ok      SHA-256 in Großbuchstaben: Prüfbedingung (auch bei deutscher Sortierung) – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_FASSUNG_SHA_CK) verletzt
+  ok      SHA-256 mit 63 Stellen: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_FASSUNG_SHA_CK) verletzt
+  ok      unbekannte Markenart: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_MARKE_ART_CK) verletzt
+  ok      Marke vor dem Anfang: Prüfbedingung – ORA-02290: CHECK-Constraint (MEDIADB.A2CHECK_MARKE_AB_CK) verletzt
+  ok      Sicht A2CHECK_V: Quelle, Zähler, eigene Spalte, Umlaut im Titel – VIDEOS_ORD · MEDIADB_VIDEOS_ORD · 3 · 2 · Rock'n'Roll · Prüfmedium Größe
+  ok      BFILE aus A2CHECK_V (Beschreibung), gelesen über JDBC: SHA-256 wie die Datei – 47cb89388917af47b4ce56e666420e178e7bcce50f4fd1b50e94bba8efecdc24
+  ok      BFILE aus A2CHECK_FASSUNG_V (Film), gelesen über JDBC: SHA-256 wie die Datei – e01_studio_rundgang.mp4 · 22,9 MB in 123 ms
+  ok      Fassungen ohne Datei haben keinen BFILE-Wert – 2
+  ok      Trigger setzt geaendert_am beim Ändern
+  ok      anzahl nach dem Speichern – 1
+
+== 5 Spalten später
+  ok      neue Spalte in Tabelle und Sicht, Vorgabe 200 Zeichen – A2CHECK 200, A2CHECK_V 200
+  ok      nach dem Hinzufügen sind Sichten und Trigger gültig – null
+  ok      Katalog führt sie als angelegt – 6 · ANGELEGT
+  ok      Pflichtspalte in eine Tabelle mit Medien: ORA-20914 – ORA-20914: Eine Pflichtspalte laesst sich nur einer leeren Mediatabelle hinzufuegen; A2CHECK enthaelt schon Medien. Als Spalte ohne Pflicht geht es.
+  ok      Spalte mit Werten entfernen: ORA-20913 – ORA-20913: Die Spalte REIHE hat in 1 Medien einen Wert und bleibt deshalb stehen.
+  ok      leere Spalte entfernt: aus Tabelle, Sicht und Katalog – 0 · 5
+  ok      Sichten und Trigger danach gültig – null
+  ok      Sicht liefert das Medium weiter – P1
+
+== 6 Löschen und Entfernen
+  ok      entfernen mit Medien darin: ORA-20913 – ORA-20913: Die Mediatabelle A2CHECK enthaelt 1 Medien. Entfernen samt Inhalt nur mit p_mit_daten => 'J'. Dateien auf der Platte bleiben in jedem Fall.
+  ok      Medium gelöscht: Fassungen und Marken gehen mit – 0 · 0
+  ok      nach ROLLBACK ist das Medium wieder da – 1 · 3 · 2
+  ok      entfernen mit p_mit_daten => 'J': kein Objekt bleibt – null
+  ok      Katalog ohne A2CHECK – 0 · 0
+  ok      nichts im Papierkorb (PURGE) – 0
+  ok      Protokoll: acht Anweisungen ENTFERNEN, alle OK – 8 · 0
+  ok      unbekannte Mediatabelle entfernen: ORA-20910 – ORA-20910: Die Mediatabelle A2CHECK steht nicht im Katalog.
+  ok      ein Entwurf lässt sich ohne Weiteres entfernen – 0
+
+== 7 Nichts geblieben
+  ok      Katalog und Objekte vorher = nachher – 0 Mediatabellen · 0 Spalten · 33 Objekte
+  ok      Quellen aus A1 unberührt – 5
+  info    neue Zeilen in MDB_PROTOKOLL: 29 (bleiben stehen)
+
+81 bestanden, 0 fehlgeschlagen, 3 Hinweise · 7457 ms

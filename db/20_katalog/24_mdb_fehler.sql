@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
+-- MEDIADB - Stufe A1, A2 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
 --
 -- MEDIADB meldet eigene Fehler im Bereich ORA-20900 bis ORA-20949 (ORDX nutzt
 -- 207xx, das Kuestenarchiv 208xx). Der Text nennt immer, was zu tun ist.
@@ -26,6 +26,22 @@ CREATE OR REPLACE PACKAGE mdb_fehler AUTHID DEFINER AS
   c_angabe_ungueltig   CONSTANT PLS_INTEGER := -20906;
   -- Name oder Verzeichnisobjekt ist schon als Quelle eingetragen
   c_schon_eingetragen  CONSTANT PLS_INTEGER := -20907;
+
+  -- Tabellen-Generator (Stufe A2)
+  -- Die Mediatabelle steht nicht im Katalog
+  c_tabelle_unbekannt  CONSTANT PLS_INTEGER := -20910;
+  -- Der Name ist im Katalog oder im Schema schon vergeben
+  c_name_belegt        CONSTANT PLS_INTEGER := -20911;
+  -- Der Vorgang passt nicht zum Zustand (z. B. anlegen einer angelegten Tabelle)
+  c_zustand_falsch     CONSTANT PLS_INTEGER := -20912;
+  -- Die Mediatabelle oder Spalte enthaelt Daten
+  c_nicht_leer         CONSTANT PLS_INTEGER := -20913;
+  -- Die Angaben zu einer eigenen Spalte sind ungueltig
+  c_spalte_ungueltig   CONSTANT PLS_INTEGER := -20914;
+  -- Die Mediatabelle hat keine eigene Spalte dieses Namens
+  c_spalte_unbekannt   CONSTANT PLS_INTEGER := -20915;
+  -- Eine DDL-Anweisung des Generators ist gescheitert (MDB_PROTOKOLL nennt sie)
+  c_ddl_gescheitert    CONSTANT PLS_INTEGER := -20916;
 END mdb_fehler;
 /
 SHOW ERRORS PACKAGE mediadb.mdb_fehler

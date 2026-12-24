@@ -8,6 +8,10 @@
 --             Verzeichnisobjekt (Sicht MDB_V_QUELLE).
 --
 -- Das Verzeichnis der Mediatabellen kommt mit dem Tabellen-Generator (A2).
+--
+-- Die Pruefbedingungen auf Namen benutzen TRANSLATE statt REGEXP_LIKE: Bereiche
+-- wie [A-Z] richten sich in regulaeren Ausdruecken nach NLS_SORT, und in einer
+-- deutschen Sitzung liegen dort auch Kleinbuchstaben und Umlaute (Befund A2).
 -- ===========================================================================
 
 PROMPT
@@ -28,7 +32,8 @@ CREATE TABLE mdb_quelle (
   CONSTRAINT mdb_quelle_pk      PRIMARY KEY (quelle_id),
   CONSTRAINT mdb_quelle_name_uk UNIQUE (name),
   CONSTRAINT mdb_quelle_verz_uk UNIQUE (verzeichnis),
-  CONSTRAINT mdb_quelle_name_ck CHECK (REGEXP_LIKE(name, '^[A-Z][A-Z0-9_]*$')),
+  CONSTRAINT mdb_quelle_name_ck CHECK (TRANSLATE(name, '#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_', '#') IS NULL
+    AND TRANSLATE(SUBSTR(name, 1, 1), '#0123456789_', '#') IS NOT NULL),
   CONSTRAINT mdb_quelle_verz_ck CHECK (verzeichnis = UPPER(verzeichnis)),
   CONSTRAINT mdb_quelle_art_ck  CHECK (art IN ('LESEN', 'SCHREIBEN'))
 );

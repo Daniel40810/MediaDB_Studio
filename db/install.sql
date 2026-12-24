@@ -1,12 +1,13 @@
 -- ===========================================================================
--- MediaDB_Studio - Schema MEDIADB 0.1.0 (Stufe A1) - Installation
+-- MediaDB_Studio - Schema MEDIADB 0.2.0 (Stufe A2) - Installation
 --
 -- Legt an: den Tablespace MEDIADB_DATA, den Benutzer MEDIADB mit seinen
 -- Rechten, die fuenf Verzeichnisobjekte MEDIADB_* (vier Videoordner zum Lesen,
 -- der Ordner medien zum Lesen und Schreiben) und den Katalog der Quellen
 -- (Tabelle MDB_QUELLE, Sicht MDB_V_QUELLE, die Pakete MDB_INFO, MDB_FEHLER,
--- MDB_QUELLEN und MDB_DATEI). Was in welcher Stufe dazukommt, steht in
--- docs/KONZEPT.md.
+-- MDB_QUELLEN und MDB_DATEI) und ab A2 den Tabellen-Generator (Tabellen
+-- MDB_MEDIATABELLE, MDB_SPALTE, MDB_PROTOKOLL, Sicht MDB_V_MEDIATABELLE, Paket
+-- MDB_TABELLEN). Was in welcher Stufe dazukommt, steht in docs/KONZEPT.md.
 --
 -- Aufruf als SYSTEM (oder SYS AS SYSDBA) direkt in der PDB, aus dem
 -- Projektordner MediaDB_Studio:
@@ -14,14 +15,15 @@
 --   @db/install.sql
 -- Als SYSTEM muss vorher einmal @db/einmalig_als_sys.sql gelaufen sein.
 --
--- ACHTUNG: Ein vorhandener Benutzer MEDIADB (mit allen Objekten und Daten),
+-- ACHTUNG: Ein vorhandener Benutzer MEDIADB (mit allen Objekten und Daten,
+-- also auch allen Mediatabellen und den Medien, die als BLOB darin liegen),
 -- alle Verzeichnisobjekte, deren Name mit MEDIADB_ beginnt, und der Tablespace
 -- MEDIADB_DATA werden geloescht und neu angelegt. Dateien auf der Platte
 -- bleiben unberuehrt.
 --
 -- Abgefragt werden: Bestaetigung, Passwort fuer MEDIADB (verdeckt, steht in
 -- keiner Datei) und der Ordner, in dem die NetBeans-Projekte liegen.
--- Protokoll: docs/pruefung/a1_install.txt
+-- Protokoll: docs/pruefung/install.txt
 --
 -- Alle Unterskripte werden relativ zum Projektordner aufgerufen (@db/...).
 -- SQL*Plus muss deshalb dort gestartet werden. Fehlt ein Unterskript, bricht
@@ -38,10 +40,10 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT MediaDB_Studio - Schema MEDIADB 0.1.0 (Stufe A1) - Installation
+PROMPT MediaDB_Studio - Schema MEDIADB 0.2.0 (Stufe A2) - Installation
 PROMPT ================================================================
 PROMPT Ein vorhandener Benutzer MEDIADB, die Verzeichnisobjekte MEDIADB_* und der
-PROMPT Tablespace MEDIADB_DATA werden geloescht und neu angelegt.
+PROMPT Tablespace MEDIADB_DATA werden geloescht und neu angelegt - mit allen Mediatabellen.
 PROMPT
 ACCEPT mdb_bestaetigung CHAR PROMPT 'Fortfahren? (JA eingeben): '
 ACCEPT mdb_pw           CHAR PROMPT 'Passwort fuer MEDIADB: ' HIDE
@@ -50,10 +52,10 @@ ACCEPT mdb_wurzel       CHAR DEFAULT 'C:\Users\Dan40810\Documents\NetBeansProjec
 
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 WHENEVER OSERROR EXIT FAILURE ROLLBACK
-SPOOL docs/pruefung/a1_install.txt
+SPOOL docs/pruefung/install.txt
 
 PROMPT
-PROMPT Start: Installation MEDIADB 0.1.0
+PROMPT Start: Installation MEDIADB 0.2.0
 SELECT USER AS angemeldet,
        SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
@@ -79,6 +81,11 @@ SET DEFINE OFF
 @db/20_katalog/26_mdb_datei.sql
 @db/20_katalog/27_sichten.sql
 @db/20_katalog/28_quellen_eintragen.sql
+@db/30_generator/30_sequenzen.sql
+@db/30_generator/31_tabellen.sql
+@db/30_generator/32_trigger.sql
+@db/30_generator/33_mdb_tabellen.sql
+@db/30_generator/34_sichten.sql
 
 PROMPT
 PROMPT === Neu uebersetzen, was ungueltig ist ===
@@ -100,8 +107,8 @@ END;
 @db/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation MEDIADB 0.1.0 abgeschlossen.
-PROMPT Naechste Schritte: tools\rechte_medienordner.cmd (einmal), dann in NetBeans A1Check als MEDIADB.
+PROMPT Installation MEDIADB 0.2.0 abgeschlossen.
+PROMPT Naechster Schritt: in NetBeans A1Check und A2Check als MEDIADB.
 
 SPOOL OFF
 WHENEVER SQLERROR CONTINUE

@@ -90,6 +90,15 @@ CREATE OR REPLACE PACKAGE BODY mdb_quellen AS
     RETURN SUBSTR(TRIM(REPLACE(REPLACE(p_text, CHR(13), ''), CHR(10), ' ')), 1, 1000);
   END einzeilig;
 
+  -- Ein Name aus A-Z, 0-9 und _, der mit einem Buchstaben beginnt. Mit TRANSLATE
+  -- statt REGEXP_LIKE: Bereiche wie [A-Z] richten sich dort nach NLS_SORT.
+  FUNCTION ist_name(p_name VARCHAR2) RETURN BOOLEAN IS
+  BEGIN
+    RETURN p_name IS NOT NULL
+       AND TRANSLATE(p_name, '#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_', '#') IS NULL
+       AND TRANSLATE(SUBSTR(p_name, 1, 1), '#0123456789_', '#') IS NOT NULL;
+  END ist_name;
+
   FUNCTION zeile(p_name VARCHAR2) RETURN mdb_quelle%ROWTYPE IS
     r mdb_quelle%ROWTYPE;
   BEGIN
@@ -140,7 +149,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_quellen AS
     l_verz VARCHAR2(200) := UPPER(TRIM(p_verzeichnis));
     l_art  VARCHAR2(200) := UPPER(TRIM(p_art));
   BEGIN
-    IF l_name IS NULL OR LENGTH(l_name) > 30 OR NOT REGEXP_LIKE(l_name, '^[A-Z][A-Z0-9_]*$') THEN
+    IF l_name IS NULL OR LENGTH(l_name) > 30 OR NOT ist_name(l_name) THEN
       RAISE_APPLICATION_ERROR(mdb_fehler.c_angabe_ungueltig,
         'Der Name einer Quelle beginnt mit einem Buchstaben und besteht aus hoechstens 30 ' ||
         'Buchstaben, Ziffern und Unterstrichen: ' || NVL(l_name, '(leer)'));

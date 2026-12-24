@@ -1,5 +1,5 @@
 MediaDB_Studio · A1 Check – Schema MEDIADB, Katalog der Quellen
-Lauf 24.12.2026 20:35:54 · Java 21.0.8 · MediaDB_Studio 0.0.1 (Stufe A1)
+Lauf 24.12.2026 21:09:53 · Java 21.0.8 · MediaDB_Studio 0.0.2 (Stufe A2)
   info    verbunden: MEDIADB @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
 
 == 1 Verbindung
@@ -10,11 +10,13 @@ Lauf 24.12.2026 20:35:54 · Java 21.0.8 · MediaDB_Studio 0.0.1 (Stufe A1)
   info    JDBC Oracle JDBC driver 23.26.2.0.0
 
 == 2 Schema
-  ok      mdb_info.version – 0.1.0
-  ok      mdb_info.stufe und teilstufe – A / A1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – A2-2
+  ok      mdb_info.version – 0.2.0
+  info    Stufe A, Teilstufe A2 (A1 ist darin enthalten)
   ok      Tablespace von MEDIADB – MEDIADB_DATA
   ok      alle 11 Objekte von A1 sind da – MDB_QUELLE, MDB_QUELLE_SEQ, MDB_QUELLE_BIU, MDB_V_QUELLE, MDB_INFO, MDB_FEHLER, MDB_QUELLEN, MDB_DATEI
   ok      alle Objekte sind gültig
+  info    darüber hinaus im Schema: [MDB_MEDIATABELLE (TABLE), MDB_MEDIATABELLE_BIU (TRIGGER), MDB_MEDIATABELLE_SEQ (SEQUENCE), MDB_PROTOKOLL (TABLE), MDB_PROTOKOLL_BI (TRIGGER), MDB_PROTOKOLL_SEQ (SEQUENCE), MDB_SPALTE (TABLE), MDB_SPALTE_BI (TRIGGER), MDB_SPALTE_SEQ (SEQUENCE), MDB_TABELLEN (PACKAGE), MDB_TABELLEN (PACKAGE BODY), MDB_V_MEDIATABELLE (VIEW), SYS_LOB0000129949C00005$$ (LOB)]
 
 == 3 Rechte
   ok      Systemrechte für Tabellen, Sichten, Sequenzen, Trigger, Pakete, Typen – 7 Rechte in der Sitzung
@@ -37,7 +39,7 @@ Lauf 24.12.2026 20:35:54 · Java 21.0.8 · MediaDB_Studio 0.0.1 (Stufe A1)
   ok      MEDIEN: Titel, Verzeichnisobjekt, Art, Probedatei, Rechte – Eigene Medien von MediaDB_Studio · MEDIADB_MEDIEN · SCHREIBEN · null · READ, WRITE
   ok      MEDIEN: Ordner des Verzeichnisobjekts ist der im Projekt – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
   ok      Art außer LESEN und SCHREIBEN wird abgelehnt (Prüfbedingung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_ART_CK) verletzt
-  ok      Name in Kleinbuchstaben wird abgelehnt (Prüfbedingung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_NAME_CK) verletzt
+  ok      Name in Kleinbuchstaben wird abgelehnt (Prüfbedingung, auch bei deutscher Sortierung) – ORA-02290: CHECK-Constraint (MEDIADB.MDB_QUELLE_NAME_CK) verletzt
   ok      derselbe Name zweimal wird abgelehnt (eindeutig) – ORA-00001: Unique Constraint (MEDIADB.MDB_QUELLE_NAME_UK) verletzt
   ok      Trigger vergibt den Schlüssel, Vorgaben greifen (Art LESEN, angelegt_am) – quelle_id 9
   ok      Trigger setzt geaendert_am beim Ändern
@@ -86,4 +88,4 @@ Lauf 24.12.2026 20:35:54 · Java 21.0.8 · MediaDB_Studio 0.0.1 (Stufe A1)
   ok      Katalog vorher = nachher – 5 Quellen: VIDEOS_ORD/MEDIADB_VIDEOS_ORD/LESEN, VIDEOS_CTX/MEDIADB_VIDEOS_CTX/LESEN, VIDEOS_GEOTIFF/MEDIADB_VIDEOS_GEOTIFF/LESEN, VIDEOS_ORADEV/MEDIADB_VIDEOS_ORADEV/LESEN, MEDIEN/MEDIADB_MEDIEN/SCHREIBEN
   info    ROLLBACK ausgeführt
 
-63 bestanden, 0 fehlgeschlagen, 6 Hinweise · 11786 ms
+63 bestanden, 0 fehlgeschlagen, 8 Hinweise · 11095 ms

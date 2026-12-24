@@ -27,7 +27,8 @@ import java.util.regex.Pattern;
  *
  * <ol>
  *   <li>Verbindung: angemeldet als MEDIADB, ohne DBA-Rolle.</li>
- *   <li>Schema: Version, Tablespace, alle erwarteten Objekte da und gültig.</li>
+ *   <li>Schema: Version, Tablespace, alle Objekte aus A1 da und gültig (spätere Stufen
+ *       bringen weitere mit).</li>
  *   <li>Rechte: Systemrechte, CTXAPP, Kontingent, DBMS_CRYPTO, ORDX.</li>
  *   <li>Katalog: die fünf Quellen mit Verzeichnisobjekt, Art, Rechten und Ordner; die
  *       Prüfbedingungen und der Trigger der Tabelle.</li>
@@ -163,9 +164,10 @@ public final class A1Check {
     // ================================================================ 2 Schema
 
     private void schema() throws SQLException {
+        standAktuell();
         String[] v = zeilen("SELECT mdb_info.version, mdb_info.stufe, mdb_info.teilstufe FROM dual").get(0);
         p.gleich("mdb_info.version", Version.SCHEMA_ERWARTET, v[0]);
-        p.gleich("mdb_info.stufe und teilstufe", "A / A1", v[1] + " / " + v[2]);
+        p.info("Stufe " + v[1] + ", Teilstufe " + v[2] + " (A1 ist darin enthalten)");
         p.gleich("Tablespace von MEDIADB", "MEDIADB_DATA", eins("SELECT default_tablespace FROM user_users"));
 
         Map<String, String> da = new LinkedHashMap<>();
@@ -256,8 +258,8 @@ public final class A1Check {
         p.pruefe("Art außer LESEN und SCHREIBEN wird abgelehnt (Prüfbedingung)", scheitert(2290,
                 "INSERT INTO mdb_quelle (name, titel, verzeichnis, art) VALUES ('A1CHECK', 't', 'A1CHECK_DIR', 'KOPIEREN')"),
                 letzte);
-        p.pruefe("Name in Kleinbuchstaben wird abgelehnt (Prüfbedingung)", scheitert(2290,
-                "INSERT INTO mdb_quelle (name, titel, verzeichnis) VALUES ('a1check', 't', 'A1CHECK_DIR')"), letzte);
+        p.pruefe("Name in Kleinbuchstaben wird abgelehnt (Prüfbedingung, auch bei deutscher Sortierung)", scheitert(2290,
+                "INSERT INTO mdb_quelle (name, titel, verzeichnis) VALUES ('bcheck', 't', 'A1CHECK_DIR')"), letzte);
         p.pruefe("derselbe Name zweimal wird abgelehnt (eindeutig)", scheitert(1,
                 "INSERT INTO mdb_quelle (name, titel, verzeichnis) VALUES ('MEDIEN', 't', 'A1CHECK_DIR')"), letzte);
         aendere("INSERT INTO mdb_quelle (name, titel, verzeichnis) VALUES ('A1CHECK', 't', 'A1CHECK_DIR')");
@@ -386,6 +388,22 @@ public final class A1Check {
     }
 
     // ================================================================ Hilfen
+
+    /** Vergleicht den Stand der Datenbank mit dem der Skripte; {@code false}, wenn install.sql neu laufen muss. */
+    private boolean standAktuell() {
+        String stand;
+        try {
+            stand = eins("SELECT mdb_info.stand FROM dual");
+        } catch (SQLException x) {
+            stand = "älter (kennt noch keinen Stand)";
+        }
+        boolean ok = p.gleich("Stand der Datenbank = Stand der Skripte (mdb_info.stand)", Version.SCHEMA_STAND, stand);
+        if (!ok) {
+            p.info("Die Datenbank ist älter als die Skripte unter db/. Bitte als SYSTEM @db/install.sql ausführen"
+                    + " und den Check wiederholen.");
+        }
+        return ok;
+    }
 
     /** Meldung des zuletzt erwarteten Fehlers, für das Protokoll. */
     private String letzte;

@@ -1,0 +1,471 @@
+
+Start: Installation MEDIADB 0.2.0
+
+ANGEMELDET
+--------------------------------------------------------------------------------------------------------------------------------
+CONTAINER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ZEITPUNKT           PROJEKTORDNER
+------------------- --------------------------------------------
+SYSTEM
+PDBORCL
+24.12.2026 21:08:48 C:\Users\Dan40810\Documents\NetBeansProjects
+
+
+1 Zeile wurde ausgewählt.
+
+
+=== 10 Vorabpruefung ===
+OK: SYSTEM in PDBORCL, keine offenen Sitzungen von MEDIADB.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 10a Vorabpruefung der Rechte ===
+OK: EXECUTE auf DBMS_CRYPTO kann an MEDIADB gehen.
+OK: Rolle CTXAPP vorhanden.
+OK: ORDX vorhanden.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 11 Aufraeumen ===
+DROP USER MEDIADB CASCADE
+DROP DIRECTORY MEDIADB_MEDIEN
+DROP DIRECTORY MEDIADB_VIDEOS_CTX
+DROP DIRECTORY MEDIADB_VIDEOS_GEOTIFF
+DROP DIRECTORY MEDIADB_VIDEOS_ORADEV
+DROP DIRECTORY MEDIADB_VIDEOS_ORD
+DROP TABLESPACE MEDIADB_DATA INCLUDING CONTENTS AND DATAFILES CASCADE CONSTRAINTS
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 12 Tablespace MEDIADB_DATA ===
+angelegt: C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\MEDIADB_DATA01.DBF
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 13 Benutzer MEDIADB ===
+
+Benutzer wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+GRANT CTXAPP TO mediadb
+Hinweis: SELECT auf ORDX.ORDX_FORMATE nicht vergeben - ORA-01720: Berechtigungsoption für 'ORDSYS.SI_IMAGE_FORMATS' nicht vorhanden
+11 Rechte auf ORDX an MEDIADB, 1 nicht vergeben
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 14 Verzeichnisobjekte MEDIADB_* ===
+
+Verzeichnis wurde erstellt.
+
+
+Verzeichnis wurde erstellt.
+
+
+Verzeichnis wurde erstellt.
+
+
+Verzeichnis wurde erstellt.
+
+
+Verzeichnis wurde erstellt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+Benutzerzugriff (Grant) wurde erteilt.
+
+
+=== 20 MEDIADB: Paket MDB_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 21 MEDIADB: Sequenzen ===
+
+Session wurde geändert.
+
+
+Sequence wurde erstellt.
+
+
+=== 22 MEDIADB: Tabellen ===
+
+Session wurde geändert.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 23 MEDIADB: Trigger ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+=== 24 MEDIADB: Paket MDB_FEHLER ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+=== 25 MEDIADB: Paket MDB_QUELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 26 MEDIADB: Paket MDB_DATEI ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 27 MEDIADB: Sichten ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 28 MEDIADB: Quellen eintragen ===
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Zustand der Quellen:
+VIDEOS_ORD      LESEN      OK                  C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\docs\videos
+VIDEOS_CTX      LESEN      OK                  C:\Users\Dan40810\Documents\NetBeansProjects\CTX_Studio\docs\videos
+VIDEOS_GEOTIFF  LESEN      OK                  C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
+VIDEOS_ORADEV   LESEN      OK                  C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
+MEDIEN          SCHREIBEN  OK                  C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 30 MEDIADB: Sequenzen (Generator) ===
+
+Session wurde geändert.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+Sequence wurde erstellt.
+
+
+=== 31 MEDIADB: Tabellen (Generator) ===
+
+Session wurde geändert.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Tabelle wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 32 MEDIADB: Trigger (Generator) ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+=== 33 MEDIADB: Paket MDB_TABELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 34 MEDIADB: Sichten (Generator) ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+=== Neu uebersetzen, was ungueltig ist ===
+0 Objekte waren nach dem Anlegen ungueltig.
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 90.1 Benutzer ===
+
+USERNAME                                                                                                                         ACCOUNT_STATUS                   DEFAULT_TABLESPACE
+-------------------------------------------------------------------------------------------------------------------------------- -------------------------------- ------------------------------
+MEDIADB                                                                                                                          OPEN                             MEDIADB_DATA
+
+1 Zeile wurde ausgewählt.
+
+
+=== 90.2 Systemrechte und Rollen ===
+
+RECHT
+--------------------------------------------------------------------------------------------------------------------------------------
+CREATE PROCEDURE
+CREATE SEQUENCE
+CREATE SESSION
+CREATE TABLE
+CREATE TRIGGER
+CREATE TYPE
+CREATE VIEW
+Rolle CTXAPP
+
+8 Zeilen ausgewählt.
+
+
+=== 90.3 Objektrechte ===
+
+OWNER                                                                                                                            TABLE_NAME
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+PRIVILEGE
+----------------------------------------
+ORDX                                                                                                                             com/dan/ordx/db/OrdxDb
+EXECUTE
+
+ORDX                                                                                                                             ORDX_AUDIO
+EXECUTE
+
+ORDX                                                                                                                             ORDX_DOC
+EXECUTE
+
+ORDX                                                                                                                             ORDX_FEHLER
+EXECUTE
+
+ORDX                                                                                                                             ORDX_FORMAT
+EXECUTE
+
+ORDX                                                                                                                             ORDX_IMAGE
+EXECUTE
+
+ORDX                                                                                                                             ORDX_INFO
+EXECUTE
+
+ORDX                                                                                                                             ORDX_MODERN
+EXECUTE
+
+ORDX                                                                                                                             ORDX_SI
+EXECUTE
+
+ORDX                                                                                                                             ORDX_SOURCE
+EXECUTE
+
+ORDX                                                                                                                             ORDX_VIDEO
+EXECUTE
+
+SYS                                                                                                                              DBMS_CRYPTO
+EXECUTE
+
+SYS                                                                                                                              MEDIADB_MEDIEN
+READ
+
+SYS                                                                                                                              MEDIADB_MEDIEN
+WRITE
+
+SYS                                                                                                                              MEDIADB_VIDEOS_CTX
+READ
+
+SYS                                                                                                                              MEDIADB_VIDEOS_GEOTIFF
+READ
+
+SYS                                                                                                                              MEDIADB_VIDEOS_ORADEV
+READ
+
+SYS                                                                                                                              MEDIADB_VIDEOS_ORD
+READ
+
+
+18 Zeilen ausgewählt.
+
+
+=== 90.4 Tablespace ===
+
+TABLESPACE_NAME                FILE_NAME                                                                                MB AUT     MAX_MB
+------------------------------ -------------------------------------------------------------------------------- ---------- --- ----------
+MEDIADB_DATA                   C:\ORACLE\DB21C\ORADATA\ORCL\PDBORCL\MEDIADB_DATA01.DBF                                 100 YES       8192
+
+1 Zeile wurde ausgewählt.
+
+
+=== 90.5 Quellen ===
+
+NAME             VERZEICHNIS              ART        RECHTE       PFAD
+---------------- ------------------------ ---------- ------------ ------------------------------------------------------------------------------------------
+VIDEOS_ORD       MEDIADB_VIDEOS_ORD       LESEN      READ         C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\docs\videos
+VIDEOS_CTX       MEDIADB_VIDEOS_CTX       LESEN      READ         C:\Users\Dan40810\Documents\NetBeansProjects\CTX_Studio\docs\videos
+VIDEOS_GEOTIFF   MEDIADB_VIDEOS_GEOTIFF   LESEN      READ         C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
+VIDEOS_ORADEV    MEDIADB_VIDEOS_ORADEV    LESEN      READ         C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
+MEDIEN           MEDIADB_MEDIEN           SCHREIBEN  READ, WRITE  C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+
+5 Zeilen ausgewählt.
+
+
+=== 90.6 Objekte ===
+
+OBJECT_TYPE                 ANZAHL  UNGUELTIG
+----------------------- ---------- ----------
+INDEX                            9          0
+LOB                              1          0
+PACKAGE                          5          0
+PACKAGE BODY                     4          0
+SEQUENCE                         4          0
+TABLE                            4          0
+TRIGGER                          4          0
+VIEW                             2          0
+
+8 Zeilen ausgewählt.
+
+
+=== 90.7 Ergebnis ===
+OK      ungueltige Objekte: 0
+OK      mdb_info.version: 0.2.0
+OK      Quellen eingetragen: 5 von 5
+OK      Rechte auf den Verzeichnisobjekten: 6 von 6
+OK      EXECUTE auf DBMS_CRYPTO
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Installation MEDIADB 0.2.0 abgeschlossen.
+Naechster Schritt: in NetBeans A1Check und A2Check als MEDIADB.

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1 / 90: Installation pruefen (als SYSTEM oder SYS)
+-- MEDIADB - Stufe A1, A2 / 90: Installation pruefen (als SYSTEM oder SYS)
 -- Zeigt, was angelegt wurde, und bricht mit Fehler ab, wenn Objekte ungueltig
 -- sind, die Version nicht stimmt, eine der fuenf Quellen fehlt oder MEDIADB
 -- ein Recht auf einem Verzeichnisobjekt fehlt.
@@ -103,7 +103,7 @@ BEGIN
     WHEN OTHERS THEN
       l_version := SUBSTR(SQLERRM, 1, 50);
   END;
-  melde(l_version = '0.1.0', 'mdb_info.version: ' || l_version);
+  melde(l_version = '0.2.0', 'mdb_info.version: ' || l_version);
 
   SELECT COUNT(*) INTO l_quellen
     FROM mediadb.mdb_quelle

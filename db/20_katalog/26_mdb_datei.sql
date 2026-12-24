@@ -42,6 +42,10 @@ CREATE OR REPLACE PACKAGE mdb_datei AUTHID DEFINER AS
   -- Inhalt einer Textdatei in UTF-8 als CLOB (temporaer, gilt fuer die Sitzung)
   FUNCTION text(p_quelle VARCHAR2, p_datei VARCHAR2) RETURN CLOB;
 
+  -- Der BFILE-Zeiger aus Verzeichnisobjekt und Dateiname, NULL, wenn eines von
+  -- beiden fehlt. Fuer die Sichten der Mediatabellen (X_V, X_FASSUNG_V, ab A2).
+  FUNCTION verweis(p_verzeichnis VARCHAR2, p_datei VARCHAR2) RETURN BFILE;
+
 END mdb_datei;
 /
 SHOW ERRORS PACKAGE mediadb.mdb_datei
@@ -174,6 +178,14 @@ CREATE OR REPLACE PACKAGE BODY mdb_datei AS
       uebersetze(l_code, l_meldung, p_quelle, p_datei);
       RAISE;
   END text;
+
+  FUNCTION verweis(p_verzeichnis VARCHAR2, p_datei VARCHAR2) RETURN BFILE IS
+  BEGIN
+    IF p_verzeichnis IS NULL OR p_datei IS NULL THEN
+      RETURN NULL;
+    END IF;
+    RETURN BFILENAME(p_verzeichnis, p_datei);
+  END verweis;
 
 END mdb_datei;
 /

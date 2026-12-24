@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 24.12.2026 (Stufe 0 abgeschlossen; Stufe A1 geliefert und noch nicht gelaufen, siehe [pruefung/A1.md](pruefung/A1.md))
+Stand: 24.12.2026 (Stufen 0 und A1 abgeschlossen; A2 geliefert und noch nicht gelaufen, Schema MEDIADB 0.2.0, siehe [pruefung/A2.md](pruefung/A2.md))
 
 ## Ziel
 
@@ -142,9 +142,25 @@ Festlegungen dazu:
 - Der Katalog prüft jede Quelle mit einem echten Dateizugriff (`mdb_quellen.zustand`) und nennt fehlende Windows-Rechte im Klartext.
 - Die Skripte sind gebaut wie die von ORD_DEMO: nummerierte Unterskripte, Start aus dem Projektordner, reines ASCII, Protokoll nach `docs/pruefung/`.
 
+## Entscheidungen zu A2 (24.12.2026)
+
+Alle sieben wie empfohlen („Alle A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Ablauf | erst Entwurf im Katalog (Name, Titel, eigene Spalten), dann zeigt `ddl` die Anweisungen und `anlegen` führt sie aus |
+| 2 | BFILE-Verweis | Quelle und Dateiname als Spalten (wie ORDSource); den echten BFILE-Wert liefern die Sichten `X_V` und `X_FASSUNG_V` |
+| 3 | Eigene Spalten später | hinzufügen jederzeit, entfernen nur, solange die Spalte leer ist |
+| 4 | Medium löschen | Fassungen und Marken gehen mit (Fremdschlüssel mit CASCADE) |
+| 5 | Mediatabelle entfernen | nur wenn leer, sonst mit ausdrücklichem „mit Daten“ |
+| 6 | Protokoll | jede ausgeführte DDL-Anweisung steht in `MDB_PROTOKOLL` |
+| 7 | Prüfung | `A2Check` legt eine Probetabelle `A2CHECK` wirklich an, prüft sie und entfernt sie wieder |
+
+Aufbau der erzeugten Tabellen und die Festlegungen dazu stehen in [pruefung/A2.md](pruefung/A2.md).
+
 ## Offene Punkte
 
 1. **Woher kennt der Lader die Dateien eines Ordners (A3)?** Die Datenbank kann einen Ordner nicht auflisten. Entweder nennt das Studio die Dateinamen, oder ein kleines Java-Stück in der Datenbank listet sie auf. Gehört in den Plan zu A3.
 2. **Unterordner einer Quelle:** `MDB_DATEI` nimmt vorerst nur Dateinamen ohne Ordneranteil.
-3. **Git:** MediaDB_Studio hat noch kein Repo; `.gitignore` und `.gitattributes` liegen bereit.
+3. **Git:** Repo [Daniel40810/MediaDB_Studio](https://github.com/Daniel40810/MediaDB_Studio), Zweig mit „Initial commit“ vom 24.12.2026.
 4. **FMediaPlayer** muss für Stufe D als Ordner eingebunden werden.
