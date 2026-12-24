@@ -70,4 +70,74 @@
     nbproject/build-impl.xml file. 
 
     -->
+    <!--
+    Paketierung (Stufe B1, Entscheidung 7): baut exe/MediaDB_Studio mit MediaDB_Studio.exe und eigener
+    Java-Laufzeit. Aufruf in NetBeans: im Fenster "Files" Rechtsklick auf build.xml, Run Target,
+    Other Targets, exe. Der Zielrechner braucht danach kein installiertes Java. WiX ist nicht noetig:
+    Es entsteht ein Programmordner, kein Installationsprogramm. Der ganze Ordner exe/MediaDB_Studio
+    gehoert zusammen. Das Symbol kommt aus packaging/MediaDB_Studio.ico (geschrieben von SymbolExport).
+    -->
+    <target name="exe" depends="jar" description="Baut exe/MediaDB_Studio mit MediaDB_Studio.exe und eigener Java-Laufzeit">
+        <property name="exe.name" value="MediaDB_Studio"/>
+        <property name="exe.version" value="0.1.0"/>
+        <property name="exe.dir" location="exe"/>
+        <property name="exe.icon" location="packaging/MediaDB_Studio.ico"/>
+        <condition property="exe.jdk" value="${platform.home}" else="${java.home}">
+            <isset property="platform.home"/>
+        </condition>
+        <condition property="exe.jpackage" value="${exe.jdk}/bin/jpackage.exe" else="${exe.jdk}/bin/jpackage">
+            <os family="windows"/>
+        </condition>
+        <fail message="jpackage fehlt: ${exe.jpackage}. Das Projekt braucht als Java-Plattform ein vollstaendiges JDK ab Version 21.">
+            <condition>
+                <not>
+                    <available file="${exe.jpackage}"/>
+                </not>
+            </condition>
+        </fail>
+        <!-- jpackage schreibt nicht in einen vorhandenen Ordner; laeuft das Programm noch, scheitert das Loeschen hier mit klarer Meldung -->
+        <delete dir="${exe.dir}/${exe.name}"/>
+        <mkdir dir="${exe.dir}"/>
+        <exec executable="${exe.jpackage}" failonerror="true" osfamily="windows">
+            <arg value="--type"/>
+            <arg value="app-image"/>
+            <arg value="--name"/>
+            <arg value="${exe.name}"/>
+            <arg value="--app-version"/>
+            <arg value="${exe.version}"/>
+            <arg value="--vendor"/>
+            <arg value="Dan"/>
+            <arg value="--description"/>
+            <arg value="MediaDB_Studio: Medien in Oracle"/>
+            <arg value="--input"/>
+            <arg file="${dist.dir}"/>
+            <arg value="--main-jar"/>
+            <arg value="MediaDB_Studio.jar"/>
+            <arg value="--main-class"/>
+            <arg value="${main.class}"/>
+            <arg value="--icon"/>
+            <arg file="${exe.icon}"/>
+            <arg value="--dest"/>
+            <arg file="${exe.dir}"/>
+        </exec>
+        <exec executable="${exe.jpackage}" failonerror="true" osfamily="unix">
+            <arg value="--type"/>
+            <arg value="app-image"/>
+            <arg value="--name"/>
+            <arg value="${exe.name}"/>
+            <arg value="--app-version"/>
+            <arg value="${exe.version}"/>
+            <arg value="--vendor"/>
+            <arg value="Dan"/>
+            <arg value="--input"/>
+            <arg file="${dist.dir}"/>
+            <arg value="--main-jar"/>
+            <arg value="MediaDB_Studio.jar"/>
+            <arg value="--main-class"/>
+            <arg value="${main.class}"/>
+            <arg value="--dest"/>
+            <arg file="${exe.dir}"/>
+        </exec>
+        <echo message="Fertig: ${exe.dir}${file.separator}${exe.name} (unter Windows darin ${exe.name}.exe)"/>
+    </target>
 </project>

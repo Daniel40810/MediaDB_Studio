@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 24.12.2026 (Stufen 0, A1 und A2 abgeschlossen; A3 geliefert, Schema MEDIADB 0.3.0, Prüfung steht aus, siehe [pruefung/A3.md](pruefung/A3.md))
+Stand: 24.12.2026 (Stufen 0 und A abgeschlossen, Schema MEDIADB 0.3.0 mit den Probedaten; B1 geliefert, Studio 0.1.0, Prüfung bei dir steht aus, siehe [pruefung/B1.md](pruefung/B1.md))
 
 ## Ziel
 
@@ -175,6 +175,28 @@ Alle neun wie empfohlen („Alle A“).
 | 9 | Laden der Probedaten | eigenes Skript `db/laden.sql`, als MEDIADB, wiederholbar |
 
 Der Lader, die Probedaten und die Festlegungen dazu stehen in [pruefung/A3.md](pruefung/A3.md).
+
+## Entscheidungen zu Stufe B (24.12.2026)
+
+Alle dreizehn wie empfohlen („Alle A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | zwei Teilstufen mit je eigener Prüfung: B1 Hülle, Verbindung, Startseite · B2 Mediatabellen mit Assistent |
+| 2 | Herkunft der Hülle | Kopie aus ORD_Studio, umbenannt nach `com.dan.mediadbstudio`; ORD_Studio bleibt unberührt |
+| 3 | Aufbau | Modulleiste links und Dock wie in ORD_Studio; spätere Module stehen als „geplant“ in der Leiste |
+| 4 | Anmeldung | nur als MEDIADB; Profil mit Adresse und Benutzer, vorbelegt mit PDBORCL |
+| 5 | Passwort | Windows-Tresor (DPAPI) mit „Passwort merken“ |
+| 6 | Thema | Nautik als Vorgabe, Labor umschaltbar |
+| 7 | Symbol und `.exe` | eigenes gemaltes Programmsymbol und das Ant-Ziel `exe` schon in B1 |
+| 8 | Startseite | Umgebungscheck und Kennzahlen |
+| 9 | Modul Mediatabellen | links die Liste mit Zustand und Zahl der Medien, rechts Spalten, DDL und DDL-Protokoll |
+| 10 | Assistent | `FWizard` aus FStyle mit vier Schritten, nach einer Probe vorab; trägt er nicht, ein eigener Schrittdialog |
+| 11 | Entwurf | steht ab Schritt 1 im Katalog und lässt sich später fortsetzen |
+| 12 | Ändern und Entfernen | schon in B2: Spalte hinzufügen, leere Spalte entfernen, Mediatabelle entfernen (mit Medien nur nach Eintippen des Namens) |
+| 13 | Schema-Nachtrag | 0.3.1 als Skript, das nur `MDB_TABELLEN` ersetzt (Titel ändern, im Entwurf Spalten ändern und umsortieren); die Probedaten bleiben |
+
+Festlegungen: Hauptklasse `com.dan.mediadbstudio.app.MediaDbStudio`, Java 21; Ablage `~/.mediadbstudio`; das Studio startet maximiert und auch ohne Datenbank; die Sitzung hat einen eigenen Faden, Autocommit aus, Schluss mit ROLLBACK, jede Anweisung steht im Protokoll; das Studio ändert die Datenbank nur über die Pakete; Tasten wie in ORD_Studio; Studio 0.1.0 mit B1, 0.2.0 mit B2; je Teilstufe ein `SmokeTest` (Bildschirm, ohne Datenbank) und ein `Check` gegen PDBORCL. Was B1 daraus gemacht hat, steht in [pruefung/B1.md](pruefung/B1.md).
 
 ## Offene Punkte
 

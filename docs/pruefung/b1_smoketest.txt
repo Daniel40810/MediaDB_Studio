@@ -1,0 +1,195 @@
+MediaDB_Studio · B1 SmokeTest – Hülle, Verbindung, Startübersicht ohne Datenbank
+Lauf 24.12.2026 22:09:40 · Java 21.0.8 · MediaDB_Studio 0.1.0 (Stufe B1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b1-9505201951107632876
+
+== 1 Ablage und Einstellungen
+  ok      Ablage folgt mediadbstudio.home – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b1-9505201951107632876
+  ok      Vorgabe für fehlenden Text – x
+  ok      Vorgabe für fehlende Zahl – 7
+  ok      einstellungen.properties geschrieben – einstellungen.properties
+  ok      Text mit Umlauten zurückgelesen – Küste · Möwe
+  ok      Ganzzahl zurückgelesen – 1440
+  ok      Zahl zurückgelesen – 0.74
+  ok      Wahrheitswert zurückgelesen – true
+  ok      null entfernt einen Wert – weg
+  ok      Unterordner angelegt – probe
+
+== 2 Verbindungsprofile
+  ok      erster Start ohne pruefung.properties: Vorschlag – MediaDB · jdbc:oracle:thin:@//localhost:1521/PDBORCL
+  ok      Vorschlag-URL – jdbc:oracle:thin:@//localhost:1521/PDBORCL
+  ok      zweiter Start legt nichts an – 1 Profil(e)
+  ok      erster Start übernimmt pruefung.properties – jdbc:oracle:thin:@//dbhost:1522/PDBX · ORD_TEST
+  ok      Profil aus der Datei gelesen – MediaDB
+  ok      URL mit SID gelesen – jdbc:oracle:thin:@dbhost:1521:ORCL
+  ok      URL mit SID geschrieben – jdbc:oracle:thin:@dbhost:1521:ORCL
+  ok      unbekannte URL abgelehnt
+  ok      SYSDBA abgelehnt – Das Studio meldet sich ohne SYSDBA an
+  ok      Port außerhalb abgelehnt
+  ok      gleicher Name abgelehnt
+  ok      zweites Profil gespeichert – 2
+  ok      gelöscht
+
+== 3 Passwort-Tresor
+  ok      Speicher-Tresor ist nicht dauerhaft
+  ok      mit „merken“ im Tresor
+  ok      eingegebenes Passwort danach überschrieben
+  ok      Profildatei ohne Passwort – verbindungen.properties
+  ok      ohne „merken“ aus dem Tresor entfernt
+  ok      DPAPI: abgelegt und zurückgeholt
+  ok      DPAPI: Datei ohne Klartext – 579 Byte
+  ok      DPAPI: entfernt
+
+== 4 Protokoll
+  ok      vier Einträge – 4
+  ok      Stufen INFO, OK, WARNUNG, FEHLER – [INFO Probe info, OK Probe ok, WARNUNG Probe warnung, FEHLER Probe fehler: ORA-00942: Tabelle oder View nicht vorhanden]
+  ok      Fehler mit erster Zeile der Ursache – Probe fehler: ORA-00942: Tabelle oder View nicht vorhanden
+  ok      SQL einzeilig mit Bindewert, Dauer, Zeilen – SELECT * FROM erklaervideo WHERE art = ?  ‹'BILD'›  · 12 ms · 51 Zeilen
+  ok      langer Text gekürzt – 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…'
+  ok      NULL – NULL
+  ok      Bytes – <10 Byte>
+  ok      Hochkomma verdoppelt – 'O''Brien'
+  ok      Skript: Kopf
+  ok      Skript: Bindewert als Kommentar
+  ok      Skript: Abfrage mit Semikolon
+  ok      Skript: PL/SQL-Block mit Schrägstrich
+  ok      Skript: Fehler vermerkt
+  ok      Skript: nur Anweisungen
+  ok      Tagesdatei in der Ablage – mediadbstudio-2026-12-24.log
+  ok      Tagesdatei enthält Fehler samt Stapel
+  ok      Ringpuffer hält 2000 – 2000
+
+== 5 Sitzung und Verbindungen (Stellvertreter)
+  ok      Öffnen auf dem EDT abgelehnt – java.lang.IllegalStateException: oeffnen() blockiert und darf nicht auf dem EDT laufen
+  ok      URL aus dem Profil – jdbc:oracle:thin:@//localhost:1521/PDBORCL
+  ok      Benutzer – MEDIADB
+  ok      Passwort übergeben – geheim
+  ok      Programmname in v$session – MediaDB_Studio
+  ok      Autocommit aus
+  ok      Sitzung kennt Benutzer, Container, keine DBA-Rolle – MEDIADB@PDBORCL · 21.3.0.0.0
+  ok      Datenbankversion aus den Metadaten – 21.3.0.0.0
+  ok      Treiber – 23.26.2.0.0
+  ok      aktive Sitzung
+  ok      Protokoll: Verbunden
+  ok      Beobachter „geöffnet“ auf dem EDT – 1×
+  ok      eigener Faden – mediadbstudio-db-MediaDB
+  ok      Auftrag läuft auf dem Faden der Sitzung – mediadbstudio-db-MediaDB
+  ok      jetzt() auf dem EDT abgelehnt
+  ok      beschäftigt an und aus – [true:Warten, false:Warten]
+  ok      Fehler kommt auf dem EDT an – java.sql.SQLException: ORA-00942: Tabelle oder View nicht vorhanden (FakeJdbc kennt: SELECT * FROM gibtsnicht)
+  ok      gescheiterte Anweisung im Protokoll
+  ok      beschäftigt mit „Schlafen“
+  ok      Abbrechen beendet die Anweisung mit ORA-01013 – 206 ms · java.sql.SQLException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      Protokoll: Abbruch angefordert
+  ok      nichts mehr zum Abbrechen
+  ok      Sitzung danach weiter nutzbar – 1
+  ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=4}
+  ok      neue Sitzung schließt die alte
+  ok      alte Verbindung mit ROLLBACK geschlossen, nie COMMIT – 1 Rollbacks, 0 Commits
+  ok      Schließen: keine aktive Sitzung, Beobachter gemeldet – 2× geschlossen
+  ok      geschlossene Sitzung nimmt keine Aufträge
+  ok      falsches Passwort: Ausnahme und Protokoll – java.sql.SQLException: ORA-01017: ungültiger Benutzername/Passwort; Anmeldung abgelehnt
+  ok      Testen meldet Ziel und Version, schließt wieder – MEDIADB@PDBORCL · 21.3.0.0.0
+  ok      im Hintergrund geöffnet, Rückmeldung auf dem EDT
+  ok      Passwort danach überschrieben
+
+== 6 Startübersicht und Umgebungscheck (Stellvertreter)
+  ok      gelesen ohne Probleme – []
+  ok      auf dem Faden der Sitzung – mediadbstudio-db-MediaDB
+  ok      Schema: Version, Stufe, Stand – 0.3.0 · A (A3) · A3-1
+  ok      sechs Quellen, alle OK – 6 Quellen
+  ok      Mediatabellen: eine angelegt, ein Entwurf – 1 / 1
+  ok      Medien – 40
+  ok      davon Filme – 40
+  ok      Fassungen je Speicherart – {BFILE=Fassungen[anzahl=80, bytes=1346571264], BLOB=Fassungen[anzahl=40, bytes=1242449], URL=Fassungen[anzahl=1, bytes=0]}
+  ok      Ladelauf – Ladelauf[id=1, tabelle=ERKLAERVIDEO, zustand=FERTIG, beginn=24.12.2026 21:42, sekunden=8, geladen=40, aktualisiert=0, unveraendert=0, fehler=0]
+  ok      Oracle Text und ORDX – true · 1.0.0
+  ok      Platz – {MEDIADB_DATA=20971520} {MEDIADB_DATA=-1}
+  ok      zehn Anweisungen – 10
+  ok      alle im Protokoll – 10
+  ok      vierzehn Prüfpunkte – 14
+  ok      alle OK – Java OK; VLC OK; Sitzung OK; Schema MEDIADB OK; Quelle VIDEOS_ORD OK; Quelle VIDEOS_CTX OK; Quelle VIDEOS_GEOTIFF OK; Quelle VIDEOS_ORADEV OK; Quelle MEDIEN OK; Quelle STANDBILDER OK; Letzter Ladelauf OK; Oracle Text OK; ORDX OK; Belegter Platz OK
+  ok      ohne Datenbank: Datenbank offen – OFFEN
+  ok      ohne VLC: Warnung – WARNUNG
+  ok      Java 17: Fehler – FEHLER
+  ok      ohne MDB_INFO: Rest trotzdem gelesen – [Schema: ORA-00904: "MDB_INFO"."VERSION": ungültiger Bezeichner]
+  ok      ohne MDB_INFO: Fehler – FEHLER
+  ok      ohne MDB_INFO: Statuszeile – Schema MEDIADB fehlt
+  ok      altes Schema: Fehler mit der erwarteten Version – Version 0.2.0, Stufe A (A2), Stand A2-2 · dieses Studio erwartet 0.3.0 – die Skripte unter db/ einspielen
+  ok      gleiche Version, anderer Stand: Warnung – WARNUNG
+  ok      gestörte Quelle: Fehler mit Zustand und Hinweis – lesen und schreiben · NICHT_BESCHREIBBAR: Zugriff verweigert · C:\medien
+  ok      ohne ORDX: kein Problem, nur ein Hinweis – []
+  ok      ohne CTXAPP – WARNUNG
+  ok      mit DBA-Rolle – WARNUNG
+  ok      als anderer Benutzer – WARNUNG
+  ok      Kontingent fast voll – WARNUNG
+  ok      Lauf nicht beendet – WARNUNG
+  ok      Lauf mit Fehlern – Lauf 3 vom 24.12.2026 22:00 in ERKLAERVIDEO: 40 Dateien, 2 Fehler
+  ok      kein Ladelauf – INFO
+  ok      Größen lesbar – 132,8 MB
+  ok      hier: Java – OK
+  info    hier: VLC OK – C:\Program Files\VideoLAN\VLC
+
+== 7 Hauptfenster
+  ok      Tasten ohne Fehler – []
+  ok      Tasten eindeutig – [ctrl shift E, ctrl Q, ctrl shift C, ctrl shift R, ctrl shift D, F5, alt 0, ctrl T, ctrl K, alt 1, alt 2, alt 3, alt 4, alt 5, alt 6, alt 7]
+  ok      Menüs Datei, Verbindung, Ansicht, Module, Hilfe – [Datei, Verbindung, Ansicht, Ansicht/Thema, Module, Hilfe]
+  ok      Alt+1 … Alt+7 und Alt+0
+  ok      Befehlsleiste mit sieben Befehlen – 7
+  ok      ohne Verbindung: Trennen und Abbrechen ruhen
+  ok      sieben Module in der Reihenfolge des Katalogs – [start, tabellen, bibliothek, betrachter, suche, abgleich, dashboard]
+  ok      Abschnitte der Modulleiste – [Studio]
+  ok      nur Start gebaut, sechs geplant – 6 geplant
+  ok      Mitte: Start – [start]
+  ok      unten: Protokoll – [protokoll]
+  ok      links und rechts leer
+  ok      Karte Medien ohne Verbindung – –
+  ok      Umgebungscheck: Datenbank offen – OFFEN
+  ok      Unterzeile: nicht verbunden – Nicht verbunden – die Kennzahlen kommen aus dem Schema MEDIADB. Verbinden … (Strg+Umschalt+C)
+  ok      sechs Kacheln, alle geplant
+  ok      Statuszeile: erwartetes Schema, nicht verbunden – Schema 0.3.0 erwartet
+  ok      Befehl „Mediatabellen“ öffnet das Modul – tabellen · Mediatabellen · Stufe B2 · geplant
+  ok      Kachel öffnet die Bibliothek – bibliothek
+  ok      Modulleiste öffnet die Suche – suche
+  ok      Reiter im Dock führt die Modulleiste nach – start
+  ok      Alt+2 holt die Mediatabellen – tabellen
+  ok      vier Module offen – [start, tabellen, bibliothek, suche]
+  ok      verbunden, Statuszeile zeigt die Sitzung – MEDIADB@PDBORCL · 21.3.0.0.0
+  ok      Mediatabellen – 1
+  ok      dazu der Entwurf – dazu 1 Entwurf
+  ok      Medien – 40
+  ok      Medien je Art – 40 Film · 0 Ton · 0 Bild · 0 Dok.
+  ok      Verweise – 80
+  ok      Verweise: Größe – BFILE · 1,25 GB
+  ok      Eingelagert – 40
+  ok      Adressen – 1
+  ok      Belegt – 20,0 MB
+  ok      Ladelauf – Lauf 1 · 24.12.2026 21:42 · ERKLAERVIDEO · FERTIG · 8 s | 40 Textdateien: 40 geladen, 0 aktualisiert, 0 unverändert, 0 Fehler
+  ok      Umgebungscheck: Datenbankteil OK – Sitzung OK; Schema MEDIADB OK; Quelle VIDEOS_ORD OK; Quelle VIDEOS_CTX OK; Quelle VIDEOS_GEOTIFF OK; Quelle VIDEOS_ORADEV OK; Quelle MEDIEN OK; Quelle STANDBILDER OK; Letzter Ladelauf OK; Oracle Text OK; ORDX OK; Belegter Platz OK
+  info    Umgebungscheck lokal: Java OK; VLC OK
+  ok      Statuszeile: Schema und Stand – MEDIADB 0.3.0 (A3-1)
+  ok      verbunden: Trennen möglich
+  ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=11}
+  ok      Protokollansicht zeigt Verbinden und Anweisungen
+  ok      F5 liest neu
+  ok      Hauptfenster gezeichnet – 1536×816
+  ok      Strg+T wechselt zu Labor, Statuszeile folgt – Labor
+  ok      Schalter „Labor“ an
+  ok      getrennt: Verbindung zu, ROLLBACK, kein COMMIT – 1 Rollbacks
+  ok      getrennt: Karten leer, Statuszeile ohne Sitzung
+  ok      Über: Version und Stufe – 0.1.0 · Stufe B1
+  ok      gemerkte Module – tabellen,bibliothek,suche
+  ok      gemerktes Thema – labor
+  ok      nach Neustart: Module wieder offen – [start, tabellen, bibliothek, suche]
+  ok      nach Neustart: Suche vorn – suche
+  ok      nach Neustart: Thema Labor – Labor
+  ok      keine Ausnahme auf dem EDT
+
+== 8 Programmsymbol und Paketierung
+  ok      Symbol in neun Größen – 9
+  ok      Ecken durchsichtig, Mitte deckend – Alpha 0 / 255
+  ok      16 Pixel gemalt
+  ok      ICO-Kopf mit sieben Bildern – 32380 Byte
+  ok      packaging/MediaDB_Studio.ico liegt bereit – 32564 Byte
+  ok      build.xml hat das Ziel exe
+
+172 bestanden, 0 fehlgeschlagen, 3 Hinweise · 7288 ms

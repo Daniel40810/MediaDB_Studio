@@ -1,0 +1,80 @@
+MediaDB_Studio · B1 Check – Verbindung und Startübersicht gegen PDBORCL
+Lauf 24.12.2026 22:10:47 · Java 21.0.8 · MediaDB_Studio 0.1.0 (Stufe B1)
+  info    verbunden: MEDIADB@PDBORCL über jdbc:oracle:thin:@//localhost:1521/PDBORCL (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Verbindung über das Studio
+  info    Sitzung: MEDIADB@PDBORCL · 21.3.0.0.0 · Treiber 23.26.2.0.0
+  ok      Benutzer wie im Profil – MEDIADB
+  ok      Container wie im Profil – PDBORCL
+  ok      keine DBA-Rolle
+  ok      Datenbankversion gelesen – 21.3.0.0.0
+  ok      Autocommit aus
+  ok      Programmname in der Sitzung – MediaDB_Studio
+  ok      Aufträge auf dem Faden der Sitzung – mediadbstudio-db-B1_Check
+
+== 2 Startübersicht gegen eigene Abfragen
+  ok      gelesen ohne Probleme – []
+  ok      auf dem Faden der Sitzung – mediadbstudio-db-B1_Check · 1384 ms
+  info    langsamste Anweisung beim ersten Lesen: 1217 ms · SELECT name, titel, art, verzeichnis, pfad, mdb_quellen.zustand(name), mdb_quellen.hinweis
+  ok      Schema-Version wie mdb_info.version – 0.3.0
+  ok      Schema-Stand wie mdb_info.stand – A3-1
+  ok      Schema passt zu diesem Studio – erwartet 0.3.0 (A3-1)
+  ok      Quellen – 6
+  ok      Quelle VIDEOS_ORD: Zustand wie mdb_quellen.zustand – OK
+  ok      Quelle VIDEOS_CTX: Zustand wie mdb_quellen.zustand – OK
+  ok      Quelle VIDEOS_GEOTIFF: Zustand wie mdb_quellen.zustand – OK
+  ok      Quelle VIDEOS_ORADEV: Zustand wie mdb_quellen.zustand – OK
+  ok      Quelle MEDIEN: Zustand wie mdb_quellen.zustand – OK
+  ok      Quelle STANDBILDER: Zustand wie mdb_quellen.zustand – OK
+  ok      Mediatabellen angelegt – 1
+  ok      Entwürfe – 0
+  ok      Medien in ERKLAERVIDEO – 40
+  ok      Medien zusammen – 40
+  ok      je Art – {FILM=40, TON=0, BILD=0, DOKUMENT=0, SONSTIGES=0}
+  ok      Fassungen BFILE: Zahl und Bytes – 80 · 1346546004
+  ok      Fassungen BLOB: Zahl und Bytes – 40 · 1242449
+  ok      Fassungen URL: Zahl und Bytes – 1 · 0
+  ok      belegter Platz – 6160384
+  ok      letzter Ladelauf – Ladelauf[id=1, tabelle=ERKLAERVIDEO, zustand=FERTIG, beginn=24.12.2026 21:42, sekunden=8, geladen=40, aktualisiert=0, unveraendert=0, fehler=0]
+  ok      Ladelauf: Zeilen im Protokoll = Dateien – 40
+  ok      Rolle CTXAPP – true
+  info    ORDX: 1.0.0 · Platz: 5,9 MB [MEDIADB_DATA], Kontingent {MEDIADB_DATA=-1}
+
+== 3 Umgebungscheck
+  ok      Prüfpunkte: acht und je Quelle einer – 14
+  ok      Java: OK – 21.0.8 (Oracle Corporation)
+  ok      VLC: OK – C:\Program Files\VideoLAN\VLC
+  ok      Sitzung: OK – MEDIADB@PDBORCL
+  ok      Schema MEDIADB: OK – Version 0.3.0, Stufe A (A3), Stand A3-1 wie erwartet
+  ok      Quelle VIDEOS_ORD: OK – nur lesen · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\docs\videos
+  ok      Quelle VIDEOS_CTX: OK – nur lesen · C:\Users\Dan40810\Documents\NetBeansProjects\CTX_Studio\docs\videos
+  ok      Quelle VIDEOS_GEOTIFF: OK – nur lesen · C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
+  ok      Quelle VIDEOS_ORADEV: OK – nur lesen · C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
+  ok      Quelle MEDIEN: OK – lesen und schreiben · C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+  ok      Quelle STANDBILDER: OK – nur lesen · C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien\standbilder
+  ok      Letzter Ladelauf: OK – Lauf 1 vom 24.12.2026 21:42 in ERKLAERVIDEO: 40 Dateien, 0 Fehler
+  ok      Oracle Text: OK – Rolle CTXAPP vorhanden – Volltextsuche ab Stufe E
+  ok      ORDX: OK – Version 1.0.0 – Eigenschaften der Medien ab Stufe E
+  ok      Belegter Platz: OK – 5,9 MB · MEDIADB_DATA 5,9 MB (unbegrenzt)
+
+== 4 Protokoll
+  ok      Anweisungen protokolliert: acht und zwei je angelegter Mediatabelle – 10
+  ok      alle ohne Fehler, mit Dauer und Zeilen
+  info    Summe der Anweisungen 1153 ms, Übersicht 1164 ms
+  ok      SQL-Skript enthält die Anweisungen
+  ok      Tagesdatei geschrieben – C:\Users\Dan40810\.mediadbstudio\protokoll\mediadbstudio-2026-12-24.log
+
+== 5 Abbrechen
+  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 818 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5003 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  info    SLEEP(5) endet nach 5003 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
+  ok      Sitzung danach nutzbar – 1
+
+== 6 Nichts verändert
+  ok      Zählung vorher = nachher (Mediatabellen, Ladeläufe, DDL-Protokoll, Objekte) – 1 Mediatabellen, 1 Ladeläufe, 69 Zeilen DDL-Protokoll, 68 Objekte
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+== 7 Trennen
+  ok      Sitzung und Verbindung zu
+
+56 bestanden, 0 fehlgeschlagen, 6 Hinweise · 27428 ms

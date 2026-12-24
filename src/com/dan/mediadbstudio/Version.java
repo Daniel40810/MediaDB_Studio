@@ -6,10 +6,10 @@ package com.dan.mediadbstudio;
 public final class Version {
 
     /** Version des Studios. */
-    public static final String STUDIO = "0.0.3";
+    public static final String STUDIO = "0.1.0";
 
     /** Zuletzt gelieferte Stufe. */
-    public static final String STUFE = "A3";
+    public static final String STUFE = "B1";
 
     /** Version des Schemas MEDIADB, die dieser Stand erwartet ({@code mdb_info.version}). */
     public static final String SCHEMA_ERWARTET = "0.3.0";
