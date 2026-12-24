@@ -1,22 +1,22 @@
 MediaDB_Studio · C1 Check – Bibliothek gegen PDBORCL
-Lauf 24.12.2026 23:20:59 · Java 21.0.8 · MediaDB_Studio 0.3.0 (Stufe C1)
+Lauf 24.12.2026 23:56:29 · Java 21.0.8 · MediaDB_Studio 0.4.0 (Stufe C2)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema
-  ok      mdb_info.version – 0.3.1
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – B2-1
+  ok      mdb_info.version – 0.4.0
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C2-1
 
 == 2 ERKLAERVIDEO lesen
   ok      Liste: Treffer = Zahl der Medien – 40
   ok      Liste: Zeilen der ersten Seite – 40
-  info    Liste gelesen in 21 ms (zwei Anweisungen)
+  info    Liste gelesen in 11 ms (zwei Anweisungen)
   ok      Liste: Kennung, Titel, Art und Zahl der Fassungen in der Reihenfolge der Kennung – VIDEOS_CTX/E01|Rundgang|FILM|4 … VIDEOS_ORD/E10|Migration und Dashboard|FILM|3
   ok      Liste: Speicherarten des ersten Mediums – BFILE BLOB URL
   ok      Suche „rundgang“: Treffer wie die eigene Abfrage – 4 Treffer, erwartet 4
   ok      Suche „ctxsys index“: Treffer wie die eigene Abfrage – 2 Treffer, erwartet 2
   ok      Suche „ORD/E0“: Treffer wie die eigene Abfrage – 9 Treffer, erwartet 9
   ok      Suche „gibt es nicht“: Treffer wie die eigene Abfrage – 0 Treffer, erwartet 0
-  info    Medium VIDEOS_CTX/E01 gelesen in 45 ms (vier Anweisungen)
+  info    Medium VIDEOS_CTX/E01 gelesen in 30 ms (vier Anweisungen)
   ok      Medium: Kern gegen die Tabelle – VIDEOS_CTX/E01|Rundgang|FILM|72300|de|e01_ctx_rundgang.txt|4c3692ab105392a51be01dc5ddf9eb5c9d2fe00d48c46240425a70554d9be74a|3353
   ok      Medium: Quelle der Textdatei – VIDEOS_CTX
   ok      Medium: der Text ist ganz gelesen – 3353 Zeichen, beginnt mit „KENNUNG: E01“
@@ -47,7 +47,7 @@ Lauf 24.12.2026 23:20:59 · Java 21.0.8 · MediaDB_Studio 0.3.0 (Stufe C1)
   ok      Suche „nirgends“ – ohne Treffer – 0
   ok      K001: Kern – K001 · Übergröße 100%_Rabatt \ Ende · BILD · 1000 · Äpfel, Straße
   ok      K001: eigene Spalten – Text, Zahl mit Komma, Datum, Ja/Nein, Auswahl (später hinzugefügt) – Ort=Ort 1, Betrag=12,5, Tag=03.02.2026, Fertig=Ja, Stimmung=bewegt
-  ok      K001: ohne Textdatei, geändert nach dem Anlegen – 24.12.2026 23:21 · 24.12.2026 23:21
+  ok      K001: ohne Textdatei, geändert nach dem Anlegen – 24.12.2026 23:56 · 24.12.2026 23:56
   ok      K001: Text mit Zeilenwechsel und Umlauten – Zeile 1
 Zeile 2 äöü · 19
   ok      K001: drei Fassungen in ihrer Reihenfolge, je Speicherart der Ort – Netz/URL/true/https://example.org/bild.jpg/null, Eingelagert/BLOB/false/in der Datenbank · abc.txt/3, Verweis/BFILE/false/MEDIEN / gibt_es_nicht.mp4/null
@@ -64,14 +64,14 @@ Zeile 2 äöü · 19
   ok      ERKLAERVIDEO im Modul: Fassungen/Marken/Zeichen wie in der Tabelle – 4/20/3353
   ok      ERKLAERVIDEO im Modul: Suche „rundgang“ – 4
   info    Kopf: Rundgang · VIDEOS_CTX/E01 · Film · 1:12 · 4 Fassungen · 20 Marken
-  info    Modul geöffnet und gelesen in 431 ms (Katalog, Seite, erstes Medium), Medium gewählt und gelesen in 29 ms
+  info    Modul geöffnet und gelesen in 459 ms (Katalog, Seite, erstes Medium), Medium gewählt und gelesen in 27 ms
   ok      C1CHECK im Modul: zwei Seiten – 200 · 1–200 von 205 · Seite 1 von 2
   ok      C1CHECK im Modul: K001 mit drei Fassungen, drei Marken, fünf eigenen Spalten – K001 · 3 · 3 · 5
   ok      C1CHECK im Modul: Suche „zehner“ – 20 · 1–20 von 20
 
 == 5 Nichts geblieben
-  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 68 Objekte
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 70 Objekte
   ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
   ok      keine offene Transaktion in der Studio-Sitzung
 
-55 bestanden, 0 fehlgeschlagen, 7 Hinweise · 8965 ms
+55 bestanden, 0 fehlgeschlagen, 7 Hinweise · 9073 ms

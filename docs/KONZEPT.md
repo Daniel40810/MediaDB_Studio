@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 24.12.2026 (Stufen 0, A und B abgeschlossen, Schema MEDIADB 0.3.1 mit den Probedaten; Stufe C geplant und in Arbeit: C1 – Bibliothek zum Lesen, Studio 0.3.0 – geliefert, siehe [pruefung/C1.md](pruefung/C1.md); als Nächstes C2)
+Stand: 24.12.2026 (Stufen 0, A und B abgeschlossen; Stufe C in Arbeit: C1 – Bibliothek zum Lesen – abgeschlossen, siehe [pruefung/C1.md](pruefung/C1.md); C2 – Medien und Fassungen anlegen, ändern, löschen, Studio 0.4.0 und Schema 0.4.0 – geliefert, siehe [pruefung/C2.md](pruefung/C2.md); als Nächstes C3)
 
 ## Ziel
 
@@ -217,7 +217,7 @@ Alle zwölf wie empfohlen („Alle A“).
 | 11 | Editor für die Textdatei | zwei Ansichten: Formular (Kopfzeilen, Kapitel als Tabelle, Abschnitte) und Rohtext; Speichern schreibt die Datei über die Datenbank und lädt das Medium daraus neu |
 | 12 | Textdateien in Nur-Lesen-Quellen | nur ansehen; „Kopie nach MEDIEN“ legt eine bearbeitbare Kopie an und hängt das Medium um |
 
-Festlegungen: Schema 0.4.0 als Nachtrag mit C2 (`db/nachtrag_0.4.0.sql`, als MEDIADB; `MDB_MEDIEN` und das Schreiben der Textdatei über `UTL_FILE`), die Probedaten bleiben; C1 liest nur und braucht keinen Nachtrag. Kennung als Vorschlag aus dem Dateinamen, änderbar, eindeutig je Mediatabelle. Fassungen in C2: hinzufügen in allen drei Speicherarten, Hauptfassung setzen, Bezeichnung ändern, entfernen; Umlagern bleibt in F. Marken sind in C nur zu sehen und ändern sich im Editor. Ein Medium ohne Textdatei ist erlaubt. Sperre wie bei den Mediatabellen. Vorschau und Wiedergabe bleiben in D. Studio 0.3.0 mit C1, 0.4.0 mit C2, 0.5.0 mit C3. Je Teilstufe ein `SmokeTest` und ein `Check`, der eine eigene Mediatabelle anlegt und wieder entfernt; an `ERKLAERVIDEO` ändert keine Prüfklasse etwas. Was C1 daraus gemacht hat, steht in [pruefung/C1.md](pruefung/C1.md).
+Festlegungen: Schema 0.4.0 als Nachtrag mit C2 (`db/nachtrag_0.4.0.sql`, als MEDIADB; `MDB_MEDIEN` und das Schreiben der Textdatei über `UTL_FILE`), die Probedaten bleiben; C1 liest nur und braucht keinen Nachtrag. Kennung als Vorschlag aus dem Dateinamen, änderbar, eindeutig je Mediatabelle. Fassungen in C2: hinzufügen in allen drei Speicherarten, Hauptfassung setzen, Bezeichnung ändern, entfernen; Umlagern bleibt in F. Marken sind in C nur zu sehen und ändern sich im Editor. Ein Medium ohne Textdatei ist erlaubt. Sperre wie bei den Mediatabellen. Vorschau und Wiedergabe bleiben in D. Studio 0.3.0 mit C1, 0.4.0 mit C2, 0.5.0 mit C3. Je Teilstufe ein `SmokeTest` und ein `Check`, der eine eigene Mediatabelle anlegt und wieder entfernt; an `ERKLAERVIDEO` ändert keine Prüfklasse etwas. Was C1 daraus gemacht hat, steht in [pruefung/C1.md](pruefung/C1.md). Was C2 dazu festlegt – vor allem, was bei einem Medium mit Textdatei gesperrt ist –, steht in [pruefung/C2.md](pruefung/C2.md).
 
 ## Offene Punkte
 

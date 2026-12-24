@@ -270,7 +270,61 @@ public final class Abfrage {
         }
     }
 
-    private static void freigeben(Blob b) {
+    /** Meldet beim Hochladen, wie viel geschrieben ist. */
+    public interface Fortschritt {
+        void bei(long geschrieben, long gesamt);
+    }
+
+    /**
+     * Lädt einen Strom in einen temporären BLOB der Sitzung (seit C2, zum Einlagern). {@link #abbrechen()} beendet
+     * das Hochladen zwischen zwei Stücken mit einer {@link CancellationException}. Der Aufrufer übergibt den BLOB
+     * einem Aufruf und gibt ihn danach mit {@link #freigeben(Blob)} frei.
+     *
+     * @param laenge   erwartete Länge für den Fortschritt, sonst -1
+     * @param melder   bekommt nach jedem Stück den Stand, oder {@code null}
+     * @param wofuer   steht im Protokoll, z. B. der Dateiname
+     */
+    public Blob hochladen(InputStream in, long laenge, Fortschritt melder, String wofuer) throws SQLException, IOException {
+        long t0 = System.nanoTime();
+        long geschrieben = 0;
+        stromAbbruch = false;
+        Blob b = verbindung.createBlob();
+        try {
+            stromLaeuft = true;
+            try (java.io.OutputStream aus = b.setBinaryStream(1)) {
+                byte[] puffer = new byte[1 << 20];
+                int n;
+                while ((n = in.read(puffer)) > 0) {
+                    if (stromAbbruch) {
+                        throw new CancellationException("Hochladen abgebrochen");
+                    }
+                    aus.write(puffer, 0, n);
+                    geschrieben += n;
+                    if (melder != null) {
+                        melder.bei(geschrieben, laenge);
+                    }
+                }
+            } finally {
+                stromLaeuft = false;
+            }
+            if (leise == 0) {
+                Protokoll.sql("-- hochgeladen: " + wofuer, List.of(), ms(t0), -1, null, groesse(geschrieben));
+            }
+            return b;
+        } catch (CancellationException x) {
+            freigeben(b);
+            Protokoll.sql("-- hochladen: " + wofuer, List.of(), ms(t0), -1, null,
+                    "abgebrochen nach " + groesse(geschrieben) + " von " + groesse(laenge));
+            throw x;
+        } catch (SQLException | IOException | RuntimeException x) {
+            freigeben(b);
+            Protokoll.sql("-- hochladen: " + wofuer, List.of(), ms(t0), -1, x);
+            throw x;
+        }
+    }
+
+    /** Gibt einen BLOB aus {@link #hochladen} frei. */
+    public static void freigeben(Blob b) {
         try {
             b.free();
         } catch (SQLException | RuntimeException | AbstractMethodError x) {

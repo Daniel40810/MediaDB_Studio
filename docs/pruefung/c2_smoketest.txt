@@ -1,0 +1,74 @@
+MediaDB_Studio · C2 SmokeTest – Medien anlegen, ändern, löschen, ohne Datenbank
+Lauf 24.12.2026 23:53:57 · Java 21.0.8 · MediaDB_Studio 0.4.0 (Stufe C2)
+  info    Ablage und Probedateien für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c2-12892005497697697096
+
+== 1 Datenschicht (schreibend)
+  ok      anlegen mit Adresse: Art nach der Datei, Werte vormerken, Medium, Fassung, COMMIT – 6 Aufrufe
+  ok      anlegen ohne Inhalt mit gewählter Art: keine Frage nach der Art, keine Fassung – 3 Aufrufe
+  ok      einlagern: die Datei geht in Stücken hoch, der Fortschritt endet bei ihrer Größe – 3 Stücke, 2,5 MB
+  ok      einlagern: der Inhalt geht als BLOB an fassung_inhalt, danach ist er freigegeben – [SELECT mdb_laden.art(?) FROM dual [mole_im_nebel.jpg], BEGIN mdb_medien.werte_verwerfen; END; [], BEGIN ? := mdb_medien.anlegen(?, ?, ?, ?, ?, ?, ?); END; [ERKLAERVIDEO, MOLE2, Mole, BILD, null, null, null], BEGIN ? := mdb_medien.fassung_inhalt(?, ?, ?, ?, ?); END; [ERKLAERVIDEO, 9004, Original, mole_im_nebel.jpg, Blob(2600000 Byte)], COMMIT []]
+  ok      das neue Medium: eine eingelagerte Fassung, sie ist die Hauptfassung – Medium[id=9004, kennung=MOLE2, titel=Mole, art=SONSTIGES, schlagworte=null, sprache=null, dauerMs=null, textQuelle=null, textDatei=null, textSha256=null, textGeladen=null, textZeichen=0, angelegt=24.12.2026 23:30, geaendert=null, eigene=[Wert[name=REIHE, titel=Reihe, art=TEXT, text=null], Wert[name=STAFFEL, titel=Staffel, art=TEXT, text=null], Wert[name=STAND, titel=Stand der App, art=TEXT, text=null], Wert[name=ERSTELLT, titel=Erstellt am, art=DATUM, text=null]], fassungen=[Fassung[id=9005, bezeichnung=Original, haupt=true, speicherart=BLOB, quelle=null, datei=null, url=null, dateiname=mole_im_nebel.jpg, mime=image/jpeg, bytes=2600000, sha256=9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e, position=1, angelegt=24.12.2026 23:31, geaendert=null]], marken=[], text=null]
+  ok      scheitert die Fassung, gibt es auch das Medium nicht: ROLLBACK statt COMMIT – ORA-20923: Die Datei fehlt.mp4 gibt es in der Quelle MEDIEN nicht. | 
+  ok      eine leere Datei wird nicht eingelagert – Die Datei leer.bin ist leer – es gibt nichts einzulagern. | 
+  ok      Abbrechen beim Einlagern: zwischen zwei Stücken, ROLLBACK, BLOB freigegeben, kein Aufruf – java.util.concurrent.CancellationException: Hochladen abgebrochen nach 1,0 MB
+  ok      ändern, Fassung dazu, umbenennen, Hauptfassung, entfernen, löschen: je ein Aufruf und COMMIT – 15 Aufrufe
+  ok      Quellen für die Dialoge: drei, MEDIEN zum Schreiben – Quelle[name=MEDIEN, titel=Eigene Medien, art=SCHREIBEN, pfad=C:\NetBeansProjects\MediaDB_Studio\medien]
+  ok      Dauer lesen – 72000 · 3723000 · 72300 · null
+  ok      keine Dauer: 1:75, abc, 1:2:3:4 – Die Dauer schreibt sich 1:12, 1:02:03 oder in Sekunden, nicht „abc“. | 
+  ok      Kennung aus dem Dateinamen – IMG_0001 · bild · xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  ok      Liste mit „zeige dieses Medium“: eine Anweisung mehr, und es kommt seine Seite – 401–451 von 451
+  ok      bei einer einzigen Seite fragt die Liste nicht nach der Stelle: zwei Anweisungen – 2
+
+== 2 Maske für ein Medium
+  ok      neu: vier Wege, „Datei einlagern“ zuerst, Bezeichnung Original – [EINLAGERN, VERWEIS, ADRESSE, OHNE] · EINLAGERN · Original
+  ok      ohne Datei abgelehnt – Zum Einlagern eine Datei wählen.
+  ok      Datei gewählt: Kennung und Titel vorgeschlagen – abend_am_hafen · abend am hafen
+  ok      Pflichtspalte leer: abgelehnt – „Reihe“ ist Pflicht.
+  ok      Datum, das es nicht gibt: abgelehnt – „Erstellt am“ ist ein Datum, z. B. 24.12.2026.
+  ok      Dauer 1:75 abgelehnt – Die Dauer schreibt sich 1:12, 1:02:03 oder in Sekunden, nicht „1:75“.
+  ok      alles gültig – null
+  ok      gelesen: Kern, nur die gefüllten eigenen Spalten, Inhalt – Kern[kennung=abend_am_hafen, titel=Abend am Hafen, art=null, schlagworte=null, sprache=null, dauerMs=45000] · {REIHE=Hafen, ERSTELLT=24.12.2026} · EINLAGERN · Original
+  info    Bild: docs/pruefung/c2_maske_neu.png
+  ok      die Datenbank lehnt ab: die Maske bleibt offen und zeigt die Meldung, ROLLBACK – ORA-20926: Die Mediatabelle ERKLAERVIDEO hat schon ein Medium mit der Kennung abend_am_hafen.
+  ok      zweiter Versuch: angelegt, Maske zu, das neue Medium gemeldet – Medium 9010
+  ok      die Art blieb „nach der Datei“: das Studio fragt die Datenbank – SELECT mdb_laden.art(?) FROM dual [abend_am_hafen.jpg]
+  ok      verweisen: Datei im Ordner der Quelle gewählt – ihr Name und der Vorschlag – abend_am_hafen.jpg · abend_am_hafen
+  ok      eine Datei außerhalb des Ordners der Quelle wird nicht genommen – woanders.jpg liegt nicht im Ordner der Quelle MEDIEN (C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c2-12892005497697697096\medien). · abend_am_hafen.jpg
+  ok      Ordner der Quelle von hier nicht erreichbar: Hinweis, den Namen eintippen – Der Ordner der Quelle VIDEOS_CTX ist von hier nicht erreichbar – den Dateinamen eintippen.
+  ok      Dateiname mit Ordneranteil abgelehnt – Der Dateiname in der Quelle fehlt oder hat einen Ordneranteil.
+  ok      getippter Name gilt – null · Inhalt[weg=VERWEIS, bezeichnung=Original, datei=null, quelle=VIDEOS_CTX, dateiname=e01_ctx_rundgang.mp4, url=null]
+  ok      Adresse ohne http abgelehnt – Eine Adresse beginnt mit http:// oder https:// und hat keine Leerzeichen.
+  ok      Adresse gilt – null · https://example.org/a.jpg
+  ok      ohne Inhalt: nichts zu prüfen, Bezeichnung aus – null · OHNE · false
+  ok      ab 100 MB fragt die Maske nach; ohne Ja geschieht nichts – [riesig.bin 100,0 MB]
+  ok      beim Einlagern: Fortschritt in der Maske, „Abbrechen“ bricht ab, nichts gespeichert – Wird angelegt … · Schalter „Abbrechen“ · Anlegen frei: false → Abgebrochen – nichts gespeichert.
+  ok      ändern: die Maske ist gefüllt, ohne den Teil „Inhalt“ – abend_am_hafen · Abend am Hafen · Sonstiges · 0:45 · Hafen · Speichern
+  ok      unverändert: keine eigene Spalte zu schreiben – {}
+  ok      Pflichtspalte geleert: abgelehnt – „Reihe“ ist Pflicht.
+  ok      nur die geänderten eigenen Spalten gehen mit; Art und Dauer bleiben – null · {REIHE=Küste, STAND=1.0} · SONSTIGES · 45000
+  ok      Speichern: Werte vormerken, aendern, COMMIT – Maske zu – 5 Aufrufe
+  ok      Fassung zu einem Medium mit Textdatei: kein Verweis – der steht in der Textdatei – [EINLAGERN, ADRESSE] · „“ · Hinzufügen
+  ok      eine Bezeichnung, die das Medium schon hat: abgelehnt – Das Medium hat schon eine Fassung „Original“.
+  ok      Hinzufügen: ein Aufruf, COMMIT, Maske zu – 2 Aufrufe
+
+== 3 Modul Bibliothek: ändern
+  ok      Medium mit Textdatei: Neu, Ändern, Löschen, Fassung hinzufügen frei – true true true true
+  ok      sein Verweis „Original“: umbenennen, Hauptfassung, entfernen gesperrt – false false false
+  ok      sein eingelagertes Standbild: umbenennen und entfernen frei, Hauptfassung bleibt die der Textdatei – true false true
+  ok      „Ändern“ bei einem Medium mit Textdatei: Hinweis statt Maske – VIDEOS_CTX/E01 hat die Textdatei e01_ctx_rundgang.txt – Kern und eigene Spalten kommen aus ihr und werden dort geändert. Der Editor dafür kommt mit C3.
+  ok      Rückfrage vor dem Löschen: was mitgeht und was bleibt – Das Medium VIDEOS_CTX/E01 – „Rundgang“ löschen?
+Mit ihm gehen 4 Fassungen und 9 Marken.
+1 eingelagerter Inhalt ist dann endgültig weg (26,5 KB).
+Dateien in den Ordnern bleiben. Auch die Textdatei e01_ctx_rundgang.txt bleibt; ein Ladelauf legt das Medium wieder an.
+  info    Bild: docs/pruefung/c2_bibliothek.png
+  ok      nach dem Anlegen: Suche geleert, die Seite des neuen Mediums, es ist gewählt, Meldung unten – 401–451 von 451 · Seite 3 von 3 · Ganz neu · Medium angelegt.
+  ok      Medium ohne Textdatei, Hauptfassung gewählt: umbenennen ja, entfernen erst, wenn sie die einzige ist – true false false
+  ok      die zweite Fassung: alles frei – true true true
+  ok      „Zur Hauptfassung“: Aufruf, COMMIT, neu gelesen – „Klein“ ist jetzt die Hauptfassung.
+  ok      umbenennen – Fassung heißt jetzt „Groß“.
+  ok      entfernen – Fassung „Groß“ entfernt.
+  ok      die Datenbank lehnt das Löschen ab: Meldung unten, ROLLBACK, das Medium bleibt gewählt – ORA-20924: Die Mediatabelle ERKLAERVIDEO hat kein Medium mit der Nummer 1.
+  ok      löschen: Aufruf, COMMIT, die Liste hat eines weniger, gewählt ist die Zeile an derselben Stelle – ZZZ_NEU gelöscht. · 401–450 von 450 · Seite 3 von 3
+  ok      Schema mit anderer Version: alle Schalter aus, die ändern; kein Aufruf – false false false false false · Das Schema passt nicht zu diesem Studio – das Modul zeigt nur an.
+
+58 bestanden, 0 fehlgeschlagen, 3 Hinweise · 3646 ms

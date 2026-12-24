@@ -1,9 +1,9 @@
 MediaDB_Studio · B2 SmokeTest – Mediatabellen und Assistent ohne Datenbank
-Lauf 24.12.2026 23:22:51 · Java 21.0.8 · MediaDB_Studio 0.3.0 (Stufe C1)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b2-3866916780905938866
+Lauf 24.12.2026 23:57:26 · Java 21.0.8 · MediaDB_Studio 0.4.0 (Stufe C2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b2-765636117338461717
 
 == 1 Datenschicht
-  ok      Katalog gelesen: zwei Mediatabellen, Version passt – 0.3.1
+  ok      Katalog gelesen: zwei Mediatabellen, Version passt – 0.4.0
   ok      ERKLAERVIDEO: angelegt, 40 Medien, vier Spalten – Mediatabelle[name=ERKLAERVIDEO, titel=Erklärvideos, beschreibung=null, zustand=ANGELEGT, medien=40, spalten=[Spalte[name=REIHE, titel=Reihe, art=TEXT, laenge=100, pflicht=true, auswahl=null, position=1, angelegt=true], Spalte[name=STAFFEL, titel=Staffel, art=TEXT, laenge=50, pflicht=false, auswahl=null, position=2, angelegt=true], Spalte[name=STAND, titel=Stand der App, art=TEXT, laenge=200, pflicht=false, auswahl=null, position=3, angelegt=true], Spalte[name=ERSTELLT, titel=Erstellt am, art=DATUM, laenge=null, pflicht=false, auswahl=null, position=4, angelegt=true]]]
   ok      FOTO: Entwurf mit zwei Spalten und Beschreibung – Mediatabelle[name=FOTO, titel=Fotos, beschreibung=Urlaubsbilder, zustand=ENTWURF, medien=0, spalten=[Spalte[name=ORT, titel=Aufnahmeort, art=TEXT, laenge=100, pflicht=false, auswahl=null, position=1, angelegt=false], Spalte[name=STIMMUNG, titel=Stimmung, art=AUSWAHL, laenge=null, pflicht=false, auswahl=ruhig|stürmisch, position=2, angelegt=false]]]
   ok      Art lesbar: Text – Text, 100 Zeichen
@@ -35,7 +35,7 @@ Lauf 24.12.2026 23:22:51 · Java 21.0.8 · MediaDB_Studio 0.3.0 (Stufe C1)
   ok      vier Änderungen gehen als Aufrufe von MDB_TABELLEN hinaus – 4 Aufrufe
   ok      Meldung nach der letzten Änderung – ERKLAERVIDEO entfernt.
   ok      Fehler der Datenbank steht in der Meldung – ORA-20913: Die Spalte REIHE hat in 40 Medien einen Wert
-  ok      alte Schema-Version: gesperrt, Schalter aus, kein Aufruf – Das Schema hat die Version 0.2.0, dieses Studio erwartet 0.3.1 – das Modul zeigt nur an.
+  ok      alte Schema-Version: gesperrt, Schalter aus, kein Aufruf – Das Schema hat die Version 0.2.0, dieses Studio erwartet 0.4.0 – das Modul zeigt nur an.
 
 == 4 Assistent
   ok      vier Schritte, die Schalter von FWizard sind aus
@@ -61,4 +61,4 @@ Lauf 24.12.2026 23:22:51 · Java 21.0.8 · MediaDB_Studio 0.3.0 (Stufe C1)
   ok      Befehl „Mediatabellen“ öffnet das Modul, Statuszeile ohne „geplant“ – Mediatabellen
   ok      noch vier Module geplant – 4
 
-46 bestanden, 0 fehlgeschlagen, 4 Hinweise · 4276 ms
+46 bestanden, 0 fehlgeschlagen, 4 Hinweise · 4269 ms

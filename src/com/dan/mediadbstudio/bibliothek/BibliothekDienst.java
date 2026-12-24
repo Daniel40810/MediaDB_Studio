@@ -15,8 +15,8 @@ import java.util.Locale;
  * Die Datenschicht des Moduls Bibliothek, Teilstufe C1: liest die Medien einer
  * Mediatabelle – seitenweise mit Suche in der Datenbank (Entscheidung 4 zu
  * Stufe C) – und ein Medium mit Kern, eigenen Spalten, Fassungen, Marken und
- * Text. Geschrieben wird hier nichts; das kommt in C2 über das Paket
- * {@code MDB_MEDIEN}. Alle Methoden laufen auf dem Faden der Sitzung.
+ * Text. Geschrieben wird hier nichts; das tut {@link MedienDienst} über das
+ * Paket {@code MDB_MEDIEN}. Alle Methoden laufen auf dem Faden der Sitzung.
  *
  * <p>Die Namen der Tabellen und Spalten stammen aus dem Katalog und werden vor
  * dem Einsetzen in die Anweisung geprüft ({@link #sicher}); alles andere geht
@@ -140,6 +140,14 @@ public final class BibliothekDienst {
      * @param nummer gewünschte Seite ab 0; liegt sie hinter dem Ende, kommt die letzte
      */
     public static Seite liste(Abfrage a, String tabelle, String suche, int nummer) throws SQLException {
+        return liste(a, tabelle, suche, nummer, null);
+    }
+
+    /**
+     * Wie {@link #liste(Abfrage, String, String, int)}; ist {@code zeige} genannt und unter den Treffern, kommt die
+     * Seite, auf der dieses Medium steht (eine Anweisung mehr) – für das Medium, das gerade angelegt wurde.
+     */
+    public static Seite liste(Abfrage a, String tabelle, String suche, int nummer, Long zeige) throws SQLException {
         String t = sicher(tabelle).toLowerCase(Locale.ROOT);
         StringBuilder wo = new StringBuilder();
         List<Object> binde = new ArrayList<>();
@@ -155,7 +163,17 @@ public final class BibliothekDienst {
         }
         long treffer = a.zahl("SELECT COUNT(*) FROM " + t + " m" + wo, binde.toArray());
         int seiten = (int) Math.max(1, (treffer + JE_SEITE - 1) / JE_SEITE);
-        int n = Math.max(0, Math.min(nummer, seiten - 1));
+        int gewuenscht = nummer;
+        if (zeige != null && treffer > JE_SEITE) {
+            List<Object> mit = new ArrayList<>(binde);
+            mit.add(zeige);
+            long stelle = a.zahl("SELECT stelle FROM (SELECT m.medium_id, ROW_NUMBER() OVER (ORDER BY m.kennung,"
+                    + " m.medium_id) AS stelle FROM " + t + " m" + wo + ") WHERE medium_id = ?", mit.toArray());
+            if (stelle > 0) {
+                gewuenscht = (int) ((stelle - 1) / JE_SEITE);
+            }
+        }
+        int n = Math.max(0, Math.min(gewuenscht, seiten - 1));
         List<Eintrag> eintraege = new ArrayList<>();
         if (treffer > 0) {
             binde.add(n * JE_SEITE);

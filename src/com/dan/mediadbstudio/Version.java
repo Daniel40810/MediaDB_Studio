@@ -6,20 +6,20 @@ package com.dan.mediadbstudio;
 public final class Version {
 
     /** Version des Studios. */
-    public static final String STUDIO = "0.3.0";
+    public static final String STUDIO = "0.4.0";
 
     /** Zuletzt gelieferte Stufe. */
-    public static final String STUFE = "C1";
+    public static final String STUFE = "C2";
 
     /** Version des Schemas MEDIADB, die dieser Stand erwartet ({@code mdb_info.version}). */
-    public static final String SCHEMA_ERWARTET = "0.3.1";
+    public static final String SCHEMA_ERWARTET = "0.4.0";
 
     /**
      * Stand der Skripte unter {@code db/} ({@code mdb_info.stand}). Ändert sich mit jeder Lieferung,
      * auch wenn die Version bleibt: Weicht die Datenbank ab, ist sie älter als die Skripte und
      * {@code db/install.sql} muss neu laufen.
      */
-    public static final String SCHEMA_STAND = "B2-1";
+    public static final String SCHEMA_STAND = "C2-1";
 
     private Version() {
     }

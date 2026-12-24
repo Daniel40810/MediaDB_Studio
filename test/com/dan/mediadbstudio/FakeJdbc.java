@@ -144,10 +144,18 @@ final class FakeJdbc {
         "Klassifikation", "Textanalyse", "Dashboard", "SQL-Konsole", "Protokoll"};
 
     private volatile List<Fakemedium> medien = fakemedien(40);
+    /** Fassungen, die über MDB_MEDIEN dazukamen, je Medium (seit C2). */
+    private final Map<Long, List<Object[]>> neueFassungen = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.atomic.AtomicLong naechste = new java.util.concurrent.atomic.AtomicLong(9000);
+    final java.util.concurrent.atomic.AtomicLong hochgeladen = new java.util.concurrent.atomic.AtomicLong();
+    final AtomicInteger freigegeben = new AtomicInteger();
+    /** Millisekunden Pause je hochgeladenem Stück – damit sich ein Einlagern abbrechen lässt. */
+    volatile int langsam;
 
     /** Setzt die Zahl der Medien in ERKLAERVIDEO (Vorgabe 40) – mit mehr als 200 gibt es mehrere Seiten. */
     FakeJdbc medien(int anzahl) {
         medien = fakemedien(anzahl);
+        neueFassungen.clear();
         return this;
     }
 
@@ -191,6 +199,7 @@ final class FakeJdbc {
                 l.add(m);
             }
         }
+        l.sort(java.util.Comparator.comparing(Fakemedium::kennung).thenComparing(Fakemedium::id));
         return l;
     }
 
@@ -231,13 +240,23 @@ final class FakeJdbc {
             List<Object[]> z = new ArrayList<>();
             for (int i = ab; i < Math.min(l.size(), ab + je); i++) {
                 Fakemedium m = l.get(i);
-                z.add(new Object[] {bd(m.id()), m.kennung(), m.titel(), "FILM", bd(m.dauerMs()),
-                    bd(mitAdresse(m) ? 4 : 3), mitAdresse(m) ? "BFILE BLOB URL" : "BFILE BLOB"});
+                List<Object[]> f = fassungen(m);
+                java.util.TreeSet<String> arten = new java.util.TreeSet<>();
+                f.forEach(x -> arten.add(String.valueOf(x[3])));
+                z.add(new Object[] {bd(m.id()), m.kennung(), m.titel(), m.datei() == null ? "SONSTIGES" : "FILM",
+                    m.dauerMs() == 0 ? null : bd(m.dauerMs()), bd(f.size()), arten.isEmpty() ? null
+                    : String.join(" ", arten)});
             }
             return z;
         });
         antwort("FROM erklaervideo_v WHERE medium_id", (s, b) -> {
             Fakemedium m = fakemedium(b);
+            if (m != null && m.datei() == null) {
+                // über MDB_MEDIEN angelegt: ohne Textdatei
+                return zeilen(new Object[] {bd(m.id()), m.kennung(), m.titel(), "SONSTIGES", m.schlagworte(), null,
+                    m.dauerMs() == 0 ? null : bd(m.dauerMs()), null, null, null, null, null, "24.12.2026 23:30", null,
+                    m.reihe(), null, null, null});
+            }
             return m == null ? zeilen() : zeilen(new Object[] {bd(m.id()), m.kennung(), m.titel(), "FILM",
                 m.schlagworte(), "de", bd(m.dauerMs()), m.quelle(), m.datei() + ".txt",
                 "5f2c".repeat(16), "24.12.2026 21:42", bd(faketext(m).length()), "24.12.2026 21:42", null,
@@ -245,27 +264,10 @@ final class FakeJdbc {
         });
         antwort("FROM erklaervideo_fassung_v WHERE medium_id", (s, b) -> {
             Fakemedium m = fakemedium(b);
-            if (m == null) {
-                return zeilen();
-            }
-            List<Object[]> z = zeilen(
-                    new Object[] {bd(m.id() * 10 + 1), "Original", "J", "BFILE", m.quelle(), m.datei() + ".mp4", null,
-                        m.datei() + ".mp4", "video/mp4", bd(16_900_000L + m.id() * 1000), "a1b2".repeat(16), bd(1),
-                        "24.12.2026 21:42", null},
-                    new Object[] {bd(m.id() * 10 + 2), "Ohne Stimme", "N", "BFILE", m.quelle(),
-                        m.datei() + "_ohne_stimme.mp4", null, m.datei() + "_ohne_stimme.mp4", "video/mp4",
-                        bd(16_700_000L + m.id() * 1000), "c3d4".repeat(16), bd(2), "24.12.2026 21:42", null},
-                    new Object[] {bd(m.id() * 10 + 3), "Standbild", "N", "BLOB", null, null, null, m.datei() + ".jpg",
-                        "image/jpeg", bd(27_148L + m.id()), "e5f6".repeat(16), bd(3), "24.12.2026 21:43", null});
-            if (mitAdresse(m)) {
-                z.add(new Object[] {bd(m.id() * 10 + 4), "Standbild im Netz", "N", "URL", null, null,
-                    "https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/" + m.datei()
-                    + ".jpg", m.datei() + ".jpg", "image/jpeg", null, null, bd(4), "24.12.2026 21:43",
-                    "24.12.2026 21:50"});
-            }
-            return z;
+            return m == null ? zeilen() : fassungen(m);
         });
-        antwort("FROM erklaervideo_marke WHERE medium_id", (s, b) -> fakemedium(b) == null ? zeilen() : zeilen(
+        antwort("FROM erklaervideo_marke WHERE medium_id", (s, b) -> fakemedium(b) == null
+                || fakemedium(b).datei() == null ? zeilen() : zeilen(
                 new Object[] {"KAPITEL", bd(0), "Vorspann"}, new Object[] {"TEXT", bd(0), "Willkommen zum Rundgang."},
                 new Object[] {"KAPITEL", bd(8_000), "Verbinden"},
                 new Object[] {"TEXT", bd(8_000), "Zuerst verbinden wir das Studio mit der Datenbank."},
@@ -274,9 +276,151 @@ final class FakeJdbc {
                 new Object[] {"KAPITEL", bd(63_000), "Kurz gemerkt"}));
         antwort("SELECT text FROM erklaervideo WHERE medium_id", (s, b) -> {
             Fakemedium m = fakemedium(b);
-            return m == null ? zeilen() : zeilen(new Object[] {faketext(m)});
+            return m == null || m.datei() == null ? zeilen() : zeilen(new Object[] {faketext(m)});
+        });
+        medienpaket();
+    }
+
+    /** Die Fassungen eines Mediums: die der Probedaten und die, die über MDB_MEDIEN dazukamen. */
+    private List<Object[]> fassungen(Fakemedium m) {
+        List<Object[]> z = new ArrayList<>();
+        if (m.datei() != null) {
+            z.add(new Object[] {bd(m.id() * 10 + 1), "Original", "J", "BFILE", m.quelle(), m.datei() + ".mp4", null,
+                m.datei() + ".mp4", "video/mp4", bd(16_900_000L + m.id() * 1000), "a1b2".repeat(16), bd(1),
+                "24.12.2026 21:42", null});
+            z.add(new Object[] {bd(m.id() * 10 + 2), "Ohne Stimme", "N", "BFILE", m.quelle(),
+                m.datei() + "_ohne_stimme.mp4", null, m.datei() + "_ohne_stimme.mp4", "video/mp4",
+                bd(16_700_000L + m.id() * 1000), "c3d4".repeat(16), bd(2), "24.12.2026 21:42", null});
+            z.add(new Object[] {bd(m.id() * 10 + 3), "Standbild", "N", "BLOB", null, null, null, m.datei() + ".jpg",
+                "image/jpeg", bd(27_148L + m.id()), "e5f6".repeat(16), bd(3), "24.12.2026 21:43", null});
+            if (mitAdresse(m)) {
+                z.add(new Object[] {bd(m.id() * 10 + 4), "Standbild im Netz", "N", "URL", null, null,
+                    "https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/" + m.datei()
+                    + ".jpg", m.datei() + ".jpg", "image/jpeg", null, null, bd(4), "24.12.2026 21:43",
+                    "24.12.2026 21:50"});
+            }
+        }
+        z.addAll(neueFassungen.getOrDefault(m.id(), List.of()));
+        return z;
+    }
+
+    private static long zahl(Object o) {
+        return o instanceof Number n ? n.longValue() : -1;
+    }
+
+    private static String text(Object o) {
+        return o == null ? null : o.toString();
+    }
+
+    /** Merkt eine neue Fassung; die erste eines Mediums ist seine Hauptfassung. */
+    private List<Object[]> neueFassung(long medium, String bezeichnung, String art, String quelle, String datei,
+            String url, String dateiname, Long bytes) {
+        Fakemedium m = null;
+        for (Fakemedium x : medien) {
+            if (x.id() == medium) {
+                m = x;
+            }
+        }
+        if (m == null) {
+            throw new IllegalStateException("ORA-20924: kein Medium mit der Nummer " + medium);
+        }
+        int bisher = fassungen(m).size();
+        long id = naechste.incrementAndGet();
+        neueFassungen.computeIfAbsent(medium, k -> Collections.synchronizedList(new ArrayList<>())).add(new Object[] {
+            bd(id), bezeichnung, bisher == 0 ? "J" : "N", art, quelle, datei, url, dateiname,
+            dateiname != null && dateiname.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream",
+            bytes == null ? null : bd(bytes), bytes == null ? null : "9f8e".repeat(16), bd(bisher + 1),
+            "24.12.2026 23:31", null});
+        return zeilen(new Object[] {bd(id)});
+    }
+
+    /** Antworten des Pakets MDB_MEDIEN (C2): Der Stellvertreter merkt sich, was angelegt, geändert, gelöscht wird. */
+    private void medienpaket() {
+        antwort("SELECT name, titel, art, pfad FROM mdb_v_quelle", (s, b) -> zeilen(
+                new Object[] {"MEDIEN", "Eigene Medien", "SCHREIBEN", quellordner},
+                new Object[] {"STANDBILDER", "Standbilder", "LESEN", quellordner + java.io.File.separator + "standbilder"},
+                new Object[] {"VIDEOS_CTX", "CTX Studio", "LESEN", "C:\\gibt\\es\\nicht"}));
+        antwort("mdb_laden.art(", (s, b) -> {
+            String n = String.valueOf(b.get(0)).toLowerCase(Locale.ROOT);
+            return zeilen(new Object[] {n.endsWith(".mp4") ? "FILM" : n.endsWith(".jpg") || n.endsWith(".png") ? "BILD"
+                : n.endsWith(".mp3") ? "TON" : n.endsWith(".pdf") || n.endsWith(".txt") ? "DOKUMENT" : "SONSTIGES"});
+        });
+        antwort("SELECT stelle FROM (SELECT m.medium_id", (s, b) -> {
+            List<Fakemedium> l = gefiltert(b, 1);
+            long id = zahl(b.get(b.size() - 1));
+            for (int i = 0; i < l.size(); i++) {
+                if (l.get(i).id() == id) {
+                    return zeilen(new Object[] {bd(i + 1)});
+                }
+            }
+            return zeilen();
+        });
+        antwort("mdb_medien.anlegen(", (s, b) -> {
+            long id = naechste.incrementAndGet();
+            List<Fakemedium> l = new ArrayList<>(medien);
+            l.add(new Fakemedium(id, text(b.get(1)), text(b.get(2)), text(b.get(4)), Math.max(0, zahl(b.get(6))),
+                    gemerkt.get("REIHE"), null, null));
+            medien = Collections.unmodifiableList(l);
+            gemerkt.clear();
+            return zeilen(new Object[] {bd(id)});
+        });
+        antwort("mdb_medien.wert(", (s, b) -> {
+            gemerkt.put(text(b.get(0)), text(b.get(1)));
+            return zeilen();
+        });
+        antwort("mdb_medien.werte_verwerfen", (s, b) -> {
+            gemerkt.clear();
+            return zeilen();
+        });
+        antwort("mdb_medien.aendern(", (s, b) -> {
+            List<Fakemedium> l = new ArrayList<>();
+            for (Fakemedium m : medien) {
+                l.add(m.id() != zahl(b.get(1)) ? m : new Fakemedium(m.id(), text(b.get(2)), text(b.get(3)),
+                        text(b.get(5)), Math.max(0, zahl(b.get(7))), gemerkt.getOrDefault("REIHE", m.reihe()), m.quelle(),
+                        m.datei()));
+            }
+            medien = Collections.unmodifiableList(l);
+            gemerkt.clear();
+            return zeilen();
+        });
+        antwort("mdb_medien.loeschen(", (s, b) -> {
+            List<Fakemedium> l = new ArrayList<>(medien);
+            l.removeIf(m -> m.id() == zahl(b.get(1)));
+            medien = Collections.unmodifiableList(l);
+            neueFassungen.remove(zahl(b.get(1)));
+            return zeilen();
+        });
+        antwort("mdb_medien.fassung_verweis(", (s, b) -> neueFassung(zahl(b.get(1)), text(b.get(2)), "BFILE",
+                text(b.get(3)), text(b.get(4)), null, text(b.get(4)), 4711L));
+        antwort("mdb_medien.fassung_adresse(", (s, b) -> neueFassung(zahl(b.get(1)), text(b.get(2)), "URL", null, null,
+                text(b.get(3)), text(b.get(3)).substring(text(b.get(3)).lastIndexOf('/') + 1), null));
+        antwort("mdb_medien.fassung_inhalt(", (s, b) -> neueFassung(zahl(b.get(1)), text(b.get(2)), "BLOB", null, null,
+                null, text(b.get(3)), ((java.sql.Blob) b.get(4)).length()));
+        antwort("mdb_medien.fassung_aendern(", (s, b) -> {
+            neueFassungen.values().forEach(l -> l.forEach(f -> {
+                if (zahl(f[0]) == zahl(b.get(1))) {
+                    f[1] = text(b.get(2));
+                }
+            }));
+            return zeilen();
+        });
+        antwort("mdb_medien.fassung_haupt(", (s, b) -> {
+            for (List<Object[]> l : neueFassungen.values()) {
+                if (l.stream().anyMatch(f -> zahl(f[0]) == zahl(b.get(1)))) {
+                    l.forEach(f -> f[2] = zahl(f[0]) == zahl(b.get(1)) ? "J" : "N");
+                }
+            }
+            return zeilen();
+        });
+        antwort("mdb_medien.fassung_entfernen(", (s, b) -> {
+            neueFassungen.values().forEach(l -> l.removeIf(f -> zahl(f[0]) == zahl(b.get(1))));
+            return zeilen();
         });
     }
+
+    private final Map<String, String> gemerkt = Collections.synchronizedMap(new HashMap<>());
+    /** Der Ordner, den die Quelle MEDIEN im Stellvertreter hat – die Prüfklasse setzt einen echten. */
+    volatile String quellordner = "C:\\NetBeansProjects\\MediaDB_Studio\\medien";
 
     private static Object[] spalte(String tabelle, String name, String titel, String art, Integer laenge, String pflicht,
             String auswahl, int position, String zustand) {
@@ -442,6 +586,47 @@ final class FakeJdbc {
                 case "prepareCall":
                     pruefeOffen();
                     return proxy(CallableStatement.class, new AnweisungsHandler((String) a[0]));
+                case "createBlob": {
+                    long[] bytes = {0};
+                    java.io.OutputStream aus = new java.io.OutputStream() {
+                        @Override
+                        public void write(int b) {
+                            bytes[0]++;
+                        }
+
+                        @Override
+                        public void write(byte[] b, int off, int len) {
+                            bytes[0] += len;
+                            hochgeladen.addAndGet(len);
+                            if (langsam > 0) {
+                                try {
+                                    Thread.sleep(langsam);
+                                } catch (InterruptedException x) {
+                                    Thread.currentThread().interrupt();
+                                }
+                            }
+                        }
+                    };
+                    return proxy(java.sql.Blob.class, (q, mm, aa) -> {
+                        switch (mm.getName()) {
+                            case "setBinaryStream":
+                                return aus;
+                            case "length":
+                                return bytes[0];
+                            case "free":
+                                freigegeben.incrementAndGet();
+                                return null;
+                            case "toString":
+                                return "Blob(" + bytes[0] + " Byte)";
+                            case "hashCode":
+                                return System.identityHashCode(q);
+                            case "equals":
+                                return q == aa[0];
+                            default:
+                                return leer(mm.getReturnType());
+                        }
+                    });
+                }
                 case "commit":
                     v.commits.incrementAndGet();
                     return null;
@@ -481,6 +666,7 @@ final class FakeJdbc {
         private final String sql;
         private final Map<Integer, Object> binde = new TreeMap<>();
         private final CountDownLatch abgebrochen = new CountDownLatch(1);
+        private List<Object[]> letzte = Collections.emptyList();
 
         AnweisungsHandler(String sql) {
             this.sql = sql;
@@ -500,8 +686,12 @@ final class FakeJdbc {
                     ausfuehren();
                     return 0;
                 case "execute":
-                    ausfuehren();
+                    letzte = ausfuehren();
                     return false;
+                case "getLong":
+                    // der Rückgabewert einer Funktion: BEGIN ? := … END;
+                    return letzte.isEmpty() || !(letzte.get(0)[0] instanceof Number) ? 0L
+                            : ((Number) letzte.get(0)[0]).longValue();
                 case "cancel":
                     abgebrochen.countDown();
                     return null;

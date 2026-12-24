@@ -1,0 +1,95 @@
+MediaDB_Studio · C2 Check – Medien und Fassungen gegen PDBORCL
+Lauf 24.12.2026 23:54:49 · Java 21.0.8 · MediaDB_Studio 0.4.0 (Stufe C2)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema-Nachtrag 0.4.0
+  ok      mdb_info.version – 0.4.0
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C2-1
+  ok      MDB_MEDIEN: elf Unterprogramme – 11
+  ok      alle Objekte im Schema sind gültig – 0
+
+== 2 Medium anlegen
+  ok      angelegt und festgeschrieben: die andere Verbindung sieht es – 1/1
+  ok      Kern: Kennung getrimmt, ohne Art SONSTIGES – K1 · Mole im Nebel · SONSTIGES · hafen, nebel · de · 72300
+  ok      eigene Spalten aller Arten – Ort=Hafen, Betrag=12,5, Tag=24.12.2026, Fertig=Ja, Stimmung=bewegt, Muss sein=ja
+  ok      ohne Textdatei, ohne Fassungen und Marken
+  ok      Datum JJJJ-MM-TT, Zahl mit Punkt, „nein“; die übrigen Spalten leer – Ort=null, Betrag=3,25, Tag=03.02.2026, Fertig=Nein, Stimmung=null, Muss sein=x · BILD
+  ok      abgelehnt mit ORA-20926: dieselbe Kennung noch einmal – ORA-20926: Die Mediatabelle C2CHECK hat schon ein Medium mit der Kennung K1.
+  ok      abgelehnt mit ORA-20922: ohne die Pflichtspalte – ORA-20922: Spalte MUSS (Muss sein) ist Pflicht und braucht einen Wert.
+  ok      abgelehnt mit ORA-20922: Text länger als die Spalte – ORA-20922: Spalte ORT (Ort) fasst hoechstens 20 Zeichen, der Wert hat 21.
+  ok      abgelehnt mit ORA-20922: keine Zahl – ORA-20922: Spalte BETRAG: "zwölf" ist keine Zahl.
+  ok      abgelehnt mit ORA-20922: ein Datum, das es nicht gibt – ORA-20922: Spalte TAG: "31.02.2026" ist kein Datum (JJJJ-MM-TT oder TT.MM.JJJJ).
+  ok      abgelehnt mit ORA-20922: weder Ja noch Nein – ORA-20922: Spalte FERTIG: "vielleicht" ist weder Ja noch Nein.
+  ok      abgelehnt mit ORA-20922: kein Wert der Auswahl – ORA-20922: Spalte STIMMUNG (Stimmung): "wild" ist keiner der Werte ruhig | bewegt.
+  ok      abgelehnt mit ORA-20915: eine Spalte, die es nicht gibt – ORA-20915: Die Mediatabelle C2CHECK hat keine eigene Spalte GIBTSNICHT.
+  ok      abgelehnt mit ORA-20906: eine Art, die es nicht gibt – ORA-20906: Die Art ist BILD, TON, FILM, DOKUMENT oder SONSTIGES, nicht "HOLOGRAMM".
+  ok      abgelehnt mit ORA-20906: ohne Kennung – ORA-20906: Die Kennung eines Mediums hat 1 bis 60 Zeichen.
+  ok      abgelehnt mit ORA-20906: Titel mit 401 Zeichen – ORA-20906: Der Titel eines Mediums hat 1 bis 400 Zeichen.
+  ok      abgelehnt mit ORA-20906: Dauer unter null – ORA-20906: Die Dauer ist eine ganze Zahl von Millisekunden, nicht -1.
+  ok      abgelehnt mit ORA-20910: eine Mediatabelle, die es nicht gibt – ORA-20910: Die Mediatabelle GIBTSNICHT steht nicht im Katalog.
+  ok      abgelehnt mit ORA-20923: die Datei der ersten Fassung fehlt – ORA-20923: Die Datei c2check_gibt_es_nicht.mp4 gibt es in der Quelle MEDIEN nicht.
+  ok      nach allen abgelehnten Versuchen: weiter zwei Medien – auch das mit der fehlenden Datei gibt es nicht – 2
+  ok      ein Fehler verbraucht die vorgemerkten Werte: K9 hat keinen Ort – /y
+
+== 3 Medium ändern
+  ok      Kern neu gesetzt – K1B · Mole im Nebel, früh · BILD · null · de · 60000
+  ok      nur die genannten eigenen Spalten: Ort geleert, Betrag neu, der Rest bleibt – Ort=null, Betrag=7, Tag=24.12.2026, Fertig=Ja, Stimmung=bewegt, Muss sein=ja
+  ok      geändert am ist gesetzt – 24.12.2026 23:54
+  ok      ohne Art bleibt die Art – BILD
+  ok      abgelehnt mit ORA-20926: auf eine Kennung, die es schon gibt – ORA-20926: Die Mediatabelle C2CHECK hat schon ein Medium mit der Kennung K2.
+  ok      abgelehnt mit ORA-20922: die Pflichtspalte leeren – ORA-20922: Spalte MUSS (Muss sein) ist Pflicht und braucht einen Wert.
+  ok      abgelehnt mit ORA-20924: ein Medium, das es nicht gibt – ORA-20924: Die Mediatabelle C2CHECK hat kein Medium mit der Nummer -1.
+  ok      nach den abgelehnten Versuchen unverändert – K1B · Mole im Nebel, früh · ja
+
+== 4 Fassungen
+  ok      Adresse: die erste Fassung ist die Hauptfassung; Name und Typ aus der Adresse – 1 · Netz · true · URL · https://example.org/bilder/mole.jpg?w=800 · mole.jpg · image/jpeg · null
+  ok      eingelagert: Größe und SHA-256 der Datenbank wie die der Datei – BLOB · false · c2check_bild.png · image/png · 2300000 · 09e7524e4ecffc1ab4a7d26686d8e6d6aadbeb35374e9d60ad57a90ebfd85c80
+  ok      der Inhalt steht in der Tabelle – 2300000
+  ok      Fortschritt in Stücken bis zur ganzen Datei – 3 Stücke
+  info    2,2 MB eingelagert in 57 ms (hochladen, übernehmen, SHA-256 rechnen)
+  ok      eine leere Datei wird nicht eingelagert – Die Datei c2check_leer.bin ist leer – es gibt nichts einzulagern. | 
+  ok      Verweis: Quelle, Datei, Größe und SHA-256 wie MDB_DATEI sie nennt – BFILE · STANDBILDER · e01_ctx_rundgang.jpg · image/jpeg · 27148 · 062f7061f7cefa0ddb8e0bb98a735e8deb1100e0fb463c337d97af146a635366
+  ok      abgelehnt mit ORA-20923: Verweis auf eine Datei, die es nicht gibt – ORA-20923: Die Datei c2check_gibt_es_nicht.mp4 gibt es in der Quelle MEDIEN nicht.
+  ok      abgelehnt mit ORA-20901: Verweis in eine Quelle, die es nicht gibt – ORA-20901: Die Quelle GIBTSNICHT ist nicht eingetragen.
+  ok      abgelehnt mit ORA-20925: eine Bezeichnung, die das Medium schon hat – ORA-20925: Das Medium K1B hat schon eine Fassung "Netz".
+  ok      abgelehnt mit ORA-20925: eine Adresse ohne http – ORA-20925: Eine Adresse beginnt mit http:// oder https://, hat keine Leerzeichen und hoechstens 2000 Zeichen: ftp://example.org/b.jpg
+  ok      abgelehnt mit ORA-20925: ohne Bezeichnung – ORA-20925: Die Bezeichnung einer Fassung hat 1 bis 100 Zeichen.
+  ok      abgelehnt mit ORA-20924: zu einem Medium, das es nicht gibt – ORA-20924: Die Mediatabelle C2CHECK hat kein Medium mit der Nummer -1.
+  ok      nach den abgelehnten Versuchen: Zahl der Fassungen, Positionen lückenlos – 3 · 1,2,3
+  ok      umbenannt – Im Schrank
+  ok      abgelehnt mit ORA-20925: umbenennen auf eine Bezeichnung, die es schon gibt – ORA-20925: Das Medium K1B hat schon eine Fassung "Netz".
+  ok      abgelehnt mit ORA-20929: eine Fassung, die es nicht gibt – ORA-20929: Die Mediatabelle C2CHECK hat keine Fassung mit der Nummer -1.
+  ok      Hauptfassung gewechselt: genau eine, und zwar die eingelagerte – 1 · Im Schrank
+  ok      abgelehnt mit ORA-20928: die Hauptfassung entfernen, solange es andere gibt – ORA-20928: "Im Schrank" ist die Hauptfassung von K1B - erst eine andere Fassung zur Hauptfassung machen.
+  ok      die anderen entfernt: es bleibt die Hauptfassung – 1 · Im Schrank
+  ok      als einzige geht auch die Hauptfassung – 0
+  ok      abgelehnt mit ORA-20929: noch einmal entfernen – ORA-20929: Die Mediatabelle C2CHECK hat keine Fassung mit der Nummer 2.
+
+== 5 Medium mit Textdatei
+  ok      abgelehnt mit ORA-20927: Kern ändern – ORA-20927: Das Medium K2 hat die Textdatei c2check_k2.txt - Kern und eigene Spalten kommen aus ihr. Geaendert wird in der Textdatei.
+  ok      abgelehnt mit ORA-20927: einen Verweis hinzufügen – ORA-20927: Das Medium K2 hat die Textdatei c2check_k2.txt - seine Verweise (Kopfzeilen DATEI) kommen aus ihr. Geaendert wird in der Textdatei.
+  ok      eine Adresse geht auch hier; die Hauptfassung bleibt der Verweis aus der Textdatei – 2 · Original
+  ok      abgelehnt mit ORA-20927: den Verweis umbenennen – ORA-20927: Das Medium K2 hat die Textdatei c2check_k2.txt - die Fassung "Original" kommt aus ihr. Geaendert wird in der Textdatei.
+  ok      abgelehnt mit ORA-20927: die Hauptfassung wechseln – ORA-20927: Das Medium K2 hat die Textdatei c2check_k2.txt - seine Hauptfassung (Kopfzeile DATEI) kommt aus ihr. Geaendert wird in der Textdatei.
+  ok      abgelehnt mit ORA-20927: den Verweis entfernen – ORA-20927: Das Medium K2 hat die Textdatei c2check_k2.txt - die Fassung "Original" kommt aus ihr. Geaendert wird in der Textdatei.
+  ok      die Adresse lässt sich umbenennen und entfernen; der Verweis ist unberührt – 1 · Original · Zweites
+  ok      letzte Meldung nennt die Textdatei – ORA-20927: Das Medium K2 hat die Textdatei c2check_k2.txt - die Fassung "Original" kommt aus ihr. Geaendert wird in der Textdatei.
+
+== 6 Löschen
+  ok      gelöscht – auch ein Medium mit Textdatei; Fassungen und Marken sind mitgegangen – 0/0/0
+  ok      abgelehnt mit ORA-20924: noch einmal löschen – ORA-20924: Die Mediatabelle C2CHECK hat kein Medium mit der Nummer 2.
+  ok      die übrigen Medien sind da – K1B, K9
+
+== 7 Maske und Modul an der Datenbank
+  ok      Maske „Neu“: Medium mit eingelagerter Datei angelegt – 7|Einlagern … 146,5 KB von 146,5 KB (100 %)
+  ok      was die Maske angelegt hat: Art nach der Datei, eigene Spalten, eine eingelagerte Hauptfassung – ABEND · Abend am Hafen · BILD · 24.12.2026 · Original/BLOB/true/150000
+  ok      dieselbe Kennung noch einmal: die Maske bleibt offen und zeigt ORA-20926 – |ORA-20926: Die Mediatabelle C2CHECK hat schon ein Medium mit der Kennung ABEND.
+  ok      Modul: zeigt das neue Medium, Ändern und Löschen frei, löscht es – ABEND|true true|ABEND gelöscht.|2
+  ok      nach dem Löschen im Modul: Medium und Inhalt sind weg – 0/0
+
+== 8 Nichts geblieben
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 70 Objekte
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+73 bestanden, 0 fehlgeschlagen, 2 Hinweise · 8258 ms

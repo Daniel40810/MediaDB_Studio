@@ -1,0 +1,83 @@
+
+MediaDB_Studio - Schema MEDIADB - Nachtrag 0.4.0
+================================================
+vorher: MEDIADB 0.3.1
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 20 MEDIADB: Paket MDB_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 24 MEDIADB: Paket MDB_FEHLER ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+=== 25 MEDIADB: Paket MDB_QUELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 33 MEDIADB: Paket MDB_TABELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 60 MEDIADB: Paket MDB_MEDIEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== Neu uebersetzen, was ungueltig ist ===
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Ergebnis ===
+nachher: MEDIADB 0.4.0, Stand C2-1
+Mediatabellen im Katalog: 1 - unveraendert
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Nachtrag 0.4.0 abgeschlossen.
+Naechster Schritt: in NetBeans C2Check als MEDIADB.

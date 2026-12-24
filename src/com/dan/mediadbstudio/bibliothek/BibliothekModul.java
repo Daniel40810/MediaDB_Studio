@@ -3,6 +3,7 @@ package com.dan.mediadbstudio.bibliothek;
 import com.dan.fbutton.FButton;
 import com.dan.fbutton.FButtonVariant;
 import com.dan.ficons.FIcon;
+import com.dan.foptionpane.FOptionPane;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
@@ -14,13 +15,16 @@ import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Marke;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Medium;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Seite;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Wert;
+import com.dan.mediadbstudio.bibliothek.MedienDienst.Quelle;
 import com.dan.mediadbstudio.modul.Modul;
 import com.dan.mediadbstudio.modul.Modulkatalog;
 import com.dan.mediadbstudio.oberflaeche.Abschnitt;
 import com.dan.mediadbstudio.oberflaeche.Auswahlpille;
 import com.dan.mediadbstudio.oberflaeche.Feldliste;
 import com.dan.mediadbstudio.oberflaeche.Feldliste.Feld;
+import com.dan.mediadbstudio.oberflaeche.Kurzfeld;
 import com.dan.mediadbstudio.oberflaeche.Look;
+import com.dan.mediadbstudio.oberflaeche.Rueckfrage;
 import com.dan.mediadbstudio.oberflaeche.Schalterleiste;
 import com.dan.mediadbstudio.oberflaeche.Stapel;
 import com.dan.mediadbstudio.oberflaeche.Suchfeld;
@@ -36,15 +40,18 @@ import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Frame;
 import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 /**
@@ -53,10 +60,15 @@ import javax.swing.Timer;
  * seitenweise aus der Datenbank –, rechts das Detailblatt des gewählten
  * Mediums mit den Blättern Kern, Fassungen, Marken und Text.
  *
- * <p>C1 liest nur. Anlegen, Ändern und Löschen kommen in C2, der Editor für
- * die Textdatei in C3. Gelesen wird erst, wenn das Modul zu sehen ist, und neu,
- * sobald es wieder nach vorn kommt – so stimmt die Liste auch nach einem
- * Besuch im Modul Mediatabellen.</p>
+ * <p>Seit C2 legt das Modul Medien und Fassungen an, ändert und löscht sie –
+ * über {@link MedienDienst}, also über das Paket {@code MDB_MEDIEN}. Hat ein
+ * Medium eine Textdatei, kommen Kern, eigene Spalten, Verweise und
+ * Hauptfassung aus ihr; der Editor dafür kommt in C3. Passt die Version des
+ * Schemas nicht zu diesem Studio, zeigt das Modul nur an.</p>
+ *
+ * <p>Gelesen wird erst, wenn das Modul zu sehen ist, und neu, sobald es wieder
+ * nach vorn kommt – so stimmt die Liste auch nach einem Besuch im Modul
+ * Mediatabellen.</p>
  */
 public final class BibliothekModul implements Modul {
 
@@ -70,7 +82,14 @@ public final class BibliothekModul implements Modul {
     private final JLabel titel = new JLabel("Bibliothek");
     private final JLabel unterzeile = new JLabel(" ");
     private final JLabel meldung = new JLabel(" ");
+    final FButton neu = new FButton("Neu …");
     final FButton aktualisieren = new FButton("Aktualisieren");
+    final FButton aendern = new FButton("Ändern …");
+    final FButton loeschen = new FButton("Löschen …");
+    final FButton fassungDazu = new FButton("Fassung hinzufügen …");
+    final FButton fassungName = new FButton("Umbenennen …");
+    final FButton fassungHaupt = new FButton("Zur Hauptfassung");
+    final FButton fassungWeg = new FButton("Entfernen");
     final Auswahlpille tabellenwahl = new Auswahlpille("Mediatabelle");
     final Suchfeld suchfeld = new Suchfeld("Kennung, Titel oder Schlagwort");
     private final JLabel bereich = new JLabel(" ");
@@ -109,6 +128,11 @@ public final class BibliothekModul implements Modul {
     private boolean laedtSeite;
     private boolean laedtMedium;
     private boolean stelltEin;
+    private boolean beschaeftigt;
+    private Long zeige;
+    private int zeileNachLaden = -1;
+    private String nachricht;
+    private transient List<Quelle> quellen;
     private int seitenLauf;
     private int mediumLauf;
     private int ladungen;
@@ -167,6 +191,9 @@ public final class BibliothekModul implements Modul {
         laedtKatalog = false;
         laedtSeite = false;
         laedtMedium = false;
+        beschaeftigt = false;
+        quellen = null;
+        zeige = null;
         if (s == null || blatt.isShowing()) {
             aktualisieren();
         } else {
@@ -200,7 +227,7 @@ public final class BibliothekModul implements Modul {
     }
 
     boolean laedt() {
-        return laedtKatalog || laedtSeite || laedtMedium || suchTakt.isRunning() || wahlTakt.isRunning();
+        return laedtKatalog || laedtSeite || laedtMedium || beschaeftigt || suchTakt.isRunning() || wahlTakt.isRunning();
     }
 
     /** Zählt jede fertig gelesene Seite – auch eine, die nicht zu lesen war. */
@@ -245,7 +272,7 @@ public final class BibliothekModul implements Modul {
         return blattVorn;
     }
 
-    /** Passt das Schema nicht zu diesem Studio, ändert das Modul nichts (ab C2 von Belang). */
+    /** Passt das Schema nicht zu diesem Studio, ändert das Modul nichts. */
     boolean gesperrt() {
         return sitzung == null || stand == null || !stand.passt();
     }
@@ -332,17 +359,20 @@ public final class BibliothekModul implements Modul {
         int lauf = ++seitenLauf;
         String wonach = suche;
         int nummer = seitenNummer;
+        Long hin = zeige;
+        zeige = null;
         laedtSeite = true;
         schalter();
         s.auftrag("Bibliothek: " + t + (wonach.isEmpty() ? "" : " nach „" + wonach + "“"),
-                a -> BibliothekDienst.liste(a, t, wonach, nummer), se -> {
+                a -> BibliothekDienst.liste(a, t, wonach, nummer, hin), se -> {
                     if (lauf != seitenLauf || s != sitzung) {
                         return;
                     }
                     laedtSeite = false;
                     seite = se;
                     seitenNummer = se.nummer();
-                    melde(null, false);
+                    melde(nachricht, false);
+                    nachricht = null;
                     zeigen();
                     ladungen++;
                 }, x -> {
@@ -537,8 +567,10 @@ public final class BibliothekModul implements Modul {
         // die Auswahl halten, sonst das erste Medium der Seite
         Eintrag e = gewaehlt == null || seite == null ? null : seite.eintrag(gewaehlt);
         if (e == null) {
-            gewaehlt = eintraege.isEmpty() ? null : eintraege.get(0).id();
+            int zeile = Math.max(0, Math.min(zeileNachLaden, eintraege.size() - 1));
+            gewaehlt = eintraege.isEmpty() ? null : eintraege.get(zeile).id();
         }
+        zeileNachLaden = -1;
         if (gewaehlt == null) {
             medium = null;
             mediumLauf++;
@@ -569,6 +601,7 @@ public final class BibliothekModul implements Modul {
             markenZeile.setText(" ");
             text.setze("");
             stapel.revalidate();
+            schalter();
             return;
         }
         kopfName.setText(m.titel());
@@ -649,6 +682,7 @@ public final class BibliothekModul implements Modul {
         text.setze(m.text() == null ? "" : m.text());
         stapel.revalidate();
         stapel.repaint();
+        schalter();
     }
 
     private void zeigeFassung() {
@@ -696,6 +730,209 @@ public final class BibliothekModul implements Modul {
         boolean mehrere = da && seite.seiten() > 1;
         zurueck.setVisible(mehrere);
         weiter.setVisible(mehrere);
+
+        boolean frei = !gesperrt() && !beschaeftigt;
+        Medium m = medium;
+        Fassung f = gewaehlteFassung();
+        boolean ausDatei = m != null && m.mitTextdatei();
+        boolean verweisAusDatei = ausDatei && f != null && "BFILE".equals(f.speicherart());
+        neu.setEnabled(frei && tabelle != null);
+        aendern.setEnabled(frei && m != null);
+        loeschen.setEnabled(frei && m != null);
+        fassungDazu.setEnabled(frei && m != null);
+        fassungName.setEnabled(frei && f != null && !verweisAusDatei);
+        fassungHaupt.setEnabled(frei && f != null && !f.haupt() && !ausDatei);
+        fassungWeg.setEnabled(frei && f != null && !verweisAusDatei && !(f.haupt() && m.fassungen().size() > 1));
+    }
+
+    Fassung gewaehlteFassung() {
+        Medium m = medium;
+        int i = fassungenTabelle.getSelectedRow();
+        return m == null || i < 0 || i >= m.fassungen().size() ? null : m.fassungen().get(i);
+    }
+
+    // ------------------------------------------------------------------ ändern (nur über MDB_MEDIEN)
+
+    /** Ein Dialog hat geändert: neu lesen und das Medium zeigen; ein neues auch dann, wenn es auf einer anderen Seite steht. */
+    void nachAenderung(Long id, String wie, boolean neuesMedium) {
+        gewaehlt = id;
+        if (neuesMedium) {
+            suche = "";
+            stelltEin = true;
+            try {
+                suchfeld.setText("");
+            } finally {
+                stelltEin = false;
+            }
+            zeige = id;
+        }
+        nachricht = wie;
+        aktualisieren();
+    }
+
+    /** Löscht das gewählte Medium mit seinen Fassungen und Marken. */
+    void loesche() {
+        Medium m = medium;
+        if (m != null) {
+            zeileNachLaden = liste.getSelectedRow();
+            tue("Medium " + m.kennung() + " aus " + tabelle + " löschen", a -> {
+                MedienDienst.loeschen(a, tabelle, m.id());
+                return null;
+            }, m.kennung() + " gelöscht.");
+        }
+    }
+
+    void fassungUmbenennen(String bezeichnung) {
+        Fassung f = gewaehlteFassung();
+        if (f != null) {
+            tue("Fassung „" + f.bezeichnung() + "“ umbenennen", a -> {
+                MedienDienst.fassungAendern(a, tabelle, f.id(), bezeichnung);
+                return null;
+            }, "Fassung heißt jetzt „" + bezeichnung + "“.");
+        }
+    }
+
+    void fassungZurHaupt() {
+        Fassung f = gewaehlteFassung();
+        if (f != null) {
+            tue("Fassung „" + f.bezeichnung() + "“ zur Hauptfassung machen", a -> {
+                MedienDienst.fassungHaupt(a, tabelle, f.id());
+                return null;
+            }, "„" + f.bezeichnung() + "“ ist jetzt die Hauptfassung.");
+        }
+    }
+
+    void fassungEntfernen() {
+        Fassung f = gewaehlteFassung();
+        if (f != null) {
+            tue("Fassung „" + f.bezeichnung() + "“ entfernen", a -> {
+                MedienDienst.fassungEntfernen(a, tabelle, f.id());
+                return null;
+            }, "Fassung „" + f.bezeichnung() + "“ entfernt.");
+        }
+    }
+
+    private void tue(String auftrag, Sitzung.Arbeit<Object> arbeit, String danach) {
+        Sitzung s = sitzung;
+        if (beschaeftigt || s == null || s.geschlossen()) {
+            return;
+        }
+        if (gesperrt()) {
+            melde("Das Schema passt nicht zu diesem Studio – das Modul zeigt nur an.", true);
+            return;
+        }
+        beschaeftigt = true;
+        melde(auftrag + " …", false);
+        schalter();
+        s.auftrag(auftrag, arbeit, o -> {
+            beschaeftigt = false;
+            nachricht = danach;
+            aktualisieren();
+        }, x -> {
+            beschaeftigt = false;
+            zeileNachLaden = -1;
+            schalter();
+            melde(Protokoll.kurz(x), true);
+        });
+    }
+
+    /** Was die Rückfrage vor dem Löschen sagt: was mitgeht und was bleibt (Entscheidung 9). */
+    static String loeschText(Medium m) {
+        long eingelagert = m.fassungen().stream().filter(f -> "BLOB".equals(f.speicherart())).count();
+        long bytes = m.fassungen().stream().filter(f -> "BLOB".equals(f.speicherart()) && f.bytes() != null)
+                .mapToLong(Fassung::bytes).sum();
+        StringBuilder b = new StringBuilder("Das Medium " + m.kennung() + " – „" + m.titel() + "“ löschen?\n");
+        b.append("Mit ihm gehen ").append(m.fassungen().size()).append(m.fassungen().size() == 1 ? " Fassung" : " Fassungen")
+                .append(" und ").append(m.marken().size()).append(m.marken().size() == 1 ? " Marke" : " Marken").append(".");
+        if (eingelagert > 0) {
+            b.append("\n").append(eingelagert).append(eingelagert == 1 ? " eingelagerter Inhalt ist" : " eingelagerte"
+                    + " Inhalte sind").append(" dann endgültig weg (").append(MedienDienst.groesse(bytes)).append(").");
+        }
+        b.append("\nDateien in den Ordnern bleiben.");
+        if (m.mitTextdatei()) {
+            b.append(" Auch die Textdatei ").append(m.textDatei()).append(" bleibt; ein Ladelauf legt das Medium"
+                    + " wieder an.");
+        }
+        return b.toString();
+    }
+
+    // ------------------------------------------------------------------ Dialoge
+
+    private Frame fenster() {
+        java.awt.Window w = SwingUtilities.getWindowAncestor(blatt);
+        return w instanceof Frame ? (Frame) w : null;
+    }
+
+    /** Liest die Quellen einmal je Sitzung und gibt sie weiter. */
+    private void mitQuellen(Consumer<List<Quelle>> dann) {
+        Sitzung s = sitzung;
+        if (quellen != null || s == null) {
+            dann.accept(quellen == null ? List.of() : quellen);
+            return;
+        }
+        s.auftrag("Bibliothek: Quellen lesen", MedienDienst::quellen, q -> {
+            if (s == sitzung) {
+                quellen = q;
+                dann.accept(q);
+            }
+        }, x -> melde(Protokoll.kurz(x), true));
+    }
+
+    private void dialog(Medienmaske.Modus modus) {
+        Mediatabelle t = mediatabelle();
+        Medium m = medium;
+        if (gesperrt() || beschaeftigt || t == null || (modus != Medienmaske.Modus.NEU && m == null)) {
+            return;
+        }
+        if (modus == Medienmaske.Modus.AENDERN && m.mitTextdatei()) {
+            melde(m.kennung() + " hat die Textdatei " + m.textDatei() + " – Kern und eigene Spalten kommen aus ihr und"
+                    + " werden dort geändert. Der Editor dafür kommt mit C3.", true);
+            return;
+        }
+        Sitzung s = sitzung;
+        mitQuellen(q -> Medienmaske.zeigen(fenster(), s, t, modus, modus == Medienmaske.Modus.NEU ? null : m, q,
+                id -> nachAenderung(id, modus == Medienmaske.Modus.NEU ? "Medium angelegt." : modus
+                        == Medienmaske.Modus.AENDERN ? "Medium gespeichert." : "Fassung hinzugefügt.",
+                        modus == Medienmaske.Modus.NEU)));
+    }
+
+    private void frageLoeschen() {
+        Medium m = medium;
+        if (m != null && Rueckfrage.ja(fenster(), loeschText(m), "Löschen")) {
+            loesche();
+        }
+    }
+
+    private void frageFassungName() {
+        Fassung f = gewaehlteFassung();
+        if (f == null) {
+            return;
+        }
+        Kurzfeld n = new Kurzfeld("Bezeichnung", 320, false);
+        n.setze(f.bezeichnung());
+        JPanel p = new JPanel(new BorderLayout());
+        p.setOpaque(false);
+        p.add(n, BorderLayout.NORTH);
+        p.setPreferredSize(new Dimension(360, 50));
+        if (FOptionPane.showConfirmDialog(fenster(), p, "Fassung umbenennen", FOptionPane.OK_CANCEL_OPTION)
+                == FOptionPane.YES_OPTION) {
+            String neuerName = n.getText().trim();
+            if (neuerName.isEmpty() || neuerName.length() > 100) {
+                melde("Die Bezeichnung einer Fassung hat 1 bis 100 Zeichen.", true);
+            } else if (!neuerName.equals(f.bezeichnung())) {
+                fassungUmbenennen(neuerName);
+            }
+        }
+    }
+
+    private void frageFassungWeg() {
+        Fassung f = gewaehlteFassung();
+        if (f != null && Rueckfrage.ja(fenster(), "Die Fassung „" + f.bezeichnung() + "“ entfernen?\n" + ("BLOB".equals(
+                f.speicherart()) ? "Ihr eingelagerter Inhalt ist dann endgültig weg" + (f.bytes() == null ? "" : " ("
+                + MedienDienst.groesse(f.bytes()) + ")") + "." : "Die Datei oder Adresse selbst bleibt."),
+                "Fassung entfernen")) {
+            fassungEntfernen();
+        }
     }
 
     private static void breiten(FTable t, int... breite) {
@@ -736,7 +973,9 @@ public final class BibliothekModul implements Modul {
         oben.add(texte, BorderLayout.CENTER);
         JPanel knoepfe = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         knoepfe.setOpaque(false);
+        neu.setVariant(FButtonVariant.PRIMARY);
         aktualisieren.setVariant(FButtonVariant.GHOST);
+        knoepfe.add(neu);
         knoepfe.add(aktualisieren);
         oben.add(knoepfe, BorderLayout.EAST);
         kopf.add(oben, BorderLayout.NORTH);
@@ -773,12 +1012,20 @@ public final class BibliothekModul implements Modul {
             reiter[i].addActionListener(e -> blattZeigen(name));
             reiterZeile.add(reiter[i]);
         }
-        for (JComponent c : new JComponent[] {kopfName, kopfZeile, reiterZeile}) {
+        JPanel aktionen = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        aktionen.setOpaque(false);
+        aendern.setVariant(FButtonVariant.GHOST);
+        loeschen.setVariant(FButtonVariant.DANGER);
+        aktionen.add(aendern);
+        aktionen.add(loeschen);
+        for (JComponent c : new JComponent[] {kopfName, kopfZeile, aktionen, reiterZeile}) {
             c.setAlignmentX(JComponent.LEFT_ALIGNMENT);
         }
         detailKopf.add(kopfName);
         detailKopf.add(Box.createVerticalStrut(3));
         detailKopf.add(kopfZeile);
+        detailKopf.add(Box.createVerticalStrut(10));
+        detailKopf.add(aktionen);
         detailKopf.add(Box.createVerticalStrut(12));
         detailKopf.add(reiterZeile);
         rechts.add(detailKopf, BorderLayout.NORTH);
@@ -794,6 +1041,13 @@ public final class BibliothekModul implements Modul {
 
         JPanel fassungenBlatt = new JPanel(new BorderLayout(0, 10));
         fassungenBlatt.setOpaque(false);
+        JPanel fassungKnoepfe = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        fassungKnoepfe.setOpaque(false);
+        for (FButton b : new FButton[] {fassungDazu, fassungName, fassungHaupt, fassungWeg}) {
+            b.setVariant(FButtonVariant.GHOST);
+            fassungKnoepfe.add(b);
+        }
+        fassungenBlatt.add(fassungKnoepfe, BorderLayout.NORTH);
         fassungenBlatt.add(new FScrollPane(fassungenTabelle), BorderLayout.CENTER);
         Stapel fassungStapel = new Stapel(0, new Insets(10, 14, 10, 14));
         fassungStapel.add(fassungFelder);
@@ -818,6 +1072,13 @@ public final class BibliothekModul implements Modul {
         suchTakt.setRepeats(false);
         wahlTakt.setRepeats(false);
         aktualisieren.addActionListener(e -> aktualisieren());
+        neu.addActionListener(e -> dialog(Medienmaske.Modus.NEU));
+        aendern.addActionListener(e -> dialog(Medienmaske.Modus.AENDERN));
+        loeschen.addActionListener(e -> frageLoeschen());
+        fassungDazu.addActionListener(e -> dialog(Medienmaske.Modus.FASSUNG));
+        fassungName.addActionListener(e -> frageFassungName());
+        fassungHaupt.addActionListener(e -> fassungZurHaupt());
+        fassungWeg.addActionListener(e -> frageFassungWeg());
         zurueck.addActionListener(e -> blaettern(-1));
         weiter.addActionListener(e -> blaettern(1));
         tabellenwahl.beobachten(() -> {
@@ -839,6 +1100,7 @@ public final class BibliothekModul implements Modul {
         fassungenTabelle.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && !stelltEin) {
                 zeigeFassung();
+                schalter();
             }
         });
         blattZeigen(BLAETTER[0]);

@@ -65,7 +65,7 @@ public final class B2Check {
             p.abschnitt("1 Schema-Nachtrag 0.3.1");
             String stand = eins("SELECT mdb_info.stand FROM dual");
             if (!p.gleich("Stand der Datenbank = Stand der Skripte (mdb_info.stand)", Version.SCHEMA_STAND, stand)) {
-                p.info("Die Datenbank ist älter als die Skripte unter db/. Bitte als MEDIADB @db/nachtrag_0.3.1.sql"
+                p.info("Die Datenbank ist älter als die Skripte unter db/. Bitte als MEDIADB @db/nachtrag_0.4.0.sql"
                         + " ausführen und den Check wiederholen.");
                 return p.ende(PROTOKOLL);
             }

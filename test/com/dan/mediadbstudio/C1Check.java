@@ -70,7 +70,7 @@ public final class C1Check {
             String stand = eins("SELECT mdb_info.stand FROM dual");
             p.gleich("mdb_info.version", Version.SCHEMA_ERWARTET, eins("SELECT mdb_info.version FROM dual"));
             if (!p.gleich("Stand der Datenbank = Stand der Skripte (mdb_info.stand)", Version.SCHEMA_STAND, stand)) {
-                p.info("Die Datenbank ist älter als die Skripte unter db/. Bitte als MEDIADB @db/nachtrag_0.3.1.sql"
+                p.info("Die Datenbank ist älter als die Skripte unter db/. Bitte als MEDIADB @db/nachtrag_0.4.0.sql"
                         + " ausführen und den Check wiederholen.");
                 return p.ende(PROTOKOLL);
             }
