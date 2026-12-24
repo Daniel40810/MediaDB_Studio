@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 24.12.2026 (Stufen 0 und A abgeschlossen, Schema MEDIADB 0.3.0 mit den Probedaten; B1 abgeschlossen; B2 geliefert, Studio 0.2.0 und Schema 0.3.1, Prüfung bei dir steht aus, siehe [pruefung/B2.md](pruefung/B2.md))
+Stand: 24.12.2026 (Stufen 0 und A abgeschlossen, Schema MEDIADB 0.3.0 mit den Probedaten; B abgeschlossen, Studio 0.2.0 und Schema 0.3.1, siehe [pruefung/B2.md](pruefung/B2.md); als Nächstes der Plan zu Stufe C)
 
 ## Ziel
 

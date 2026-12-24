@@ -195,6 +195,11 @@ public final class B2Zugang {
                 && !m[0].spalteDazu.isVisible() && m[0].spaltenTabelle.getRowCount() == 2
                 && m[0].ddl.getText().startsWith("CREATE TABLE foto"), null);
         bild(fenster[0], "b2_mediatabellen.png", p);
+        SwingUtilities.invokeAndWait(() -> m[0].reiter("DDL"));
+        p.pruefe("Blatt DDL: dunkles Papier, Rollbalken von FStyle (Befund B2)", "DDL".equals(m[0].blattVorn())
+                && com.dan.mediadbstudio.oberflaeche.Codeblatt.dunkel(m[0].ddl), null);
+        bild(fenster[0], "b2_ddl.png", p);
+        SwingUtilities.invokeAndWait(() -> m[0].reiter("Spalten"));
 
         SwingUtilities.invokeAndWait(() -> m[0].waehle("ERKLAERVIDEO"));
         f.vergessen();
@@ -300,6 +305,8 @@ public final class B2Zugang {
         bild(fenster[0], "b2_assistent.png", p);
 
         tue(a[0], a[0]::weiter);
+        p.pruefe("DDL-Vorschau: dunkles Papier, Rollbalken von FStyle (Befund B2)",
+                com.dan.mediadbstudio.oberflaeche.Codeblatt.dunkel(a[0].ddl), null);
         p.pruefe("Schritt 2 → 3: DDL-Vorschau", a[0].schritt() == 2 && a[0].ddl.getText().startsWith("CREATE TABLE foto"),
                 a[0].ddl.getText().split("\n")[0]);
         SwingUtilities.invokeAndWait(a[0]::zurueck);

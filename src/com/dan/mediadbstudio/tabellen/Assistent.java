@@ -4,7 +4,6 @@ import com.dan.fDialog.FDialog;
 import com.dan.fbutton.FButton;
 import com.dan.fbutton.FButtonVariant;
 import com.dan.fcodeeditor.FCodeEditor;
-import com.dan.fcodeeditor.FCodeLanguage;
 import com.dan.ficons.FIconType;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FFontRole;
@@ -12,6 +11,7 @@ import com.dan.ftable.FTable;
 import com.dan.fwizard.DefaultFWizardModel;
 import com.dan.fwizard.FWizard;
 import com.dan.fwizard.FWizardStep;
+import com.dan.mediadbstudio.oberflaeche.Codeblatt;
 import com.dan.mediadbstudio.oberflaeche.Kurzfeld;
 import com.dan.mediadbstudio.oberflaeche.Langfeld;
 import com.dan.mediadbstudio.oberflaeche.Look;
@@ -76,7 +76,7 @@ public final class Assistent extends JPanel {
     final FButton hoch = new FButton("Nach oben");
     final FButton runter = new FButton("Nach unten");
     // Schritt 3 und 4
-    final FCodeEditor ddl = new FCodeEditor();
+    final FCodeEditor ddl = Codeblatt.sql();
     final JLabel zusammenfassung = new JLabel(" ");
     final JLabel ergebnis = new JLabel(" ");
     // Fuß
@@ -205,7 +205,7 @@ public final class Assistent extends JPanel {
             });
         } else if (i == 1) {
             tue("DDL von " + tabelle + " lesen", a -> TabellenDienst.ddl(a, tabelle), text -> {
-                ddl.setText(text == null ? "" : text);
+                Codeblatt.setze(ddl, text);
                 modell.next();
             });
         } else if (i == 2) {
@@ -437,9 +437,6 @@ public final class Assistent extends JPanel {
         JPanel drei = new JPanel(new BorderLayout());
         drei.setOpaque(false);
         drei.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        ddl.setLanguage(FCodeLanguage.SQL);
-        ddl.setEditable(false);
-        ddl.setAnimated(false);
         drei.add(ddl, BorderLayout.CENTER);
 
         // Schritt 4
@@ -541,5 +538,6 @@ public final class Assistent extends JPanel {
         zusammenfassung.setFont(Look.schrift(FFontRole.BODY));
         zusammenfassung.setForeground(Look.text());
         ergebnis.setFont(Look.schrift(FFontRole.BODY).deriveFont(Font.BOLD));
+        Codeblatt.faerben(ddl);
     }
 }

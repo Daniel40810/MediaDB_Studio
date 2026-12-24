@@ -3,7 +3,6 @@ package com.dan.mediadbstudio.tabellen;
 import com.dan.fbutton.FButton;
 import com.dan.fbutton.FButtonVariant;
 import com.dan.fcodeeditor.FCodeEditor;
-import com.dan.fcodeeditor.FCodeLanguage;
 import com.dan.ficons.FIcon;
 import com.dan.foptionpane.FOptionPane;
 import com.dan.fscrollpane.FScrollPane;
@@ -13,6 +12,7 @@ import com.dan.ftable.FTable;
 import com.dan.mediadbstudio.Version;
 import com.dan.mediadbstudio.modul.Modul;
 import com.dan.mediadbstudio.modul.Modulkatalog;
+import com.dan.mediadbstudio.oberflaeche.Codeblatt;
 import com.dan.mediadbstudio.oberflaeche.Kurzfeld;
 import com.dan.mediadbstudio.oberflaeche.Langfeld;
 import com.dan.mediadbstudio.oberflaeche.Look;
@@ -74,7 +74,7 @@ public final class TabellenModul implements Modul {
     private final CardLayout karten = new CardLayout();
     private final JPanel stapel = new JPanel(karten);
     final FTable spaltenTabelle = new FTable();
-    final FCodeEditor ddl = new FCodeEditor();
+    final FCodeEditor ddl = Codeblatt.sql();
     final FTable protokollTabelle = new FTable();
 
     private transient Sitzung sitzung;
@@ -203,7 +203,7 @@ public final class TabellenModul implements Modul {
         s.auftrag("DDL und Protokoll von " + n, a -> new Object[] {TabellenDienst.ddl(a, n), TabellenDienst.protokoll(a, n)},
                 e -> {
                     if (n.equals(gewaehlt)) {
-                        ddl.setText(e[0] == null ? "" : (String) e[0]);
+                        Codeblatt.setze(ddl, (String) e[0]);
                         @SuppressWarnings("unchecked")
                         List<Zeile> zeilen = (List<Zeile>) e[1];
                         Object[][] z = new Object[zeilen.size()][];
@@ -424,7 +424,7 @@ public final class TabellenModul implements Modul {
         spaltenTabelle.setData(new Object[] {"#", "Name", "Titel", "Art", "Pflicht"}, zeilen);
         breiten(spaltenTabelle, 40, 200, 260, 320, 80);
         if (m == null) {
-            ddl.setText("");
+            Codeblatt.setze(ddl, "");
             protokollTabelle.setData(new Object[] {"Zeit", "Vorgang", "Ergebnis", "Anweisung oder Meldung"}, new Object[0][]);
         }
         schalter();
@@ -458,6 +458,11 @@ public final class TabellenModul implements Modul {
         for (int i = 0; i < reiter.length; i++) {
             reiter[i].setzeAktiv(BLAETTER[i].equals(name));
         }
+    }
+
+    /** Holt ein Blatt nach vorn, wie der Schalter es tut: Spalten, DDL oder Protokoll. */
+    void reiter(String name) {
+        blattZeigen(name);
     }
 
     String blattVorn() {
@@ -528,9 +533,6 @@ public final class TabellenModul implements Modul {
         oben.add(reiterZeile);
         rechts.add(oben, BorderLayout.NORTH);
         stapel.setOpaque(false);
-        ddl.setLanguage(FCodeLanguage.SQL);
-        ddl.setEditable(false);
-        ddl.setAnimated(false);
         stapel.add(new FScrollPane(spaltenTabelle), BLAETTER[0]);
         stapel.add(ddl, BLAETTER[1]);
         stapel.add(new FScrollPane(protokollTabelle), BLAETTER[2]);
@@ -574,6 +576,7 @@ public final class TabellenModul implements Modul {
         kopfZeile.setFont(Look.schrift(FFontRole.BODY));
         kopfZeile.setForeground(Look.leise());
         meldung.setFont(Look.schrift(FFontRole.BODY));
+        Codeblatt.faerben(ddl);
     }
 
     /** Das Blatt des Moduls; folgt dem Thema. */

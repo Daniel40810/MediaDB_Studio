@@ -1,6 +1,6 @@
 MediaDB_Studio · B2 SmokeTest – Mediatabellen und Assistent ohne Datenbank
-Lauf 24.12.2026 22:40:46 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b2-12267840817239818411
+Lauf 24.12.2026 22:54:54 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b2-3059125024565889691
 
 == 1 Datenschicht
   ok      Katalog gelesen: zwei Mediatabellen, Version passt – 0.3.1
@@ -30,6 +30,8 @@ Lauf 24.12.2026 22:40:46 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
   ok      DDL und Protokoll der gewählten Mediatabelle geladen – CREATE TABLE erklaervideo (
   ok      Entwurf gewählt: Fortsetzen sichtbar, Spalten-Schalter nicht, zwei Spalten
   info    Bild: docs/pruefung/b2_mediatabellen.png
+  ok      Blatt DDL: dunkles Papier, Rollbalken von FStyle (Befund B2)
+  info    Bild: docs/pruefung/b2_ddl.png
   ok      vier Änderungen gehen als Aufrufe von MDB_TABELLEN hinaus – 4 Aufrufe
   ok      Meldung nach der letzten Änderung – ERKLAERVIDEO entfernt.
   ok      Fehler der Datenbank steht in der Meldung – ORA-20913: Die Spalte REIHE hat in 40 Medien einen Wert
@@ -45,6 +47,7 @@ Lauf 24.12.2026 22:40:46 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
   ok      leere Maske: Meldung, kein Aufruf – Der Name der Spalte fehlt.
   ok      Schritt 2: neue Spalte, ändern, verschieben (nach oben am Anfang: nichts), entfernen – 4 Aufrufe
   info    Bild: docs/pruefung/b2_assistent.png
+  ok      DDL-Vorschau: dunkles Papier, Rollbalken von FStyle (Befund B2)
   ok      Schritt 2 → 3: DDL-Vorschau – CREATE TABLE foto (
   ok      Zurück führt zu Schritt 2 – 1
   ok      Schritt 4: Schalter heißt „Anlegen“ – Anlegen
@@ -58,4 +61,4 @@ Lauf 24.12.2026 22:40:46 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
   ok      Befehl „Mediatabellen“ öffnet das Modul, Statuszeile ohne „geplant“ – Mediatabellen
   ok      noch fünf Module geplant – 5
 
-44 bestanden, 0 fehlgeschlagen, 3 Hinweise · 3317 ms
+46 bestanden, 0 fehlgeschlagen, 4 Hinweise · 4142 ms

@@ -116,7 +116,10 @@ final class FakeJdbc {
                 spalte("FOTO", "ORT", "Aufnahmeort", "TEXT", 100, "N", null, 1, "ENTWURF"),
                 spalte("FOTO", "STIMMUNG", "Stimmung", "AUSWAHL", null, "N", "ruhig|stürmisch", 2, "ENTWURF")));
         antwort("mdb_tabellen.ddl(", (s, b) -> zeilen(new Object[] {"CREATE TABLE " + String.valueOf(b.get(0))
-            .toLowerCase(Locale.ROOT) + " (\n  medium_id NUMBER(10) NOT NULL\n);"}));
+            .toLowerCase(Locale.ROOT) + " (\n  medium_id NUMBER(10) NOT NULL\n);\n\n" + ("COMMENT ON TABLE "
+            + String.valueOf(b.get(0)).toLowerCase(Locale.ROOT) + "_marke IS 'MediaDB: Sprungmarken (Kapitel, gesprochener"
+            + " Text) zu den Medien einer Mediatabelle - eine lange Zeile, damit das Blatt auch quer rollt und noch"
+            + " etwas weiter reicht als das Fenster breit ist';\n\n").repeat(40)}));
         antwort("FROM mdb_protokoll", (s, b) -> zeilen(new Object[] {"24.12.2026 21:42:46", "ANLEGEN", "OK",
             "CREATE TABLE erklaervideo (medium_id NUMBER(10) NOT NULL)", null}));
         antwort("FROM user_segments", (s, b) -> zeilen(new Object[] {"MEDIADB_DATA", new BigDecimal(20_971_520L)}));
