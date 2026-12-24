@@ -1,6 +1,6 @@
 MediaDB_Studio · B2 SmokeTest – Mediatabellen und Assistent ohne Datenbank
-Lauf 24.12.2026 22:54:54 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b2-3059125024565889691
+Lauf 24.12.2026 23:22:51 · Java 21.0.8 · MediaDB_Studio 0.3.0 (Stufe C1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b2-3866916780905938866
 
 == 1 Datenschicht
   ok      Katalog gelesen: zwei Mediatabellen, Version passt – 0.3.1
@@ -59,6 +59,6 @@ Lauf 24.12.2026 22:54:54 · Java 21.0.8 · MediaDB_Studio 0.2.0 (Stufe B2)
 == 5 Hauptfenster
   ok      Modul Mediatabellen ist gebaut, nicht mehr geplant – TabellenModul
   ok      Befehl „Mediatabellen“ öffnet das Modul, Statuszeile ohne „geplant“ – Mediatabellen
-  ok      noch fünf Module geplant – 5
+  ok      noch vier Module geplant – 4
 
-46 bestanden, 0 fehlgeschlagen, 4 Hinweise · 4142 ms
+46 bestanden, 0 fehlgeschlagen, 4 Hinweise · 4276 ms

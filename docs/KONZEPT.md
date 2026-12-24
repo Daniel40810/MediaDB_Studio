@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 24.12.2026 (Stufen 0 und A abgeschlossen, Schema MEDIADB 0.3.0 mit den Probedaten; B abgeschlossen, Studio 0.2.0 und Schema 0.3.1, siehe [pruefung/B2.md](pruefung/B2.md); als Nächstes der Plan zu Stufe C)
+Stand: 24.12.2026 (Stufen 0, A und B abgeschlossen, Schema MEDIADB 0.3.1 mit den Probedaten; Stufe C geplant und in Arbeit: C1 – Bibliothek zum Lesen, Studio 0.3.0 – geliefert, siehe [pruefung/C1.md](pruefung/C1.md); als Nächstes C2)
 
 ## Ziel
 
@@ -197,6 +197,27 @@ Alle dreizehn wie empfohlen („Alle A“).
 | 13 | Schema-Nachtrag | 0.3.1 als Skript, das nur `MDB_TABELLEN` ersetzt (Titel ändern, im Entwurf Spalten ändern und umsortieren); die Probedaten bleiben |
 
 Festlegungen: Hauptklasse `com.dan.mediadbstudio.app.MediaDbStudio`, Java 21; Ablage `~/.mediadbstudio`; das Studio startet maximiert und auch ohne Datenbank; die Sitzung hat einen eigenen Faden, Autocommit aus, Schluss mit ROLLBACK, jede Anweisung steht im Protokoll; das Studio ändert die Datenbank nur über die Pakete; Tasten wie in ORD_Studio; Studio 0.1.0 mit B1, 0.2.0 mit B2; je Teilstufe ein `SmokeTest` (Bildschirm, ohne Datenbank) und ein `Check` gegen PDBORCL. Was B1 daraus gemacht hat, steht in [pruefung/B1.md](pruefung/B1.md).
+
+## Entscheidungen zu Stufe C (24.12.2026)
+
+Alle zwölf wie empfohlen („Alle A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | drei Teilstufen mit je eigener Prüfung: C1 Bibliothek lesen (Liste, Detailblatt) · C2 Medien und Fassungen anlegen, ändern, löschen · C3 Editor für die Textdatei |
+| 2 | Wo die Regeln liegen | neues Paket `MDB_MEDIEN` in der Datenbank; das Studio ruft nur auf, wie bei den Mediatabellen |
+| 3 | Aufbau des Moduls | oben die Wahl der Mediatabelle, links die Liste der Medien, rechts das Detailblatt mit den Blättern Kern, Fassungen, Marken, Text |
+| 4 | Große Mediatabellen | seitenweise lesen (200 je Seite), Suchfeld über Kennung, Titel und Schlagworte in der Datenbank |
+| 5 | Eigene Spalten eingeben | das Formular entsteht aus dem Katalog: je Art das passende Feld, geprüft vor dem Speichern |
+| 6 | Medium anlegen | ein Dialog mit drei Wegen: Datei vom Rechner einlagern (BLOB), Datei in einer Quelle verweisen (BFILE), Adresse (URL) |
+| 7 | Datei für BFILE wählen | Dateidialog im Ordner der Quelle, weil Studio und Datenbank auf demselben Rechner laufen; ist der Ordner nicht erreichbar, den Namen eintippen |
+| 8 | Einlagern großer Dateien | Rückfrage ab 100 MB, Fortschritt und Abbrechen; Größe und SHA-256 rechnet die Datenbank |
+| 9 | Löschen | nur der Datensatz mit seinen Fassungen und Marken, Dateien bleiben; die Rückfrage nennt, was mitgeht und dass eingelagerte Inhalte endgültig weg sind |
+| 10 | Medium mit Textdatei ändern | die Datei gewinnt: Felder, die aus Kopfzeilen kommen, sind im Formular gesperrt und werden im Editor geändert |
+| 11 | Editor für die Textdatei | zwei Ansichten: Formular (Kopfzeilen, Kapitel als Tabelle, Abschnitte) und Rohtext; Speichern schreibt die Datei über die Datenbank und lädt das Medium daraus neu |
+| 12 | Textdateien in Nur-Lesen-Quellen | nur ansehen; „Kopie nach MEDIEN“ legt eine bearbeitbare Kopie an und hängt das Medium um |
+
+Festlegungen: Schema 0.4.0 als Nachtrag mit C2 (`db/nachtrag_0.4.0.sql`, als MEDIADB; `MDB_MEDIEN` und das Schreiben der Textdatei über `UTL_FILE`), die Probedaten bleiben; C1 liest nur und braucht keinen Nachtrag. Kennung als Vorschlag aus dem Dateinamen, änderbar, eindeutig je Mediatabelle. Fassungen in C2: hinzufügen in allen drei Speicherarten, Hauptfassung setzen, Bezeichnung ändern, entfernen; Umlagern bleibt in F. Marken sind in C nur zu sehen und ändern sich im Editor. Ein Medium ohne Textdatei ist erlaubt. Sperre wie bei den Mediatabellen. Vorschau und Wiedergabe bleiben in D. Studio 0.3.0 mit C1, 0.4.0 mit C2, 0.5.0 mit C3. Je Teilstufe ein `SmokeTest` und ein `Check`, der eine eigene Mediatabelle anlegt und wieder entfernt; an `ERKLAERVIDEO` ändert keine Prüfklasse etwas. Was C1 daraus gemacht hat, steht in [pruefung/C1.md](pruefung/C1.md).
 
 ## Offene Punkte
 

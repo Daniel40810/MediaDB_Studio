@@ -124,7 +124,158 @@ final class FakeJdbc {
             "CREATE TABLE erklaervideo (medium_id NUMBER(10) NOT NULL)", null}));
         antwort("FROM user_segments", (s, b) -> zeilen(new Object[] {"MEDIADB_DATA", new BigDecimal(20_971_520L)}));
         antwort("FROM user_ts_quotas", (s, b) -> zeilen(new Object[] {"MEDIADB_DATA", new BigDecimal(-1)}));
+        bibliothek();
         return this;
+    }
+
+    // ------------------------------------------------------------------ Bibliothek (C1)
+
+    /** Ein Medium der Stellvertreter-Bibliothek ERKLAERVIDEO. */
+    record Fakemedium(long id, String kennung, String titel, String schlagworte, long dauerMs, String reihe,
+            String quelle, String datei) {
+    }
+
+    private static final String[][] REIHEN = {
+        {"VIDEOS_CTX", "CTX Studio - Erklärvideos", "Oracle Text, CTXSYS, Suche", "ctx"},
+        {"VIDEOS_GEOTIFF", "GeoTIFF Studio - Erklärvideos", "GeoTIFF, Höhenmodell, Karte", "geotiff"},
+        {"VIDEOS_ORADEV", "Oracle Developer - Erklärvideos", "SQL, PL/SQL, Entwickler", "oradev"},
+        {"VIDEOS_ORD", "ORD Studio - Erklärvideos", "Oracle Multimedia, ORDSYS, Bilder", "ord"}};
+    private static final String[] FOLGEN = {"Rundgang", "Query-Labor", "Index anlegen", "Dokumente", "Thesaurus",
+        "Klassifikation", "Textanalyse", "Dashboard", "SQL-Konsole", "Protokoll"};
+
+    private volatile List<Fakemedium> medien = fakemedien(40);
+
+    /** Setzt die Zahl der Medien in ERKLAERVIDEO (Vorgabe 40) – mit mehr als 200 gibt es mehrere Seiten. */
+    FakeJdbc medien(int anzahl) {
+        medien = fakemedien(anzahl);
+        return this;
+    }
+
+    List<Fakemedium> medien() {
+        return medien;
+    }
+
+    /** {@code n} Medien, gleichmäßig auf vier Reihen verteilt und nach Kennung geordnet. */
+    static List<Fakemedium> fakemedien(int n) {
+        List<Fakemedium> l = new ArrayList<>();
+        int je = (n + REIHEN.length - 1) / REIHEN.length;
+        String muster = je > 99 ? "E%03d" : "E%02d";
+        for (int r = 0; r < REIHEN.length; r++) {
+            for (int f = 1; f <= je && l.size() < n; f++) {
+                String folge = String.format(Locale.ROOT, muster, f);
+                String titel = FOLGEN[(f - 1) % FOLGEN.length] + (f > FOLGEN.length ? " " + f : "");
+                long id = l.size() + 1;
+                l.add(new Fakemedium(id, REIHEN[r][0] + "/" + folge, titel, REIHEN[r][2], 60_000L + id * 1_300L,
+                        REIHEN[r][1], REIHEN[r][0], folge.toLowerCase(Locale.ROOT) + "_" + REIHEN[r][3] + "_"
+                        + titel.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_")));
+            }
+        }
+        return Collections.unmodifiableList(l);
+    }
+
+    private static BigDecimal bd(long w) {
+        return new BigDecimal(w);
+    }
+
+    /** Die Medien, die alle Suchworte der Bindewerte enthalten (je Wort drei Bindewerte, {@code hinten} weitere). */
+    private List<Fakemedium> gefiltert(List<Object> binde, int hinten) {
+        List<String> worte = new ArrayList<>();
+        for (int i = 0; i < binde.size() - hinten; i += 3) {
+            worte.add(String.valueOf(binde.get(i)).replace("\\%", "%").replace("\\_", "_").replace("\\\\", "\\")
+                    .toUpperCase(Locale.ROOT));
+        }
+        List<Fakemedium> l = new ArrayList<>();
+        for (Fakemedium m : medien) {
+            String heu = (m.kennung() + "\n" + m.titel() + "\n" + m.schlagworte()).toUpperCase(Locale.ROOT);
+            if (worte.stream().allMatch(heu::contains)) {
+                l.add(m);
+            }
+        }
+        return l;
+    }
+
+    private Fakemedium fakemedium(List<Object> binde) {
+        long id = binde.isEmpty() || !(binde.get(0) instanceof Number) ? -1 : ((Number) binde.get(0)).longValue();
+        for (Fakemedium m : medien) {
+            if (m.id() == id) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    private static boolean mitAdresse(Fakemedium m) {
+        return "VIDEOS_CTX/E01".equals(m.kennung()) || "VIDEOS_CTX/E001".equals(m.kennung());
+    }
+
+    /** Der Text einer Folge, wie er als Textdatei neben dem Film liegt. */
+    static String faketext(Fakemedium m) {
+        return "KENNUNG: " + m.kennung().substring(m.kennung().indexOf('/') + 1) + "\nTITEL: " + m.titel() + "\nREIHE: "
+                + m.reihe() + "\nSTAFFEL: 1 - Einstieg\nDATEI: " + m.datei() + ".mp4\nDATEI_OHNE_STIMME: " + m.datei()
+                + "_ohne_stimme.mp4\nSPRACHE: de\nSTAND: Studio 1.0\nERSTELLT: 2026-12-24\nSCHLAGWORTE: "
+                + m.schlagworte() + "\n\n== KURZBESCHREIBUNG ==\nDas Video führt einmal durch alle Bereiche: vom"
+                + " Verbinden über die Startseite bis zum Protokoll. Diese Zeile ist absichtlich länger als das Blatt"
+                + " breit ist, damit der Umbruch am Wort zu sehen ist.\n\n== KAPITEL ==\n0:00  Vorspann\n0:08  Verbinden\n"
+                + "0:20  Indizieren\n0:31  Suchen\n0:43  Auswerten\n0:54  Werkzeuge\n1:03  Kurz gemerkt\n\n== SCHRITTE ==\n"
+                + "1. Oben das Profil wählen, auf „Verbinden“ klicken und das Passwort eingeben.\n2. Links den Bereich"
+                + " wechseln.\n3. Unten rechts „Protokoll“ anklicken.\n\n== GESPROCHENER TEXT ==\n"
+                + "0:00  Willkommen zum Rundgang.\n0:08  Zuerst verbinden wir das Studio mit der Datenbank.\n";
+    }
+
+    private void bibliothek() {
+        antwort("SELECT COUNT(*) FROM erklaervideo m", (s, b) -> zeilen(new Object[] {bd(gefiltert(b, 0).size())}));
+        antwort("FROM (SELECT m.medium_id", (s, b) -> {
+            int ab = ((Number) b.get(b.size() - 2)).intValue();
+            int je = ((Number) b.get(b.size() - 1)).intValue();
+            List<Fakemedium> l = gefiltert(b, 2);
+            List<Object[]> z = new ArrayList<>();
+            for (int i = ab; i < Math.min(l.size(), ab + je); i++) {
+                Fakemedium m = l.get(i);
+                z.add(new Object[] {bd(m.id()), m.kennung(), m.titel(), "FILM", bd(m.dauerMs()),
+                    bd(mitAdresse(m) ? 4 : 3), mitAdresse(m) ? "BFILE BLOB URL" : "BFILE BLOB"});
+            }
+            return z;
+        });
+        antwort("FROM erklaervideo_v WHERE medium_id", (s, b) -> {
+            Fakemedium m = fakemedium(b);
+            return m == null ? zeilen() : zeilen(new Object[] {bd(m.id()), m.kennung(), m.titel(), "FILM",
+                m.schlagworte(), "de", bd(m.dauerMs()), m.quelle(), m.datei() + ".txt",
+                "5f2c".repeat(16), "24.12.2026 21:42", bd(faketext(m).length()), "24.12.2026 21:42", null,
+                m.reihe(), "1 - Einstieg", null, "24.12.2026"});
+        });
+        antwort("FROM erklaervideo_fassung_v WHERE medium_id", (s, b) -> {
+            Fakemedium m = fakemedium(b);
+            if (m == null) {
+                return zeilen();
+            }
+            List<Object[]> z = zeilen(
+                    new Object[] {bd(m.id() * 10 + 1), "Original", "J", "BFILE", m.quelle(), m.datei() + ".mp4", null,
+                        m.datei() + ".mp4", "video/mp4", bd(16_900_000L + m.id() * 1000), "a1b2".repeat(16), bd(1),
+                        "24.12.2026 21:42", null},
+                    new Object[] {bd(m.id() * 10 + 2), "Ohne Stimme", "N", "BFILE", m.quelle(),
+                        m.datei() + "_ohne_stimme.mp4", null, m.datei() + "_ohne_stimme.mp4", "video/mp4",
+                        bd(16_700_000L + m.id() * 1000), "c3d4".repeat(16), bd(2), "24.12.2026 21:42", null},
+                    new Object[] {bd(m.id() * 10 + 3), "Standbild", "N", "BLOB", null, null, null, m.datei() + ".jpg",
+                        "image/jpeg", bd(27_148L + m.id()), "e5f6".repeat(16), bd(3), "24.12.2026 21:43", null});
+            if (mitAdresse(m)) {
+                z.add(new Object[] {bd(m.id() * 10 + 4), "Standbild im Netz", "N", "URL", null, null,
+                    "https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/" + m.datei()
+                    + ".jpg", m.datei() + ".jpg", "image/jpeg", null, null, bd(4), "24.12.2026 21:43",
+                    "24.12.2026 21:50"});
+            }
+            return z;
+        });
+        antwort("FROM erklaervideo_marke WHERE medium_id", (s, b) -> fakemedium(b) == null ? zeilen() : zeilen(
+                new Object[] {"KAPITEL", bd(0), "Vorspann"}, new Object[] {"TEXT", bd(0), "Willkommen zum Rundgang."},
+                new Object[] {"KAPITEL", bd(8_000), "Verbinden"},
+                new Object[] {"TEXT", bd(8_000), "Zuerst verbinden wir das Studio mit der Datenbank."},
+                new Object[] {"KAPITEL", bd(20_000), "Indizieren"}, new Object[] {"KAPITEL", bd(31_000), "Suchen"},
+                new Object[] {"KAPITEL", bd(43_000), "Auswerten"}, new Object[] {"KAPITEL", bd(54_000), "Werkzeuge"},
+                new Object[] {"KAPITEL", bd(63_000), "Kurz gemerkt"}));
+        antwort("SELECT text FROM erklaervideo WHERE medium_id", (s, b) -> {
+            Fakemedium m = fakemedium(b);
+            return m == null ? zeilen() : zeilen(new Object[] {faketext(m)});
+        });
     }
 
     private static Object[] spalte(String tabelle, String name, String titel, String art, Integer laenge, String pflicht,

@@ -10,6 +10,7 @@ import com.dan.mediadbstudio.dock.Ansicht;
 import com.dan.mediadbstudio.dock.Dock;
 import com.dan.mediadbstudio.dock.DockBeobachter;
 import com.dan.mediadbstudio.dock.Zone;
+import com.dan.mediadbstudio.bibliothek.BibliothekModul;
 import com.dan.mediadbstudio.modul.GeplantesModul;
 import com.dan.mediadbstudio.modul.Modul;
 import com.dan.mediadbstudio.modul.Modulkatalog;
@@ -114,7 +115,7 @@ public final class Hauptfenster {
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
             if (!e.kennung().equals("start")) {
-                uebrige.put(e.kennung(), "tabellen".equals(e.kennung()) ? new TabellenModul() : new GeplantesModul(e));
+                uebrige.put(e.kennung(), gebaut(e));
             }
         }
         start = new StartModul(this::modulOeffnen, this::verbinden,
@@ -358,6 +359,18 @@ public final class Hauptfenster {
             if (sitzung != null && m != start) {
                 m.sitzungGeaendert(sitzung);
             }
+        }
+    }
+
+    /** Das Modul zu einem Eintrag des Katalogs: gebaut oder noch als Platzhalter. */
+    private static Modul gebaut(Modulkatalog.Eintrag e) {
+        switch (e.kennung()) {
+            case "tabellen":
+                return new TabellenModul();
+            case "bibliothek":
+                return new BibliothekModul();
+            default:
+                return new GeplantesModul(e);
         }
     }
 

@@ -1,0 +1,87 @@
+MediaDB_Studio · C1 SmokeTest – Bibliothek zum Lesen, ohne Datenbank
+Lauf 24.12.2026 23:20:01 · Java 21.0.8 · MediaDB_Studio 0.3.0 (Stufe C1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-145552813494924830
+
+== 1 Datenschicht
+  ok      Katalog: ERKLAERVIDEO angelegt, FOTO im Entwurf – 0.3.1
+  ok      Liste ohne Suche: 40 Medien auf einer Seite – 40 · 40 · 1 · 1–40 von 40
+  ok      zwei Anweisungen: Zahl der Treffer, dann die Zeilen – 2
+  ok      die Zeilen kommen seitenweise: OFFSET ? ROWS FETCH NEXT ? ROWS ONLY mit [0, 200] – SELECT s.medium_id, s.kennung, s.titel, s.art, s.dauer_ms, (SELECT COUNT(*) FROM erklaervideo_fassung f WHERE f.medium_id = s.medium_id), (SELECT LISTAGG(DISTINCT f.speicherart, ' ') WITHIN GROUP (ORDER BY f.speicherart) FROM erklaervideo_fassung f WHERE f.medium_id = s.medium_id) FROM (SELECT m.medium_id, m.kennung, m.titel, m.art, m.dauer_ms FROM erklaervideo m ORDER BY m.kennung, m.medium_id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY) s ORDER BY s.kennung, s.medium_id [0, 200]
+  ok      erste Zeile: Kennung, Titel, Art, Dauer, Fassungen – VIDEOS_CTX/E01 · Rundgang · FILM · 1:01 · 4 · BFILE BLOB URL
+  ok      Suche „rundgang ctx“: beide Worte müssen vorkommen – 1 · VIDEOS_CTX/E01 · rundgang   ctx
+  ok      je Wort drei Bindewerte, die Worte nie im Text der Anweisung – SELECT COUNT(*) FROM erklaervideo m WHERE (UPPER(m.kennung) LIKE '%' || UPPER(?) || '%' ESCAPE '\' OR UPPER(m.titel) LIKE '%' || UPPER(?) || '%' ESCAPE '\' OR UPPER(m.schlagworte) LIKE '%' || UPPER(?) || '%' ESCAPE '\') AND (UPPER(m.kennung) LIKE '%' || UPPER(?) || '%' ESCAPE '\' OR UPPER(m.titel) LIKE '%' || UPPER(?) || '%' ESCAPE '\' OR UPPER(m.schlagworte) LIKE '%' || UPPER(?) || '%' ESCAPE '\') [rundgang, rundgang, rundgang, ctx, ctx, ctx]
+  ok      Suche „rundgang“ über alle Reihen – 4
+  ok      Suche in den Schlagworten: ordsys – 10
+  ok      %, _ und \ sind gewöhnliche Zeichen: maskiert gebunden, keine Treffer, keine zweite Anweisung – [SELECT COUNT(*) FROM erklaervideo m WHERE (UPPER(m.kennung) LIKE '%' || UPPER(?) || '%' ESCAPE '\' OR UPPER(m.titel) LIKE '%' || UPPER(?) || '%' ESCAPE '\' OR UPPER(m.schlagworte) LIKE '%' || UPPER(?) || '%' ESCAPE '\') [100\%\_a\\b, 100\%\_a\\b, 100\%\_a\\b]]
+  ok      höchstens fünf Suchworte – 5
+  ok      450 Medien: Seite 1 von 3 – 200 · 1–200 von 450 · 3
+  ok      Seite 3: die letzten 50 – 50 · 401–450 von 450
+  ok      eine Seite hinter dem Ende liefert die letzte – SELECT s.medium_id, s.kennung, s.titel, s.art, s.dauer_ms, (SELECT COUNT(*) FROM erklaervideo_fassung f WHERE f.medium_id = s.medium_id), (SELECT LISTAGG(DISTINCT f.speicherart, ' ') WITHIN GROUP (ORDER BY f.speicherart) FROM erklaervideo_fassung f WHERE f.medium_id = s.medium_id) FROM (SELECT m.medium_id, m.kennung, m.titel, m.art, m.dauer_ms FROM erklaervideo m ORDER BY m.kennung, m.medium_id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY) s ORDER BY s.kennung, s.medium_id [400, 200]
+  ok      Medium in vier Anweisungen: Kern, Fassungen, Marken, Text – 4
+  ok      Kern – VIDEOS_CTX/E01 · Rundgang · FILM · de · 61300 · VIDEOS_CTX · e01_ctx_rundgang.txt
+  ok      eigene Spalten mit Titel und Wert – Reihe=CTX Studio - Erklärvideos, Staffel=1 - Einstieg, Stand der App=null, Erstellt am=24.12.2026
+  ok      das Datum kommt als Text aus der Datenbank: TO_CHAR(erstellt, 'DD.MM.YYYY') – SELECT medium_id, kennung, titel, art, schlagworte, sprache, dauer_ms, text_quelle, text_datei, text_sha256, TO_CHAR(text_geladen_am, 'DD.MM.YYYY HH24:MI'), DBMS_LOB.GETLENGTH(text), TO_CHAR(angelegt_am, 'DD.MM.YYYY HH24:MI'), TO_CHAR(geaendert_am, 'DD.MM.YYYY HH24:MI'), reihe, staffel, stand, TO_CHAR(erstellt, 'DD.MM.YYYY') FROM erklaervideo_v WHERE medium_id = ? [1]
+  ok      vier Fassungen, die erste ist die Hauptfassung – Original/BFILE/true, Ohne Stimme/BFILE/false, Standbild/BLOB/false, Standbild im Netz/URL/false
+  ok      Ort einer Fassung je Speicherart – VIDEOS_CTX / e01_ctx_rundgang.mp4 | in der Datenbank · e01_ctx_rundgang.jpg | https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/e01_ctx_rundgang.jpg
+  ok      der Inhalt einer Fassung wird nicht gelesen – SELECT fassung_id, bezeichnung, hauptfassung, speicherart, quelle, datei, url, dateiname, mime, bytes, sha256, position, TO_CHAR(angelegt_am, 'DD.MM.YYYY HH24:MI'), TO_CHAR(geaendert_am, 'DD.MM.YYYY HH24:MI') FROM erklaervideo_fassung_v WHERE medium_id = ? ORDER BY position, fassung_id [1]
+  ok      Marken: sieben Kapitel, zwei Stellen Text – 9 · 7
+  ok      Text der Beschreibung – 880 Zeichen
+  ok      ein Medium, das es nicht gibt: null
+  ok      Zahl mit Komma, Ja/Nein in Worten, Datum – Betrag=12,5, Bezahlt=Nein, Tag=24.12.2026
+  ok      ohne Textdatei, ohne Fassungen und Marken, ohne Text
+  ok      eine Spalte, die noch nicht angelegt ist, wird nicht gelesen – SELECT medium_id, kennung, titel, art, schlagworte, sprache, dauer_ms, text_quelle, text_datei, text_sha256, TO_CHAR(text_geladen_am, 'DD.MM.YYYY HH24:MI'), DBMS_LOB.GETLENGTH(text), TO_CHAR(angelegt_am, 'DD.MM.YYYY HH24:MI'), TO_CHAR(geaendert_am, 'DD.MM.YYYY HH24:MI'), betrag, bezahlt, TO_CHAR(tag, 'DD.MM.YYYY') FROM beleg_v WHERE medium_id = ? [7]
+  ok      ein Name, den der Generator nicht zulässt, kommt in keine Anweisung – []
+  ok      Dauer lesbar – 1:12 · 1:02:03 · 0:00 · 
+  ok      Art und Speicherart lesbar – Film · Dokument · eingelagert · Verweis · Adresse
+
+== 2 Modul Bibliothek
+  ok      verbunden, aber nicht zu sehen: nichts gelesen – MEDIADB@PDBORCL · 21.3.0.0.0 · noch nicht gelesen
+  ok      sobald es zu sehen ist: gelesen – MEDIADB@PDBORCL · 21.3.0.0.0 · ERKLAERVIDEO · Erklärvideos · 40 Medien
+  ok      neun Anweisungen: Katalog 3, Seite 2, Medium 4 – 9
+  ok      Pille: nur angelegte Mediatabellen, ERKLAERVIDEO gewählt – 1 · ERKLAERVIDEO · Mediatabelle: ERKLAERVIDEO · Erklärvideos
+  ok      Liste: 40 Zeilen, die erste gewählt, kein Blättern – 40 · 0 · 1–40 von 40 · false
+  ok      Zeile der Liste – VIDEOS_CTX/E01 | Rundgang | Film | 1:01 | 4 · BFILE BLOB URL
+  ok      Kopf des Detailblatts – Rundgang | VIDEOS_CTX/E01 · Film · 1:01 · 4 Fassungen · 9 Marken
+  ok      Blatt Kern: Kennung, Art, Dauer – VIDEOS_CTX/E01 · Film · 1:01  (61300 ms)
+  ok      Blatt Kern: eigene Spalten nach ihrem Titel, leere mit Strich – CTX Studio - Erklärvideos · – · 24.12.2026
+  ok      Blatt Kern: Textdatei – VIDEOS_CTX · e01_ctx_rundgang.txt
+  info    Bild: docs/pruefung/c1_bibliothek.png
+  ok      Blatt Fassungen: vier Zeilen, die erste gewählt und unten ausführlich – 4 · Original  ·  Hauptfassung · VIDEOS_CTX · e01_ctx_rundgang.mp4
+  ok      Zeile einer Fassung – 1 | Original | ja | BFILE · Verweis | VIDEOS_CTX / e01_ctx_rundgang.mp4 | video/mp4 | 16,1 MB
+  ok      Fassung mit Adresse gewählt: Adresse statt Quelle und Datei, Größe unbekannt – https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/e01_ctx_rundgang.jpg
+  ok      eingelagerte Fassung – in der Datenbank eingelagert · 26,5 KB  (27149 Byte)
+  info    Bild: docs/pruefung/c1_fassungen.png
+  ok      Blatt Marken – 9 · 7 Kapitel · 2 Stellen gesprochener Text · aus der Textdatei · 0:08 | Kapitel | Verbinden
+  info    Bild: docs/pruefung/c1_marken.png
+  ok      Blatt Text: die Beschreibung, nur zum Lesen, Anfang oben
+  info    Bild: docs/pruefung/c1_text.png
+  ok      ein anderes Medium gewählt: vier Anweisungen, Liste und Blatt folgen – 4 · 11 · VIDEOS_GEOTIFF/E02 · Query-Labor
+  ok      drei Zeilen schnell hintereinander: nur die letzte wird gelesen – 4 · VIDEOS_GEOTIFF/E05
+  ok      Suche „rundgang“: vier Zeilen, die erste gewählt – 4 · 1–4 von 4 · VIDEOS_CTX/E01
+  ok      Suche ohne Treffer: leere Liste, leeres Blatt, Hinweis im Kopf – 0 · keine Treffer · Keine Treffer für „gibtsnicht“ · true
+  ok      getippt: das Suchfeld wartet, dann eine Suche – 1 · 4
+  ok      Suche geleert: wieder alle – 40
+  ok      450 Medien: Seite 1 von 3, Weiter frei, Zurück nicht – 200 · 1–200 von 450 · Seite 1 von 3 · true · false
+  ok      Weiter: Seite 2 – 200 · 201–400 von 450 · Seite 2 von 3
+  ok      Aktualisieren hält Mediatabelle, Seite und Auswahl – 201–400 von 450 · Seite 2 von 3 · Zeile 57
+  ok      Blättern über das Ende hinaus: letzte Seite, Weiter gesperrt – 50 · 401–450 von 450 · Seite 3 von 3 · false
+  ok      eine Suche beginnt wieder auf Seite 1 – 1–44 von 44
+  ok      kommt das Modul wieder nach vorn, liest es neu – 9
+  ok      Liste nicht lesbar: Meldung unten, Liste und Blatt leer – ORA-00942: Tabelle oder View nicht vorhanden
+  ok      Schema mit anderer Version: Hinweis, gesperrt – gelesen wird trotzdem – Das Schema hat die Version 0.2.0, dieses Studio erwartet 0.3.1 – das Modul zeigt nur an.
+  ok      danach wieder frei, Meldung geleert – MEDIADB@PDBORCL · 21.3.0.0.0 · ERKLAERVIDEO · Erklärvideos · 40 Medien
+  ok      getrennt: leer mit Hinweis – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+
+== 3 Hauptfenster
+  ok      Modul Bibliothek ist gebaut, nicht mehr geplant – BibliothekModul
+  ok      noch vier Module geplant – 4
+  ok      Version des Studios – 0.3.0 · C1
+  ok      verbunden – null
+  ok      verbunden, Bibliothek nicht offen: sie hat noch nichts gelesen – 0
+  ok      Befehl „Bibliothek“ öffnet das Modul, Statuszeile ohne „geplant“ – Bibliothek
+  ok      geöffnet liest sie einmal: Zahl der Treffer, Seite und das erste Medium mit vier Anweisungen – 1 · 1 · 4
+  info    Bild: docs/pruefung/c1_hauptfenster.png
+  ok      zurück aus dem Modul Mediatabellen: die Bibliothek liest neu – 2 Seiten gelesen
+  ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=34}
+
+71 bestanden, 0 fehlgeschlagen, 6 Hinweise · 6636 ms

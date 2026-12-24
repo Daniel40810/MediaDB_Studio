@@ -1,0 +1,77 @@
+MediaDB_Studio · C1 Check – Bibliothek gegen PDBORCL
+Lauf 24.12.2026 23:20:59 · Java 21.0.8 · MediaDB_Studio 0.3.0 (Stufe C1)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema
+  ok      mdb_info.version – 0.3.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – B2-1
+
+== 2 ERKLAERVIDEO lesen
+  ok      Liste: Treffer = Zahl der Medien – 40
+  ok      Liste: Zeilen der ersten Seite – 40
+  info    Liste gelesen in 21 ms (zwei Anweisungen)
+  ok      Liste: Kennung, Titel, Art und Zahl der Fassungen in der Reihenfolge der Kennung – VIDEOS_CTX/E01|Rundgang|FILM|4 … VIDEOS_ORD/E10|Migration und Dashboard|FILM|3
+  ok      Liste: Speicherarten des ersten Mediums – BFILE BLOB URL
+  ok      Suche „rundgang“: Treffer wie die eigene Abfrage – 4 Treffer, erwartet 4
+  ok      Suche „ctxsys index“: Treffer wie die eigene Abfrage – 2 Treffer, erwartet 2
+  ok      Suche „ORD/E0“: Treffer wie die eigene Abfrage – 9 Treffer, erwartet 9
+  ok      Suche „gibt es nicht“: Treffer wie die eigene Abfrage – 0 Treffer, erwartet 0
+  info    Medium VIDEOS_CTX/E01 gelesen in 45 ms (vier Anweisungen)
+  ok      Medium: Kern gegen die Tabelle – VIDEOS_CTX/E01|Rundgang|FILM|72300|de|e01_ctx_rundgang.txt|4c3692ab105392a51be01dc5ddf9eb5c9d2fe00d48c46240425a70554d9be74a|3353
+  ok      Medium: Quelle der Textdatei – VIDEOS_CTX
+  ok      Medium: der Text ist ganz gelesen – 3353 Zeichen, beginnt mit „KENNUNG: E01“
+  ok      Medium: eigene Spalten REIHE und ERSTELLT gegen die Tabelle – REIHE=CTX Studio - Erklärvideos, STAFFEL=1 - Einstieg, STAND=CTX Studio Deluxe 1.0, ERSTELLT=24.12.2026
+  ok      Medium: Fassungen gegen die Tabelle – Original/BFILE/J/22838380/VIDEOS_CTX, Ohne Stimme/BFILE/N/22753228/VIDEOS_CTX, Standbild/BLOB/N/27148/, Standbild im Netz/URL/N//
+  ok      Medium: Marken und Kapitel gegen die Tabelle – 20/7
+  ok      Medium: Marken in der Reihenfolge der Zeit
+  ok      alle Medien der Seite einzeln gelesen, Fassungen wie in der Liste – 40
+  info    40 Medien einzeln gelesen in 216 ms
+
+== 3 Eigene Mediatabelle C1CHECK
+  ok      C1CHECK angelegt und gefüllt – 205/3/3
+  ok      Katalog: angelegt, 205 Medien, fünf eigene Spalten – Mediatabelle[name=C1CHECK, titel=C1 Check, beschreibung=Wird vom C1Check angelegt und wieder entfernt., zustand=ANGELEGT, medien=205, spalten=[Spalte[name=ORT, titel=Ort, art=TEXT, laenge=100, pflicht=false, auswahl=null, position=1, angelegt=true], Spalte[name=BETRAG, titel=Betrag, art=ZAHL, laenge=null, pflicht=false, auswahl=null, position=2, angelegt=true], Spalte[name=TAG, titel=Tag, art=DATUM, laenge=null, pflicht=false, auswahl=null, position=3, angelegt=true], Spalte[name=FERTIG, titel=Fertig, art=JANEIN, laenge=null, pflicht=false, auswahl=null, position=4, angelegt=true], Spalte[name=STIMMUNG, titel=Stimmung, art=AUSWAHL, laenge=null, pflicht=false, auswahl=ruhig|bewegt, position=5, angelegt=true]]]
+  ok      Seite 1 von 2 – 200 · 1–200 von 205 · 2 · K001 … K200
+  ok      Seite 2 von 2 – 5 · 201–205 von 205 · K201 … K205
+  ok      eine Seite hinter dem Ende liefert die letzte – 1 · 5
+  ok      Liste: Fassungen und Speicherarten – 3 · BFILE BLOB URL · 0 · null
+  ok      Suche „zehner“ – in den Schlagworten – 20
+  ok      Suche „zehner titel“ – zwei Worte, Schlagworte und Titel – 20
+  ok      Suche „zehner 20“ – zwei Worte: K020, K120, K200 – 3
+  ok      Suche „übergröße“ – klein getippt, mit Umlaut und ß – 1
+  ok      Suche „ÄPFEL straße“ – groß getippt, Schlagworte – 1
+  ok      Suche „%“ – % ist ein gewöhnliches Zeichen – 1
+  ok      Suche „_“ – _ ist ein gewöhnliches Zeichen – 1
+  ok      Suche „\“ – \ ist ein gewöhnliches Zeichen – 1
+  ok      Suche „100%_rabatt“ – alles zusammen – 1
+  ok      Suche „k2“ – in der Kennung: K200 bis K205 – 6
+  ok      Suche „nirgends“ – ohne Treffer – 0
+  ok      K001: Kern – K001 · Übergröße 100%_Rabatt \ Ende · BILD · 1000 · Äpfel, Straße
+  ok      K001: eigene Spalten – Text, Zahl mit Komma, Datum, Ja/Nein, Auswahl (später hinzugefügt) – Ort=Ort 1, Betrag=12,5, Tag=03.02.2026, Fertig=Ja, Stimmung=bewegt
+  ok      K001: ohne Textdatei, geändert nach dem Anlegen – 24.12.2026 23:21 · 24.12.2026 23:21
+  ok      K001: Text mit Zeilenwechsel und Umlauten – Zeile 1
+Zeile 2 äöü · 19
+  ok      K001: drei Fassungen in ihrer Reihenfolge, je Speicherart der Ort – Netz/URL/true/https://example.org/bild.jpg/null, Eingelagert/BLOB/false/in der Datenbank · abc.txt/3, Verweis/BFILE/false/MEDIEN / gibt_es_nicht.mp4/null
+  ok      K001: Marken nach der Zeit – KAPITEL 0 Anfang, TEXT 1500 Hallo, KAPITEL 61000 Ende
+  ok      K002: große Zahl ohne Exponent, Nein, keine Auswahl – Ort=Ort 2, Betrag=1000000, Tag=03.01.2026, Fertig=Nein, Stimmung=null
+  ok      K002: ohne Fassungen, Marken und Text
+  ok      K003: leere Werte bleiben leer – Ort=null, Betrag=null, Tag=null, Fertig=null, Stimmung=null
+  ok      ein Medium, das es nicht gibt: null
+
+== 4 Modul an der Datenbank
+  info    Bild: docs/pruefung/c1_check_bibliothek.png
+  ok      ERKLAERVIDEO im Modul: Liste gelesen, ohne Meldung – 1–40 von 40
+  ok      ERKLAERVIDEO im Modul: gewähltes Medium – VIDEOS_CTX/E01
+  ok      ERKLAERVIDEO im Modul: Fassungen/Marken/Zeichen wie in der Tabelle – 4/20/3353
+  ok      ERKLAERVIDEO im Modul: Suche „rundgang“ – 4
+  info    Kopf: Rundgang · VIDEOS_CTX/E01 · Film · 1:12 · 4 Fassungen · 20 Marken
+  info    Modul geöffnet und gelesen in 431 ms (Katalog, Seite, erstes Medium), Medium gewählt und gelesen in 29 ms
+  ok      C1CHECK im Modul: zwei Seiten – 200 · 1–200 von 205 · Seite 1 von 2
+  ok      C1CHECK im Modul: K001 mit drei Fassungen, drei Marken, fünf eigenen Spalten – K001 · 3 · 3 · 5
+  ok      C1CHECK im Modul: Suche „zehner“ – 20 · 1–20 von 20
+
+== 5 Nichts geblieben
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 68 Objekte
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+55 bestanden, 0 fehlgeschlagen, 7 Hinweise · 8965 ms

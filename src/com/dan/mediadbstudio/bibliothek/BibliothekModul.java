@@ -1,0 +1,897 @@
+package com.dan.mediadbstudio.bibliothek;
+
+import com.dan.fbutton.FButton;
+import com.dan.fbutton.FButtonVariant;
+import com.dan.ficons.FIcon;
+import com.dan.fscrollpane.FScrollPane;
+import com.dan.fstyle.FFontRole;
+import com.dan.fstyle.FTheme;
+import com.dan.ftable.FTable;
+import com.dan.mediadbstudio.Version;
+import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Eintrag;
+import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Fassung;
+import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Marke;
+import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Medium;
+import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Seite;
+import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Wert;
+import com.dan.mediadbstudio.modul.Modul;
+import com.dan.mediadbstudio.modul.Modulkatalog;
+import com.dan.mediadbstudio.oberflaeche.Abschnitt;
+import com.dan.mediadbstudio.oberflaeche.Auswahlpille;
+import com.dan.mediadbstudio.oberflaeche.Feldliste;
+import com.dan.mediadbstudio.oberflaeche.Feldliste.Feld;
+import com.dan.mediadbstudio.oberflaeche.Look;
+import com.dan.mediadbstudio.oberflaeche.Schalterleiste;
+import com.dan.mediadbstudio.oberflaeche.Stapel;
+import com.dan.mediadbstudio.oberflaeche.Suchfeld;
+import com.dan.mediadbstudio.oberflaeche.Textblatt;
+import com.dan.mediadbstudio.oberflaeche.Wahlknopf;
+import com.dan.mediadbstudio.protokoll.Protokoll;
+import com.dan.mediadbstudio.start.Umgebungscheck;
+import com.dan.mediadbstudio.tabellen.TabellenDienst.Mediatabelle;
+import com.dan.mediadbstudio.tabellen.TabellenDienst.Stand;
+import com.dan.mediadbstudio.verbindung.Sitzung;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.Timer;
+
+/**
+ * Das Modul Bibliothek, Teilstufe C1 (Entscheidungen 1, 3 und 4 zu Stufe C):
+ * oben die Wahl der Mediatabelle und die Suche, links die Liste der Medien –
+ * seitenweise aus der Datenbank –, rechts das Detailblatt des gewählten
+ * Mediums mit den Blättern Kern, Fassungen, Marken und Text.
+ *
+ * <p>C1 liest nur. Anlegen, Ändern und Löschen kommen in C2, der Editor für
+ * die Textdatei in C3. Gelesen wird erst, wenn das Modul zu sehen ist, und neu,
+ * sobald es wieder nach vorn kommt – so stimmt die Liste auch nach einem
+ * Besuch im Modul Mediatabellen.</p>
+ */
+public final class BibliothekModul implements Modul {
+
+    private static final Modulkatalog.Eintrag EINTRAG = Modulkatalog.eintrag("bibliothek");
+    static final String[] BLAETTER = {"Kern", "Fassungen", "Marken", "Text"};
+    private static final Object[] KOPF_LISTE = {"Kennung", "Titel", "Art", "Dauer", "Fassungen"};
+    private static final Object[] KOPF_FASSUNGEN = {"#", "Bezeichnung", "Haupt", "Speicherart", "Ort", "Typ", "Größe"};
+    private static final Object[] KOPF_MARKEN = {"Ab", "Art", "Text"};
+
+    private final Blatt blatt = new Blatt();
+    private final JLabel titel = new JLabel("Bibliothek");
+    private final JLabel unterzeile = new JLabel(" ");
+    private final JLabel meldung = new JLabel(" ");
+    final FButton aktualisieren = new FButton("Aktualisieren");
+    final Auswahlpille tabellenwahl = new Auswahlpille("Mediatabelle");
+    final Suchfeld suchfeld = new Suchfeld("Kennung, Titel oder Schlagwort");
+    private final JLabel bereich = new JLabel(" ");
+    final FButton zurueck = new FButton("‹ Zurück");
+    final FButton weiter = new FButton("Weiter ›");
+    final FTable liste = new FTable();
+    private final JLabel kopfName = new JLabel(" ");
+    private final JLabel kopfZeile = new JLabel(" ");
+    private final Wahlknopf[] reiter = new Wahlknopf[BLAETTER.length];
+    private final CardLayout karten = new CardLayout();
+    private final JPanel stapel = new JPanel(karten);
+    final Feldliste kern = new Feldliste();
+    final Feldliste eigene = new Feldliste();
+    final Feldliste textdatei = new Feldliste();
+    final Feldliste datensatz = new Feldliste();
+    private final Abschnitt abschnittEigene = new Abschnitt("Eigene Spalten", eigene);
+    private final Abschnitt abschnittTextdatei = new Abschnitt("Textdatei", textdatei);
+    final FTable fassungenTabelle = new FTable();
+    final Feldliste fassungFelder = new Feldliste();
+    private final JLabel markenZeile = new JLabel(" ");
+    final FTable markenTabelle = new FTable();
+    final Textblatt text = new Textblatt();
+    private final Timer suchTakt = new Timer(280, e -> sucheJetzt());
+    private final Timer wahlTakt = new Timer(120, e -> wahlAusListe());
+
+    private transient Sitzung sitzung;
+    private transient Stand stand;
+    private transient Seite seite;
+    private transient Medium medium;
+    private String tabelle;
+    private String suche = "";
+    private int seitenNummer;
+    private Long gewaehlt;
+    private boolean veraltet = true;
+    private boolean laedtKatalog;
+    private boolean laedtSeite;
+    private boolean laedtMedium;
+    private boolean stelltEin;
+    private int seitenLauf;
+    private int mediumLauf;
+    private int ladungen;
+    private int details;
+    private String blattVorn = BLAETTER[0];
+
+    public BibliothekModul() {
+        bauen();
+        zeigen();
+    }
+
+    // ------------------------------------------------------------------ Modul
+
+    @Override
+    public String kennung() {
+        return EINTRAG.kennung();
+    }
+
+    @Override
+    public String titel() {
+        return EINTRAG.titel();
+    }
+
+    @Override
+    public FIcon glyphe() {
+        return EINTRAG.glyphe();
+    }
+
+    @Override
+    public String stufe() {
+        return EINTRAG.stufe();
+    }
+
+    @Override
+    public boolean geplant() {
+        return false;
+    }
+
+    @Override
+    public JComponent ansicht() {
+        return blatt;
+    }
+
+    @Override
+    public void sitzungGeaendert(Sitzung s) {
+        sitzung = s;
+        stand = null;
+        seite = null;
+        medium = null;
+        gewaehlt = null;
+        seitenNummer = 0;
+        veraltet = true;
+        // was noch unterwegs ist, gehört zur alten Sitzung
+        seitenLauf++;
+        mediumLauf++;
+        laedtKatalog = false;
+        laedtSeite = false;
+        laedtMedium = false;
+        if (s == null || blatt.isShowing()) {
+            aktualisieren();
+        } else {
+            zeigen();
+        }
+    }
+
+    @Override
+    public void gezeigt() {
+        if (sitzung != null && !laedtKatalog) {
+            aktualisieren();
+        }
+    }
+
+    // ------------------------------------------------------------------ Zustand (auch für die Prüfklassen)
+
+    Stand stand() {
+        return stand;
+    }
+
+    Seite seite() {
+        return seite;
+    }
+
+    Medium medium() {
+        return medium;
+    }
+
+    String tabelle() {
+        return tabelle;
+    }
+
+    boolean laedt() {
+        return laedtKatalog || laedtSeite || laedtMedium || suchTakt.isRunning() || wahlTakt.isRunning();
+    }
+
+    /** Zählt jede fertig gelesene Seite – auch eine, die nicht zu lesen war. */
+    int ladungen() {
+        return ladungen;
+    }
+
+    /** Zählt jedes fertig gelesene Medium. */
+    int details() {
+        return details;
+    }
+
+    boolean veraltet() {
+        return veraltet;
+    }
+
+    String meldung() {
+        return meldung.getText();
+    }
+
+    String unterzeile() {
+        return unterzeile.getText();
+    }
+
+    String bereich() {
+        return bereich.getText();
+    }
+
+    String kopfName() {
+        return kopfName.getText();
+    }
+
+    String kopfZeile() {
+        return kopfZeile.getText();
+    }
+
+    String markenZeile() {
+        return markenZeile.getText();
+    }
+
+    String blattVorn() {
+        return blattVorn;
+    }
+
+    /** Passt das Schema nicht zu diesem Studio, ändert das Modul nichts (ab C2 von Belang). */
+    boolean gesperrt() {
+        return sitzung == null || stand == null || !stand.passt();
+    }
+
+    private Mediatabelle mediatabelle() {
+        return stand == null || tabelle == null ? null : stand.tabelle(tabelle);
+    }
+
+    // ------------------------------------------------------------------ lesen
+
+    /** Liest den Katalog und die Seite neu; Mediatabelle, Suche, Seite und Auswahl bleiben, soweit es sie noch gibt. */
+    public void aktualisieren() {
+        Sitzung s = sitzung;
+        veraltet = false;
+        if (s == null || s.geschlossen()) {
+            stand = null;
+            seite = null;
+            medium = null;
+            zeigen();
+            ladungen++;
+            return;
+        }
+        laedtKatalog = true;
+        unterzeile.setForeground(Look.leise());
+        unterzeile.setText(s.beschreibung() + " · wird gelesen …");
+        s.auftrag("Bibliothek: Katalog lesen", BibliothekDienst::katalog, st -> {
+            laedtKatalog = false;
+            if (s != sitzung) {
+                return;
+            }
+            stand = st;
+            tabellenFuellen();
+            ladeSeite();
+        }, x -> {
+            laedtKatalog = false;
+            if (s != sitzung) {
+                return;
+            }
+            stand = null;
+            seite = null;
+            medium = null;
+            Protokoll.fehler("Bibliothek: Katalog nicht gelesen", x);
+            zeigen();
+            melde(Protokoll.kurz(x), true);
+            ladungen++;
+        });
+    }
+
+    private void tabellenFuellen() {
+        List<Schalterleiste.Schalter> werte = new ArrayList<>();
+        for (Mediatabelle m : stand.tabellen()) {
+            if (m.angelegt()) {
+                werte.add(new Schalterleiste.Schalter(m.name(), m.name() + " · " + m.titel()));
+            }
+        }
+        stelltEin = true;
+        try {
+            tabellenwahl.setzen(werte);
+            if (tabelle != null) {
+                tabellenwahl.waehle(tabelle);
+            }
+        } finally {
+            stelltEin = false;
+        }
+        String jetzt = tabellenwahl.gewaehlt();
+        if (jetzt == null || !jetzt.equals(tabelle)) {
+            tabelle = jetzt;
+            seitenNummer = 0;
+            gewaehlt = null;
+        }
+    }
+
+    private void ladeSeite() {
+        Sitzung s = sitzung;
+        String t = tabelle;
+        if (s == null || s.geschlossen() || t == null) {
+            seite = null;
+            medium = null;
+            laedtSeite = false;
+            zeigen();
+            ladungen++;
+            return;
+        }
+        int lauf = ++seitenLauf;
+        String wonach = suche;
+        int nummer = seitenNummer;
+        laedtSeite = true;
+        schalter();
+        s.auftrag("Bibliothek: " + t + (wonach.isEmpty() ? "" : " nach „" + wonach + "“"),
+                a -> BibliothekDienst.liste(a, t, wonach, nummer), se -> {
+                    if (lauf != seitenLauf || s != sitzung) {
+                        return;
+                    }
+                    laedtSeite = false;
+                    seite = se;
+                    seitenNummer = se.nummer();
+                    melde(null, false);
+                    zeigen();
+                    ladungen++;
+                }, x -> {
+                    if (lauf != seitenLauf || s != sitzung) {
+                        return;
+                    }
+                    laedtSeite = false;
+                    seite = null;
+                    medium = null;
+                    Protokoll.fehler("Bibliothek: " + t + " nicht gelesen", x);
+                    zeigen();
+                    melde(Protokoll.kurz(x), true);
+                    ladungen++;
+                });
+    }
+
+    /** Wählt eine Mediatabelle, wie die Pille es tut; die Suche bleibt. */
+    void waehleTabelle(String name) {
+        Mediatabelle m = stand == null ? null : stand.tabelle(name);
+        if (m == null || !m.angelegt()) {
+            return;
+        }
+        tabelle = m.name();
+        stelltEin = true;
+        try {
+            tabellenwahl.waehle(tabelle);
+        } finally {
+            stelltEin = false;
+        }
+        seitenNummer = 0;
+        gewaehlt = null;
+        medium = null;
+        ladeSeite();
+    }
+
+    /** Sucht sofort (das Suchfeld wartet nach dem letzten Tastendruck einen Augenblick). */
+    void suche(String wonach) {
+        suchTakt.stop();
+        stelltEin = true;
+        try {
+            if (!suchfeld.getText().equals(wonach)) {
+                suchfeld.setText(wonach);
+            }
+        } finally {
+            stelltEin = false;
+        }
+        sucheJetzt();
+    }
+
+    private void sucheJetzt() {
+        suchTakt.stop();
+        String neu = suchfeld.getText().trim();
+        if (neu.equals(suche) && seite != null) {
+            return;
+        }
+        suche = neu;
+        seitenNummer = 0;
+        ladeSeite();
+    }
+
+    /** Blättert um {@code um} Seiten. */
+    void blaettern(int um) {
+        if (seite == null) {
+            return;
+        }
+        int ziel = Math.max(0, Math.min(seite.seiten() - 1, seitenNummer + um));
+        if (ziel != seitenNummer) {
+            seitenNummer = ziel;
+            gewaehlt = null;
+            ladeSeite();
+        }
+    }
+
+    /** Wählt ein Medium der Seite und liest es. */
+    void waehle(long id) {
+        wahlTakt.stop();
+        gewaehlt = id;
+        if (seite != null) {
+            for (int i = 0; i < seite.eintraege().size(); i++) {
+                if (seite.eintraege().get(i).id() == id && liste.getSelectedRow() != i) {
+                    stelltEin = true;
+                    try {
+                        liste.getSelectionModel().setSelectionInterval(i, i);
+                        liste.scrollRectToVisible(liste.getCellRect(i, 0, true));
+                    } finally {
+                        stelltEin = false;
+                    }
+                }
+            }
+        }
+        ladeMedium();
+    }
+
+    private void ladeMedium() {
+        Sitzung s = sitzung;
+        Mediatabelle t = mediatabelle();
+        Long id = gewaehlt;
+        if (s == null || s.geschlossen() || t == null || id == null) {
+            medium = null;
+            laedtMedium = false;
+            zeigeDetail();
+            return;
+        }
+        int lauf = ++mediumLauf;
+        laedtMedium = true;
+        s.auftrag("Bibliothek: Medium " + id + " aus " + t.name(), a -> BibliothekDienst.medium(a, t, id), m -> {
+            if (lauf != mediumLauf || s != sitzung) {
+                return;
+            }
+            laedtMedium = false;
+            medium = m;
+            zeigeDetail();
+            if (m == null) {
+                melde("Das Medium gibt es nicht mehr – „Aktualisieren“ liest die Liste neu.", true);
+            }
+            details++;
+        }, x -> {
+            if (lauf != mediumLauf || s != sitzung) {
+                return;
+            }
+            laedtMedium = false;
+            medium = null;
+            Protokoll.fehler("Bibliothek: Medium " + id + " nicht gelesen", x);
+            zeigeDetail();
+            melde(Protokoll.kurz(x), true);
+            details++;
+        });
+    }
+
+    private void wahlAusListe() {
+        wahlTakt.stop();
+        int i = liste.getSelectedRow();
+        if (seite != null && i >= 0 && i < seite.eintraege().size()) {
+            long id = seite.eintraege().get(i).id();
+            if (gewaehlt == null || gewaehlt != id) {
+                gewaehlt = id;
+                ladeMedium();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ Anzeige
+
+    private void melde(String wie, boolean fehler) {
+        meldung.setText(wie == null || wie.isEmpty() ? " " : wie);
+        meldung.setForeground(fehler ? Look.fehler() : Look.leise());
+        meldung.setToolTipText(fehler ? wie : null);
+    }
+
+    private void zeigen() {
+        Mediatabelle t = mediatabelle();
+        List<Eintrag> eintraege = seite == null ? List.of() : seite.eintraege();
+        Object[][] zeilen = new Object[eintraege.size()][];
+        for (int i = 0; i < zeilen.length; i++) {
+            Eintrag e = eintraege.get(i);
+            zeilen[i] = new Object[] {e.kennung(), e.titel(), BibliothekDienst.artText(e.art()),
+                BibliothekDienst.dauer(e.dauerMs()), e.fassungen() + (e.speicherarten() == null ? ""
+                : " · " + e.speicherarten())};
+        }
+        stelltEin = true;
+        try {
+            liste.setData(KOPF_LISTE, zeilen);
+            breiten(liste, 180, 225, 60, 72, 155);
+            if (stand == null) {
+                tabellenwahl.setzen(List.of());
+            }
+        } finally {
+            stelltEin = false;
+        }
+        bereich.setText(seite == null ? " " : seite.bereich() + (seite.seiten() > 1 ? " · Seite "
+                + (seite.nummer() + 1) + " von " + seite.seiten() : ""));
+
+        boolean passt = stand == null || stand.passt();
+        if (sitzung == null) {
+            unterzeile.setText("Nicht verbunden – Verbinden … (Strg+Umschalt+C)");
+        } else if (veraltet) {
+            unterzeile.setText(sitzung.beschreibung() + " · noch nicht gelesen");
+        } else if (stand == null) {
+            unterzeile.setText(sitzung.beschreibung() + " · Katalog nicht lesbar, siehe Protokoll");
+        } else if (!passt) {
+            unterzeile.setText("Das Schema hat die Version " + stand.schemaVersion() + ", dieses Studio erwartet "
+                    + Version.SCHEMA_ERWARTET + " – das Modul zeigt nur an.");
+        } else if (t == null) {
+            unterzeile.setText(sitzung.beschreibung() + " · noch keine Mediatabelle angelegt – das geht im Modul"
+                    + " Mediatabellen (Alt+2)");
+        } else {
+            unterzeile.setText(sitzung.beschreibung() + " · " + t.name() + " · " + t.titel() + " · " + t.medien()
+                    + (t.medien() == 1 ? " Medium" : " Medien"));
+        }
+        unterzeile.setForeground(passt ? Look.leise() : Look.fehler());
+
+        // die Auswahl halten, sonst das erste Medium der Seite
+        Eintrag e = gewaehlt == null || seite == null ? null : seite.eintrag(gewaehlt);
+        if (e == null) {
+            gewaehlt = eintraege.isEmpty() ? null : eintraege.get(0).id();
+        }
+        if (gewaehlt == null) {
+            medium = null;
+            mediumLauf++;
+            laedtMedium = false;
+            zeigeDetail();
+        } else {
+            waehle(gewaehlt);
+        }
+        schalter();
+    }
+
+    private void zeigeDetail() {
+        Medium m = medium;
+        Eintrag e = gewaehlt == null || seite == null ? null : seite.eintrag(gewaehlt);
+        if (m == null) {
+            kopfName.setText(e != null ? e.titel() : sitzung == null || tabelle == null ? "Kein Medium gewählt"
+                    : seite != null && seite.treffer() == 0 && !seite.suche().isEmpty()
+                            ? "Keine Treffer für „" + seite.suche() + "“" : "Kein Medium gewählt");
+            kopfZeile.setText(e != null ? e.kennung() : " ");
+            kern.setzen(List.of());
+            eigene.setzen(List.of());
+            textdatei.setzen(List.of());
+            datensatz.setzen(List.of());
+            abschnittEigene.setVisible(false);
+            fassungenTabelle.setData(KOPF_FASSUNGEN, new Object[0][]);
+            fassungFelder.setzen(List.of());
+            markenTabelle.setData(KOPF_MARKEN, new Object[0][]);
+            markenZeile.setText(" ");
+            text.setze("");
+            stapel.revalidate();
+            return;
+        }
+        kopfName.setText(m.titel());
+        kopfZeile.setText(m.kennung() + " · " + BibliothekDienst.artText(m.art())
+                + (m.dauerMs() == null ? "" : " · " + BibliothekDienst.dauer(m.dauerMs())) + " · "
+                + m.fassungen().size() + (m.fassungen().size() == 1 ? " Fassung" : " Fassungen") + " · "
+                + m.marken().size() + (m.marken().size() == 1 ? " Marke" : " Marken"));
+
+        // Kern
+        List<Feld> k = new ArrayList<>();
+        k.add(Feld.mono("Kennung", m.kennung()));
+        k.add(Feld.text("Titel", m.titel()));
+        k.add(Feld.text("Art", BibliothekDienst.artText(m.art())));
+        k.add(Feld.text("Dauer", m.dauerMs() == null ? "–" : BibliothekDienst.dauer(m.dauerMs()) + "  ("
+                + m.dauerMs() + " ms)"));
+        k.add(Feld.text("Sprache", strich(m.sprache())));
+        k.add(Feld.text("Schlagworte", strich(m.schlagworte())));
+        kern.setzen(k);
+        List<Feld> eg = new ArrayList<>();
+        for (Wert w : m.eigene()) {
+            eg.add(Feld.text(w.titel(), strich(w.text())));
+        }
+        eigene.setzen(eg);
+        abschnittEigene.setVisible(!eg.isEmpty());
+        abschnittEigene.setzeVermerk(eg.isEmpty() ? "" : eg.size() + (eg.size() == 1 ? " Spalte" : " Spalten"));
+        List<Feld> td = new ArrayList<>();
+        if (m.mitTextdatei()) {
+            td.add(Feld.text("Quelle", strich(m.textQuelle())));
+            td.add(Feld.mono("Datei", m.textDatei()));
+            td.add(Feld.text("Geladen am", strich(m.textGeladen())));
+            td.add(Feld.text("Zeichen", String.valueOf(m.textZeichen())));
+            td.add(Feld.mono("SHA-256", strich(m.textSha256())));
+            abschnittTextdatei.setzeVermerk("Quelle der Beschreibung");
+        } else {
+            td.add(Feld.text("Datei", "keine – die Beschreibung steht nur in der Datenbank"));
+            abschnittTextdatei.setzeVermerk("");
+        }
+        textdatei.setzen(td);
+        List<Feld> ds = new ArrayList<>();
+        ds.add(Feld.mono("Nummer", String.valueOf(m.id())));
+        ds.add(Feld.text("Angelegt am", strich(m.angelegt())));
+        ds.add(Feld.text("Geändert am", strich(m.geaendert())));
+        datensatz.setzen(ds);
+
+        // Fassungen
+        Object[][] fz = new Object[m.fassungen().size()][];
+        for (int i = 0; i < fz.length; i++) {
+            Fassung f = m.fassungen().get(i);
+            fz[i] = new Object[] {f.position(), f.bezeichnung(), f.haupt() ? "ja" : "", f.speicherart() + " · "
+                + BibliothekDienst.speicherText(f.speicherart()), f.ort(), strich(f.mime()),
+                f.bytes() == null ? "–" : Umgebungscheck.groesse(f.bytes())};
+        }
+        stelltEin = true;
+        try {
+            fassungenTabelle.setData(KOPF_FASSUNGEN, fz);
+            breiten(fassungenTabelle, 44, 150, 66, 150, 310, 100, 84);
+            if (fz.length > 0) {
+                fassungenTabelle.getSelectionModel().setSelectionInterval(0, 0);
+            }
+        } finally {
+            stelltEin = false;
+        }
+        zeigeFassung();
+
+        // Marken
+        Object[][] mz = new Object[m.marken().size()][];
+        for (int i = 0; i < mz.length; i++) {
+            Marke x = m.marken().get(i);
+            mz[i] = new Object[] {BibliothekDienst.dauer(x.abMs()), "KAPITEL".equals(x.art()) ? "Kapitel" : "Text",
+                x.text()};
+        }
+        markenTabelle.setData(KOPF_MARKEN, mz);
+        breiten(markenTabelle, 60, 70, 760);
+        long kapitel = m.kapitel();
+        markenZeile.setText(mz.length == 0 ? "Keine Marken – sie kommen aus der Textdatei." : kapitel + " Kapitel · "
+                + (mz.length - kapitel) + " Stellen gesprochener Text · aus der Textdatei");
+
+        text.setze(m.text() == null ? "" : m.text());
+        stapel.revalidate();
+        stapel.repaint();
+    }
+
+    private void zeigeFassung() {
+        Medium m = medium;
+        int i = fassungenTabelle.getSelectedRow();
+        if (m == null || i < 0 || i >= m.fassungen().size()) {
+            fassungFelder.setzen(List.of());
+            return;
+        }
+        Fassung f = m.fassungen().get(i);
+        List<Feld> l = new ArrayList<>();
+        l.add(Feld.text("Fassung", f.bezeichnung() + (f.haupt() ? "  ·  Hauptfassung" : "")));
+        switch (f.speicherart() == null ? "" : f.speicherart()) {
+            case "BFILE":
+                l.add(Feld.text("Quelle", strich(f.quelle())));
+                l.add(Feld.mono("Datei", strich(f.datei())));
+                break;
+            case "URL":
+                l.add(Feld.mono("Adresse", strich(f.url())));
+                break;
+            default:
+                l.add(Feld.text("Inhalt", "in der Datenbank eingelagert"));
+                break;
+        }
+        l.add(Feld.text("Dateiname", strich(f.dateiname())));
+        l.add(Feld.text("Typ", strich(f.mime())));
+        l.add(Feld.text("Größe", f.bytes() == null ? "–" : Umgebungscheck.groesse(f.bytes()) + "  (" + f.bytes()
+                + " Byte)"));
+        l.add(Feld.mono("SHA-256", strich(f.sha256())));
+        l.add(Feld.text("Angelegt am", strich(f.angelegt()) + (f.geaendert() == null ? "" : "  ·  geändert am "
+                + f.geaendert())));
+        fassungFelder.setzen(l);
+    }
+
+    private static String strich(String s) {
+        return s == null || s.isBlank() ? "–" : s;
+    }
+
+    private void schalter() {
+        boolean da = sitzung != null && seite != null;
+        aktualisieren.setEnabled(sitzung != null);
+        suchfeld.setEnabled(sitzung != null && tabelle != null);
+        zurueck.setEnabled(da && seite.nummer() > 0);
+        weiter.setEnabled(da && seite.nummer() < seite.seiten() - 1);
+        boolean mehrere = da && seite.seiten() > 1;
+        zurueck.setVisible(mehrere);
+        weiter.setVisible(mehrere);
+    }
+
+    private static void breiten(FTable t, int... breite) {
+        for (int i = 0; i < breite.length && i < t.getColumnModel().getColumnCount(); i++) {
+            t.getColumnModel().getColumn(i).setPreferredWidth(breite[i]);
+        }
+    }
+
+    private void blattZeigen(String name) {
+        blattVorn = name;
+        karten.show(stapel, name);
+        for (int i = 0; i < reiter.length; i++) {
+            reiter[i].setzeAktiv(BLAETTER[i].equals(name));
+        }
+    }
+
+    /** Holt ein Blatt nach vorn, wie der Schalter es tut: Kern, Fassungen, Marken oder Text. */
+    void reiter(String name) {
+        blattZeigen(name);
+    }
+
+    // ------------------------------------------------------------------ Aufbau
+
+    private void bauen() {
+        blatt.setLayout(new BorderLayout(0, 14));
+        blatt.setBorder(BorderFactory.createEmptyBorder(22, 28, 20, 28));
+
+        JPanel kopf = new JPanel(new BorderLayout(0, 12));
+        kopf.setOpaque(false);
+        JPanel oben = new JPanel(new BorderLayout());
+        oben.setOpaque(false);
+        JPanel texte = new JPanel();
+        texte.setOpaque(false);
+        texte.setLayout(new BoxLayout(texte, BoxLayout.Y_AXIS));
+        texte.add(titel);
+        texte.add(Box.createVerticalStrut(4));
+        texte.add(unterzeile);
+        oben.add(texte, BorderLayout.CENTER);
+        JPanel knoepfe = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        knoepfe.setOpaque(false);
+        aktualisieren.setVariant(FButtonVariant.GHOST);
+        knoepfe.add(aktualisieren);
+        oben.add(knoepfe, BorderLayout.EAST);
+        kopf.add(oben, BorderLayout.NORTH);
+
+        JPanel leiste = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        leiste.setOpaque(false);
+        tabellenwahl.betonen(false);
+        suchfeld.setPreferredSize(new Dimension(300, 30));
+        zurueck.setVariant(FButtonVariant.GHOST);
+        weiter.setVariant(FButtonVariant.GHOST);
+        leiste.add(tabellenwahl);
+        leiste.add(suchfeld);
+        leiste.add(bereich);
+        leiste.add(zurueck);
+        leiste.add(weiter);
+        kopf.add(leiste, BorderLayout.SOUTH);
+        blatt.add(kopf, BorderLayout.NORTH);
+
+        FScrollPane links = new FScrollPane(liste);
+        links.setPreferredSize(new Dimension(700, 200));
+        blatt.add(links, BorderLayout.WEST);
+
+        JPanel rechts = new JPanel(new BorderLayout(0, 10));
+        rechts.setOpaque(false);
+        rechts.setBorder(BorderFactory.createEmptyBorder(0, 18, 0, 0));
+        JPanel detailKopf = new JPanel();
+        detailKopf.setOpaque(false);
+        detailKopf.setLayout(new BoxLayout(detailKopf, BoxLayout.Y_AXIS));
+        JPanel reiterZeile = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        reiterZeile.setOpaque(false);
+        for (int i = 0; i < BLAETTER.length; i++) {
+            String name = BLAETTER[i];
+            reiter[i] = new Wahlknopf(name, null);
+            reiter[i].addActionListener(e -> blattZeigen(name));
+            reiterZeile.add(reiter[i]);
+        }
+        for (JComponent c : new JComponent[] {kopfName, kopfZeile, reiterZeile}) {
+            c.setAlignmentX(JComponent.LEFT_ALIGNMENT);
+        }
+        detailKopf.add(kopfName);
+        detailKopf.add(Box.createVerticalStrut(3));
+        detailKopf.add(kopfZeile);
+        detailKopf.add(Box.createVerticalStrut(12));
+        detailKopf.add(reiterZeile);
+        rechts.add(detailKopf, BorderLayout.NORTH);
+
+        Stapel kernStapel = new Stapel(10, new Insets(10, 14, 14, 14));
+        for (Feldliste f : new Feldliste[] {kern, eigene, textdatei, datensatz, fassungFelder}) {
+            f.setzeNamenBreite(118);
+        }
+        kernStapel.add(new Abschnitt("Kern", kern));
+        kernStapel.add(abschnittEigene);
+        kernStapel.add(abschnittTextdatei);
+        kernStapel.add(new Abschnitt("Datensatz", datensatz));
+
+        JPanel fassungenBlatt = new JPanel(new BorderLayout(0, 10));
+        fassungenBlatt.setOpaque(false);
+        fassungenBlatt.add(new FScrollPane(fassungenTabelle), BorderLayout.CENTER);
+        Stapel fassungStapel = new Stapel(0, new Insets(10, 14, 10, 14));
+        fassungStapel.add(fassungFelder);
+        FScrollPane unten = new FScrollPane(fassungStapel);
+        unten.setPreferredSize(new Dimension(200, 236));
+        fassungenBlatt.add(unten, BorderLayout.SOUTH);
+
+        JPanel markenBlatt = new JPanel(new BorderLayout(0, 8));
+        markenBlatt.setOpaque(false);
+        markenBlatt.add(markenZeile, BorderLayout.NORTH);
+        markenBlatt.add(new FScrollPane(markenTabelle), BorderLayout.CENTER);
+
+        stapel.setOpaque(false);
+        stapel.add(new FScrollPane(kernStapel), BLAETTER[0]);
+        stapel.add(fassungenBlatt, BLAETTER[1]);
+        stapel.add(markenBlatt, BLAETTER[2]);
+        stapel.add(new FScrollPane(text), BLAETTER[3]);
+        rechts.add(stapel, BorderLayout.CENTER);
+        blatt.add(rechts, BorderLayout.CENTER);
+        blatt.add(meldung, BorderLayout.SOUTH);
+
+        suchTakt.setRepeats(false);
+        wahlTakt.setRepeats(false);
+        aktualisieren.addActionListener(e -> aktualisieren());
+        zurueck.addActionListener(e -> blaettern(-1));
+        weiter.addActionListener(e -> blaettern(1));
+        tabellenwahl.beobachten(() -> {
+            if (!stelltEin) {
+                waehleTabelle(tabellenwahl.gewaehlt());
+            }
+        });
+        suchfeld.beiAenderung(() -> {
+            if (!stelltEin) {
+                suchTakt.restart();
+            }
+        });
+        suchfeld.addActionListener(e -> sucheJetzt());
+        liste.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && !stelltEin) {
+                wahlTakt.restart();
+            }
+        });
+        fassungenTabelle.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && !stelltEin) {
+                zeigeFassung();
+            }
+        });
+        blattZeigen(BLAETTER[0]);
+        faerben();
+    }
+
+    private void faerben() {
+        blatt.setBackground(Look.grund());
+        titel.setFont(Look.schrift(FFontRole.DISPLAY).deriveFont(30f));
+        titel.setForeground(Look.text());
+        unterzeile.setFont(Look.schrift(FFontRole.BODY));
+        bereich.setFont(Look.schrift(FFontRole.BODY));
+        bereich.setForeground(Look.leise());
+        kopfName.setFont(Look.schrift(FFontRole.BODY).deriveFont(Font.BOLD, 17f));
+        kopfName.setForeground(Look.text());
+        kopfZeile.setFont(Look.schrift(FFontRole.BODY));
+        kopfZeile.setForeground(Look.leise());
+        markenZeile.setFont(Look.schrift(FFontRole.BODY));
+        markenZeile.setForeground(Look.leise());
+        meldung.setFont(Look.schrift(FFontRole.BODY));
+    }
+
+    /** Das Blatt des Moduls; folgt dem Thema. */
+    private final class Blatt extends JPanel {
+
+        private static final long serialVersionUID = 1L;
+
+        private final transient FTheme.ThemeListener themaBeobachter = t -> {
+            faerben();
+            repaint();
+        };
+
+        Blatt() {
+            setOpaque(true);
+            // erst lesen, wenn das Modul zu sehen ist
+            addHierarchyListener(e -> {
+                if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing() && veraltet
+                        && sitzung != null && !laedtKatalog) {
+                    aktualisieren();
+                }
+            });
+        }
+
+        @Override
+        public void addNotify() {
+            super.addNotify();
+            FTheme.getInstance().addThemeListener(themaBeobachter);
+        }
+
+        @Override
+        public void removeNotify() {
+            FTheme.getInstance().removeThemeListener(themaBeobachter);
+            super.removeNotify();
+        }
+    }
+}
