@@ -1,6 +1,6 @@
 MediaDB_Studio · C1 SmokeTest – Bibliothek zum Lesen, ohne Datenbank
-Lauf 25.12.2026 12:28:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-7191081959185567135
+Lauf 25.12.2026 22:50:55 · Java 21.0.8 · MediaDB_Studio 0.14.9 (Stufe F3)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-7339802733491278702
 
 == 1 Datenschicht
   ok      Katalog: ERKLAERVIDEO angelegt, FOTO im Entwurf – 0.6.2
@@ -52,6 +52,7 @@ Lauf 25.12.2026 12:28:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      eingelagerte Fassung – in der Datenbank eingelagert · 26,5 KB  (27149 Byte)
   info    Bild: docs/pruefung/c1_fassungen.png
   ok      Blatt Marken – 9 · 7 Kapitel · 2 Stellen gesprochener Text · aus der Textdatei · 0:08 | Kapitel | Verbinden
+  ok      Blatt Marken: „Ab“ und „Art“ sind ganz zu lesen, der Text nimmt den Rest (seit 0.14.5) – 434 Punkte breit []
   info    Bild: docs/pruefung/c1_marken.png
   ok      Blatt Text: die Beschreibung, nur zum Lesen, Anfang oben
   info    Bild: docs/pruefung/c1_text.png
@@ -75,7 +76,7 @@ Lauf 25.12.2026 12:28:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
 == 3 Hauptfenster
   ok      Modul Bibliothek ist gebaut, nicht mehr geplant – BibliothekModul
   ok      geplant ist nur noch [] – 0
-  ok      Version des Studios: mindestens 0.3.0 – 0.14.0 · F3
+  ok      Version des Studios: mindestens 0.3.0 – 0.14.9 · F3
   ok      verbunden – null
   ok      verbunden, Bibliothek nicht offen: sie hat noch nichts gelesen – 0
   ok      Befehl „Bibliothek“ öffnet das Modul, Statuszeile ohne „geplant“ – Bibliothek
@@ -84,4 +85,4 @@ Lauf 25.12.2026 12:28:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      zurück aus dem Modul Mediatabellen: die Bibliothek liest neu – 2 Seiten gelesen
   ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=35}
 
-71 bestanden, 0 fehlgeschlagen, 6 Hinweise · 7319 ms
+72 bestanden, 0 fehlgeschlagen, 6 Hinweise · 7491 ms

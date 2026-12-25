@@ -16,6 +16,7 @@
   <a href="#was-drin-ist">Was drin ist</a> ·
   <a href="#ein-medium-drei-orte">Drei Orte</a> ·
   <a href="#rundgang">Rundgang</a> ·
+  <a href="#videos">Videos</a> ·
   <a href="#die-textdatei">Textdatei</a> ·
   <a href="#schnellstart">Schnellstart</a> ·
   <a href="#tasten">Tasten</a> ·
@@ -125,6 +126,32 @@ verglichen. Dateien auf der Platte bleiben liegen, überschrieben wird nie.
 > [!NOTE]
 > Die Bilder zeigen die Probedaten: 40 Erklärvideos aus vier Projekten, 121 Fassungen, 691 Sprungmarken, 1,26 GB.
 > Gemalt sind sie in der Prüfumgebung ohne Datenbank, mit den Texten, Bildern und Dateigrößen dieser Videos.
+
+## Videos
+
+Zehn kurze Erklärvideos in drei Staffeln, zusammen 10:42 Minuten: deutsche Stimme, Untertitel im Bild, leise Musik.
+Gefilmt ist das echte Studio. Was nachgespielt ist, steht in der Textdatei unter „Nachweise“.
+
+<p align="center">
+  <img src="docs/bilder/videos.png" width="100%" alt="Drei Bilder aus den Videos: ein Film im Betrachter, ein Foto vom Leuchtturm und der Reiter Speicher im Dashboard">
+</p>
+
+| Staffel | Folge | Video | Was es zeigt | Dauer | Auch als |
+|---|:-:|---|---|:-:|---|
+| **1**&nbsp;·&nbsp;Einstieg | E01 | [**Rundgang**](docs/videos/e01_mediadb_rundgang.mp4) | verbinden und einmal durch alle sieben Module | 1:07 | [ohne&nbsp;Stimme](docs/videos/e01_mediadb_rundgang_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e01_mediadb_rundgang.txt) |
+| | E02 | [**Filme ansehen**](docs/videos/e02_mediadb_filme_ansehen.mp4) | abspielen, zu Kapiteln und Sätzen springen, Fassung, Tempo, Vollbild, Standbild | 1:02 | [ohne&nbsp;Stimme](docs/videos/e02_mediadb_filme_ansehen_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e02_mediadb_filme_ansehen.txt) |
+| | E03 | [**Suchen**](docs/videos/e03_mediadb_suchen.mp4) | ein Wort in allen Medien finden und an die Stelle im Film springen; Bereich und Filter | 1:02 | [ohne&nbsp;Stimme](docs/videos/e03_mediadb_suchen_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e03_mediadb_suchen.txt) |
+| **2**&nbsp;·&nbsp;Arbeiten | E04 | [**Mediatabelle anlegen**](docs/videos/e04_mediadb_mediatabelle_anlegen.mp4) | eine eigene Mediatabelle mit dem Assistenten: Name, Spalten, Vorschau | 1:03 | [ohne&nbsp;Stimme](docs/videos/e04_mediadb_mediatabelle_anlegen_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e04_mediadb_mediatabelle_anlegen.txt) |
+| | E05 | [**Medien anlegen**](docs/videos/e05_mediadb_medien_anlegen.mp4) | einlagern, verweisen, eine Adresse als zweite Fassung; ändern und löschen | 1:14 | [ohne&nbsp;Stimme](docs/videos/e05_mediadb_medien_anlegen_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e05_mediadb_medien_anlegen.txt) |
+| | E06 | [**Die Textdatei**](docs/videos/e06_mediadb_textdatei.mp4) | die Beschreibung zum Medium; wie aus ihr Sprungmarken werden | 1:04 | [ohne&nbsp;Stimme](docs/videos/e06_mediadb_textdatei_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e06_mediadb_textdatei.txt) |
+| | E07 | [**Bilder und Dokumente**](docs/videos/e07_mediadb_bilder_dokumente.mp4) | Foto, PDF, CSV und XML im Betrachter; aus der Datenbank speichern | 1:03 | [ohne&nbsp;Stimme](docs/videos/e07_mediadb_bilder_dokumente_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e07_mediadb_bilder_dokumente.txt) |
+| **3**&nbsp;·&nbsp;Vertiefen | E08 | [**Abgleich**](docs/videos/e08_mediadb_abgleich.mp4) | Ordner gegen Datenbank: neu, geändert, fehlt; laden und auffrischen | 1:01 | [ohne&nbsp;Stimme](docs/videos/e08_mediadb_abgleich_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e08_mediadb_abgleich.txt) |
+| | E09 | [**Umlagern**](docs/videos/e09_mediadb_umlagern.mp4) | Fassungen in die Datenbank holen und wieder als Datei ausgeben, mit Protokoll | 1:05 | [ohne&nbsp;Stimme](docs/videos/e09_mediadb_umlagern_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e09_mediadb_umlagern.txt) |
+| | E10 | [**Dashboard**](docs/videos/e10_mediadb_dashboard.mp4) | Bestand, Speicher, Läufe, Zustand und der Bericht als Datei | 1:01 | [ohne&nbsp;Stimme](docs/videos/e10_mediadb_dashboard_ohne_stimme.mp4)&nbsp;·&nbsp;[Text](docs/videos/e10_mediadb_dashboard.txt) |
+
+Auf GitHub führt der Link zur Seite der Datei, von dort lässt sich das Video herunterladen. Die Textdateien sind so
+aufgebaut, wie das Studio sie liest; Größen und Prüfsummen aller Dateien stehen in [`videos.json`](docs/videos/videos.json).
+Wie die Videos entstehen, steht in [`tools/erklaervideos`](tools/erklaervideos/README.md).
 
 ## Die Textdatei
 
