@@ -29,6 +29,7 @@ import com.dan.mediadbstudio.dashboard.F3Zugang.Spuren;
 import com.dan.mediadbstudio.modul.Modul;
 import com.dan.mediadbstudio.protokoll.Protokoll;
 import com.dan.mediadbstudio.tabellen.TabellenDienst;
+import com.dan.mediadbstudio.verbindung.Abfrage;
 import com.dan.mediadbstudio.verbindung.Sitzung;
 import com.sun.net.httpserver.HttpServer;
 import java.awt.GraphicsEnvironment;
@@ -52,7 +53,8 @@ import javax.swing.JFrame;
  *
  * <ol>
  *   <li>Schema-Nachtrag 0.6.2: Version, Stand, die drei Objekte des Dashboards.</li>
- *   <li>Der Bestand, wie er ist: Medien, Fassungen, Marken, Byte, Formate, Zuwachs, Platz, Quellen, Läufe, Zustand.</li>
+ *   <li>Der Bestand, wie er ist: Medien, Fassungen, Marken, Byte, Formate, Zuwachs, Platz, Quellen, Läufe, Zustand;
+ *       dazu, dass ein Lesen jede Quelle nur einmal prüft.</li>
  *   <li>Eine eigene Mediatabelle F3CHECK mit Dateien {@code f3check_…} im Ordner der Quelle MEDIEN: Textdatei, zwei
  *       gleiche Dateien, eine eingelagerte Fassung, zwei Adressen, eine Textdatei, die es nicht gibt.</li>
  *   <li>Läufe: Laden, Abgleich, Adressen, Umlagern und eine einzelne Fassung – mit ihren Zeilen.</li>
@@ -127,7 +129,10 @@ public final class F3Check {
                     + " AND zustand = 'ANGELEGT'"));
             String erklaervideoVorher = probedaten ? erklaervideo() : null;
 
-            schritt("2 Der Bestand, wie er ist: jede Zahl gegen eine eigene Abfrage", () -> bestand(true));
+            schritt("2 Der Bestand, wie er ist: jede Zahl gegen eine eigene Abfrage", () -> {
+                bestand(true);
+                einmalGeprueft();
+            });
             schritt("3 Eine eigene Mediatabelle: Bestand und Speicher", this::eigene);
             schritt("4 Läufe und ihre Zeilen", this::laeufe);
             schritt("5 Zustand: was offen ist und was nicht mehr", this::zustand);
@@ -209,7 +214,7 @@ public final class F3Check {
             List<String> ms = new ArrayList<>();
             for (Protokoll.Eintrag e : Protokoll.eintraege()) {
                 if (e.istSql() && e.sql.contains("mdb_dashboard.")) {
-                    ms.add(e.sql.replaceAll(".*mdb_dashboard\\.([a-z]+).*", "$1") + " " + e.dauerMs);
+                    ms.add(e.sql.replaceAll(".*mdb_dashboard\\.([a-z_]+).*", "$1") + " " + e.dauerMs);
                 }
             }
             p.info("gelesen in " + d.dauerMs() + " ms, davon: " + String.join(", ", ms));
@@ -275,6 +280,51 @@ public final class F3Check {
             }
         }
         return d;
+    }
+
+    /**
+     * quellen, zustand und offen benutzen den Befund, den {@code quellen_pruefen} sich gemerkt hat. Zu sehen ist das an
+     * einer Probedatei, die es nicht gibt – eingetragen nur in einer Transaktion, die gleich zurückgerollt wird.
+     */
+    private void einmalGeprueft() throws Exception {
+        String wer = eins("SELECT MIN(name) FROM mdb_quelle WHERE art = 'LESEN' AND probedatei IS NOT NULL AND"
+                + " SUBSTR(mdb_quellen.befund(name), 1, 3) = 'OK|'");
+        if (wer == null) {
+            p.info("Keine Quelle mit einer Probedatei ist erreichbar – ob ein Lesen sie nur einmal prüft, bleibt offen.");
+            return;
+        }
+        long vorher = Long.parseLong(eins("SELECT COUNT(*) FROM mdb_quelle WHERE SUBSTR(mdb_quellen.befund(name), 1, 3) <>"
+                + " 'OK|'"));
+        List<String> ist = s.jetzt("Quellen", a -> {
+            List<String> l = new ArrayList<>();
+            try {
+                a.ausfuehren("BEGIN mdb_dashboard.quellen_pruefen; END;");
+                a.ausfuehren("UPDATE mdb_quelle SET probedatei = 'f3check_gibt_es_nicht.txt' WHERE name = ?", wer);
+                l.add("gemerkt " + befund(a, wer, vorher));
+                a.ausfuehren("BEGIN mdb_dashboard.quellen_vergessen; END;");
+                l.add("vergessen " + befund(a, wer, vorher));
+                a.ausfuehren("ROLLBACK");
+                l.add("zurück " + befund(a, wer, vorher));
+            } finally {
+                a.ausfuehren("ROLLBACK");
+                a.ausfuehren("BEGIN mdb_dashboard.quellen_vergessen; END;");
+            }
+            return l;
+        });
+        p.gleich("jede Quelle wird je Lesen einmal geprüft: quellen, zustand und offen bleiben beim gemerkten Befund, bis er"
+                + " verworfen ist – danach sehen alle drei, dass die Probedatei von " + wer + " fehlt", "[gemerkt OK +0"
+                + " nicht offen, vergessen PROBEDATEI_FEHLT +1 offen, zurück OK +0 nicht offen]", ist.toString());
+    }
+
+    /** Was die drei Funktionen zu einer Quelle sagen: ihr Befund, wie viele mehr als vorher nicht gut sind, ob sie offen ist. */
+    private static String befund(Abfrage a, String wer, long vorher) throws SQLException {
+        String befund = String.join("", a.zeiger("mdb_dashboard.quellen", r -> wer.equals(r.getString(1)) ? r.getString(5)
+                .split("\\|", 2)[0] : ""));
+        long schlecht = a.zeiger("mdb_dashboard.zustand", r -> "QUELLEN".equals(r.getString(1)) ? r.getLong(3) - r.getLong(4)
+                : 0L).stream().mapToLong(Long::longValue).sum();
+        boolean offen = a.zeiger("mdb_dashboard.offen(?)", r -> "QUELLEN".equals(r.getString(1)) && wer.equals(r.getString(
+                4)), 5000).contains(true);
+        return befund + " +" + (schlecht - vorher) + (offen ? " offen" : " nicht offen");
     }
 
     // ================================================================ 3 Eigene Mediatabelle

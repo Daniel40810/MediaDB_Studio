@@ -24,6 +24,9 @@
 --                                               nennt, sind ZU_TEXT
 --                Datei, die eingelagert vorliegt  EINGELAGERT (gleicher Name,
 --                                               gleiche Groesse)
+--                Probedatei der Quelle          HINWEIS - ein Dokument wie videos.json,
+--                                               an dem mdb_quellen den Zugriff prueft;
+--                                               ein Bild oder Film waere NEU
 --                Mediendatei                    NEU
 --                Unterordner, anderes           HINWEIS
 --              Art VERWEISE laesst das Sichten weg (das Studio sieht den Ordner
@@ -466,7 +469,8 @@ CREATE OR REPLACE PACKAGE BODY mdb_abgleich AS
 
     -- Eine gesehene Datei, die keine Textdatei ist und die keiner kennt.
     PROCEDURE neue_datei(p_zeile_id NUMBER, p_datei VARCHAR2, p_bytes NUMBER) IS
-      l_art VARCHAR2(30) := mdb_laden.art(p_datei);
+      l_art     VARCHAR2(30) := mdb_laden.art(p_datei);
+      l_hinweis VARCHAR2(4000);
     BEGIN
       l_fassung := NULL;
       IF p_bytes IS NOT NULL THEN
@@ -486,6 +490,12 @@ CREATE OR REPLACE PACKAGE BODY mdb_abgleich AS
            SET was = 'MEDIEN', befund = 'EINGELAGERT', medium_id = l_medium, fassung_id = l_fassung,
                kennung = l_kennung, bezeichnung = l_bez, bytes_soll = p_bytes,
                hinweis = 'Liegt eingelagert in der Datenbank vor (Name und Bytes gleich).'
+         WHERE zeile_id = p_zeile_id;
+      ELSIF l_art = 'DOKUMENT' AND UPPER(p_datei) = UPPER(q.probedatei) THEN
+        l_hinweis := 'Probedatei der Quelle ' || q.name || ', kein Medium: An ihr liest die Datenbank ab, ob sie ' ||
+                     'den Ordner erreicht.';
+        UPDATE mdb_abgleich_zeile
+           SET was = 'SONSTIGES', befund = 'HINWEIS', hinweis = l_hinweis
          WHERE zeile_id = p_zeile_id;
       ELSIF l_art <> 'SONSTIGES' THEN
         UPDATE mdb_abgleich_zeile

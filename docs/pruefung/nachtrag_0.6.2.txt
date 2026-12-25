@@ -1,7 +1,7 @@
 
 MediaDB_Studio - Schema MEDIADB - Nachtrag 0.6.2
 ================================================
-vorher: MEDIADB 0.6.1
+vorher: MEDIADB 0.6.2
 EXECUTE auf CTXSYS.CTX_DDL: vorhanden
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
@@ -338,7 +338,7 @@ PL/SQL-Prozedur erfolgreich abgeschlossen.
 
 === Suche einrichten: Einstellungen, dann je Mediatabelle zwei Indizes und ein Trigger ===
 gemeinsame Einstellungen: 4 von 4
-ERKLAERVIDEO: angelegt oder schon da (33 ms)
+ERKLAERVIDEO: angelegt oder schon da (0 ms)
 1 Mediatabellen
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
@@ -361,7 +361,7 @@ PL/SQL-Prozedur erfolgreich abgeschlossen.
 
 === Eigenschaften nachlesen: was eingelagert oder verwiesen ist, liest ORDX ===
 ORDX 1.0.0
-ERKLAERVIDEO: 0 gelesen, 0 nicht lesbar, 0 bleiben dem Studio (3 ms)
+ERKLAERVIDEO: 0 gelesen, 0 nicht lesbar, 0 bleiben dem Studio (0 ms)
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
@@ -383,30 +383,31 @@ ERKLAERVIDEO             VIDEOS_ORD           LESEN      C:\Users\Dan40810\Docum
 
 
 === Dashboard: jede Abfrage einmal zur Probe ===
+Quellen einmal pruefen           6 Quellen  1007 ms
 tabellen                         1 Zeilen     16 ms
-arten                            1 Zeilen      1 ms
+arten                            1 Zeilen      0 ms
 speicherarten                    3 Zeilen      0 ms
 formate                          2 Zeilen      0 ms
 zuwachs                          1 Zeilen      0 ms
-platz                            5 Zeilen   1881 ms
-tablespaces                      1 Zeilen    144 ms
-quellen                          6 Zeilen   1102 ms
-abgleiche                        4 Zeilen     16 ms
-groesste                        10 Zeilen     17 ms
-doppelte                         0 Zeilen      0 ms
-laeufe                          22 Zeilen     19 ms
-laufzeilen LADEN                40 Zeilen     13 ms
+platz                            5 Zeilen   1675 ms
+tablespaces                      1 Zeilen    140 ms
+quellen                          6 Zeilen     59 ms
+abgleiche                        4 Zeilen     21 ms
+groesste                        10 Zeilen      0 ms
+doppelte                         0 Zeilen     16 ms
+laeufe                          22 Zeilen     15 ms
+laufzeilen LADEN                40 Zeilen      0 ms
 laufzeilen ABGLEICH              0 Zeilen      0 ms
-laufzeilen UMLAGERN              0 Zeilen      8 ms
+laufzeilen UMLAGERN              0 Zeilen     17 ms
 laufzeilen EINZELN               0 Zeilen      0 ms
-zustand                          7 Zeilen    521 ms
-offen                            5 Zeilen   1008 ms
+zustand                          7 Zeilen     63 ms
+offen                            5 Zeilen     81 ms
 
 PL/SQL-Prozedur erfolgreich abgeschlossen.
 
 
 === Ergebnis ===
-nachher: MEDIADB 0.6.2, Stand F3-1
+nachher: MEDIADB 0.6.2, Stand F3-2
 Text-Indizes: 2 von 2, Fehler beim Indizieren: 0
 Mediatabellen mit den Spalten der Eigenschaften: 1 von 1
 Objekte des Abgleichs: 12 von 12

@@ -531,6 +531,9 @@ public final class DashboardDienst {
     /**
      * Liest alles, was das Dashboard zeigt. Passt die Version des Schemas nicht, liest es nur diese. Ein Abbruch
      * (ORA-01013) beendet das Lesen; jeder andere Fehler nimmt nur die eine Funktion heraus.
+     *
+     * <p>Ob die Quellen erreichbar sind, prüft die Datenbank zu Beginn einmal für alle Funktionen (seit 0.14.1);
+     * danach vergisst sie es wieder.</p>
      */
     public static Stand lesen(Abfrage a) throws SQLException {
         long t0 = System.nanoTime();
@@ -540,63 +543,101 @@ public final class DashboardDienst {
         s.schemaVersion = text(k[0]);
         s.schemaStand = k.length < 4 ? null : text(k[3]);
         if (s.passt()) {
-            teil(s, "ordx", () -> s.ordx = a.text("SELECT mdb_eigenschaften.ordx FROM dual"));
-            teil(s, "tabellen", () -> s.tabellen = a.zeiger("mdb_dashboard.tabellen", r -> new Tabelle(r.getString(1),
-                    r.getString(2), r.getString(3), zeit(r, 4), r.getLong(5), r.getLong(6), r.getLong(7), r.getLong(8),
-                    r.getLong(9), zeit(r, 10))));
-            teil(s, "arten", () -> s.arten = a.zeiger("mdb_dashboard.arten", r -> new Artzahl(r.getString(1),
-                    r.getString(2), r.getLong(3), r.getLong(4))));
-            teil(s, "speicherarten", () -> s.speicherarten = a.zeiger("mdb_dashboard.speicherarten",
-                    r -> new Speicherzahl(r.getString(1), r.getString(2), r.getString(3), r.getLong(4), r.getLong(5),
-                            r.getLong(6))));
-            teil(s, "formate", () -> s.formate = a.zeiger("mdb_dashboard.formate", r -> new Formatzahl(r.getString(1),
-                    r.getString(2), r.getString(3), r.getLong(4), r.getLong(5), r.getLong(6))));
-            teil(s, "zuwachs", () -> s.zuwachs = a.zeiger("mdb_dashboard.zuwachs", r -> {
-                LocalDateTime t = zeit(r, 2);
-                return new Zuwachs(r.getString(1), t == null ? null : t.toLocalDate(), r.getLong(3), r.getLong(4),
-                        r.getLong(5));
-            }).stream().filter(z -> z.tag() != null).toList());
-            teil(s, "platz", () -> s.platz = a.zeiger("mdb_dashboard.platz", r -> new Platz(r.getString(1),
-                    r.getString(2), r.getLong(3), r.getLong(4))));
-            teil(s, "tablespaces", () -> s.tablespaces = a.zeiger("mdb_dashboard.tablespaces", r -> new Tablespace(
-                    r.getString(1), r.getLong(2), zahl(r, 3))));
-            teil(s, "quellen", () -> s.quellen = a.zeiger("mdb_dashboard.quellen", r -> new Quelle(r.getString(1),
-                    r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getLong(6), r.getLong(7),
-                    r.getLong(8), r.getLong(9), r.getLong(10))));
-            teil(s, "abgleiche", () -> s.abgleiche = a.zeiger("mdb_dashboard.abgleiche", r -> new Abgleichstand(
-                    r.getString(1), r.getString(2), zahl(r, 3), r.getString(4), "J".equals(r.getString(5)), zeit(r, 6),
-                    zahl(r, 7), r.getLong(8), r.getLong(9), r.getLong(10), r.getLong(11), r.getLong(12), r.getLong(13),
-                    zahl(r, 14))));
-            teil(s, "groesste", () -> s.groesste = a.zeiger("mdb_dashboard.groesste(?)", r -> fassung(r, false),
-                    GROESSTE));
-            teil(s, "doppelte", () -> s.doppelte = a.zeiger("mdb_dashboard.doppelte(?)", r -> fassung(r, true),
-                    DOPPELTE));
-            teil(s, "laeufe", () -> {
-                long[] alle = {0};
-                s.laeufe = a.zeiger("mdb_dashboard.laeufe(?)", r -> {
-                    alle[0] = r.getLong(15);
-                    return new Lauf(r.getString(1), r.getLong(2), r.getString(3), r.getString(4), zeit(r, 5), zahl(r, 6),
-                            r.getString(7), r.getLong(8), r.getLong(9), r.getLong(10), r.getLong(11), r.getLong(12),
-                            r.getLong(13), r.getString(14));
-                }, LAEUFE);
-                s.laeufeAlle = alle[0];
-            });
-            teil(s, "zustand", () -> s.zustand = a.zeiger("mdb_dashboard.zustand", r -> new Zustandszahl(Bereich.von(
-                    r.getString(1)), r.getString(2), r.getLong(3), r.getLong(4), zeit(r, 5))).stream().filter(
-                            z -> z.bereich() != null).toList());
-            teil(s, "offen", () -> {
-                long[] alle = {0};
-                s.offen = a.zeiger("mdb_dashboard.offen(?)", r -> {
-                    alle[0] = r.getLong(11);
-                    return new Offen(Bereich.von(r.getString(1)), r.getString(2), zahl(r, 3), r.getString(4),
-                            r.getString(5), r.getString(6), r.getLong(7), r.getLong(8), r.getLong(9), r.getString(10));
-                }, OFFENE).stream().filter(o -> o.bereich() != null).toList();
-                s.offenAlle = alle[0];
-            });
+            boolean geprueft = pruefeQuellen(a, s);
+            try {
+                alles(a, s);
+            } finally {
+                if (geprueft) {
+                    vergissQuellen(a);
+                }
+            }
         }
         s.gelesenUm = LocalDateTime.now();
         s.dauerMs = (System.nanoTime() - t0) / 1_000_000L;
         return s;
+    }
+
+    /**
+     * Lässt die Datenbank jede Quelle einmal prüfen und den Befund behalten. Gelingt das nicht oder ist die Datenbank
+     * älter als die Skripte, prüft jede Funktion für sich, wie vor 0.14.1 – das dauert nur länger.
+     */
+    private static boolean pruefeQuellen(Abfrage a, Stand s) throws SQLException {
+        if (!Version.SCHEMA_STAND.equals(s.schemaStand)) {
+            return false;
+        }
+        try {
+            a.ausfuehren("BEGIN mdb_dashboard.quellen_pruefen; END;");
+            return true;
+        } catch (SQLException x) {
+            if (x.getErrorCode() == 1013) {
+                throw x;
+            }
+            return false;
+        }
+    }
+
+    private static void vergissQuellen(Abfrage a) {
+        try {
+            a.ausfuehren("BEGIN mdb_dashboard.quellen_vergessen; END;");
+        } catch (SQLException x) {
+            // steht im Protokoll; nach 60 Sekunden gelten die Befunde ohnehin nicht mehr
+        }
+    }
+
+    private static void alles(Abfrage a, Stand s) throws SQLException {
+        teil(s, "ordx", () -> s.ordx = a.text("SELECT mdb_eigenschaften.ordx FROM dual"));
+        teil(s, "tabellen", () -> s.tabellen = a.zeiger("mdb_dashboard.tabellen", r -> new Tabelle(r.getString(1),
+                r.getString(2), r.getString(3), zeit(r, 4), r.getLong(5), r.getLong(6), r.getLong(7), r.getLong(8),
+                r.getLong(9), zeit(r, 10))));
+        teil(s, "arten", () -> s.arten = a.zeiger("mdb_dashboard.arten", r -> new Artzahl(r.getString(1),
+                r.getString(2), r.getLong(3), r.getLong(4))));
+        teil(s, "speicherarten", () -> s.speicherarten = a.zeiger("mdb_dashboard.speicherarten",
+                r -> new Speicherzahl(r.getString(1), r.getString(2), r.getString(3), r.getLong(4), r.getLong(5),
+                        r.getLong(6))));
+        teil(s, "formate", () -> s.formate = a.zeiger("mdb_dashboard.formate", r -> new Formatzahl(r.getString(1),
+                r.getString(2), r.getString(3), r.getLong(4), r.getLong(5), r.getLong(6))));
+        teil(s, "zuwachs", () -> s.zuwachs = a.zeiger("mdb_dashboard.zuwachs", r -> {
+            LocalDateTime t = zeit(r, 2);
+            return new Zuwachs(r.getString(1), t == null ? null : t.toLocalDate(), r.getLong(3), r.getLong(4),
+                    r.getLong(5));
+        }).stream().filter(z -> z.tag() != null).toList());
+        teil(s, "platz", () -> s.platz = a.zeiger("mdb_dashboard.platz", r -> new Platz(r.getString(1),
+                r.getString(2), r.getLong(3), r.getLong(4))));
+        teil(s, "tablespaces", () -> s.tablespaces = a.zeiger("mdb_dashboard.tablespaces", r -> new Tablespace(
+                r.getString(1), r.getLong(2), zahl(r, 3))));
+        teil(s, "quellen", () -> s.quellen = a.zeiger("mdb_dashboard.quellen", r -> new Quelle(r.getString(1),
+                r.getString(2), r.getString(3), r.getString(4), r.getString(5), r.getLong(6), r.getLong(7),
+                r.getLong(8), r.getLong(9), r.getLong(10))));
+        teil(s, "abgleiche", () -> s.abgleiche = a.zeiger("mdb_dashboard.abgleiche", r -> new Abgleichstand(
+                r.getString(1), r.getString(2), zahl(r, 3), r.getString(4), "J".equals(r.getString(5)), zeit(r, 6),
+                zahl(r, 7), r.getLong(8), r.getLong(9), r.getLong(10), r.getLong(11), r.getLong(12), r.getLong(13),
+                zahl(r, 14))));
+        teil(s, "groesste", () -> s.groesste = a.zeiger("mdb_dashboard.groesste(?)", r -> fassung(r, false),
+                GROESSTE));
+        teil(s, "doppelte", () -> s.doppelte = a.zeiger("mdb_dashboard.doppelte(?)", r -> fassung(r, true),
+                DOPPELTE));
+        teil(s, "laeufe", () -> {
+            long[] alle = {0};
+            s.laeufe = a.zeiger("mdb_dashboard.laeufe(?)", r -> {
+                alle[0] = r.getLong(15);
+                return new Lauf(r.getString(1), r.getLong(2), r.getString(3), r.getString(4), zeit(r, 5), zahl(r, 6),
+                        r.getString(7), r.getLong(8), r.getLong(9), r.getLong(10), r.getLong(11), r.getLong(12),
+                        r.getLong(13), r.getString(14));
+            }, LAEUFE);
+            s.laeufeAlle = alle[0];
+        });
+        teil(s, "zustand", () -> s.zustand = a.zeiger("mdb_dashboard.zustand", r -> new Zustandszahl(Bereich.von(
+                r.getString(1)), r.getString(2), r.getLong(3), r.getLong(4), zeit(r, 5))).stream().filter(
+                        z -> z.bereich() != null).toList());
+        teil(s, "offen", () -> {
+            long[] alle = {0};
+            s.offen = a.zeiger("mdb_dashboard.offen(?)", r -> {
+                alle[0] = r.getLong(11);
+                return new Offen(Bereich.von(r.getString(1)), r.getString(2), zahl(r, 3), r.getString(4),
+                        r.getString(5), r.getString(6), r.getLong(7), r.getLong(8), r.getLong(9), r.getString(10));
+            }, OFFENE).stream().filter(o -> o.bereich() != null).toList();
+            s.offenAlle = alle[0];
+        });
     }
 
     /** Die Zeilen eines Laufs, was scheiterte zuerst. */

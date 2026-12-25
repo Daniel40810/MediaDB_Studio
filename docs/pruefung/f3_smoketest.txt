@@ -1,8 +1,9 @@
 MediaDB_Studio · F3 SmokeTest – Dashboard, ohne Datenbank
-Lauf 25.12.2026 12:19:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
+Lauf 25.12.2026 12:55:06 · Java 21.0.8 · MediaDB_Studio 0.14.1 (Stufe F3)
 
 == 1 Der Dienst gegen den Stellvertreter
-  ok      ein Lesen fragt jede der vierzehn Funktionen des Pakets genau einmal, dazu Version und ORDX – sonst nichts, und es ändert nichts – [] · 16 Anweisungen
+  ok      ein Lesen fragt jede der vierzehn Funktionen des Pakets genau einmal, dazu Version und ORDX – sonst nichts, und es ändert nichts – [] · 18 Anweisungen
+  ok      die Quellen prüft es dabei einmal: vor der ersten Funktion; als Letztes vergisst die Datenbank den Befund – 2. und 18. von 18
   ok      Bestand: Mediatabellen (ohne den Entwurf), Medien, Fassungen, Marken, Byte, Laufzeit – 2 · 46 · 128 · 917 · 1372413713 · 3361000
   ok      nach Art, über alle Mediatabellen und je Mediatabelle – FILM 40, TON 5, BILD 1 · 0
   ok      nach Speicherart: Fassungen und Byte; eine Adresse hat keine Größe – 85 1370571264 · 42 1842449 · 1 0 (1 ohne)
@@ -16,12 +17,13 @@ Lauf 25.12.2026 12:19:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      jede Tabelle des Berichts hat in jeder Zeile gleich viele Spalten – []
   ok      scheitert eine Funktion, steht sie mit ihrem Grund da, und alles andere ist trotzdem gelesen – {platz=ORA-04063: package body "MEDIADB.MDB_DASHBOARD" enthält Fehler}
   ok      der Bericht nennt, was nicht gelesen ist
+  ok      scheitert die Prüfung vorweg, oder ist die Datenbank älter als die Skripte, prüft jede Funktion für sich – alles ist gelesen – {} 46 8 0 · {} 46 8 0
   ok      passt die Version des Schemas nicht, fragt der Dienst nur diese: Das Paket gibt es dort nicht – 0.6.1 · 1
   ok      ein leeres Schema: alles null, nichts scheitert, und auch der Bericht kommt damit zurecht – {}
 
 == 2 Das Modul für sich
   ok      gezeigt und verbunden: einmal gelesen, die fünf Reiter sind da, die Übersicht vorn – 1 · null · Übersicht · [Übersicht, Bestand, Speicher, Läufe, Zustand]
-  ok      der Kopf nennt Verbindung, Uhrzeit und Dauer – MEDIADB@PDBORCL · 21.3.0.0.0 · gelesen um 12:19:13 in 10 ms
+  ok      der Kopf nennt Verbindung, Uhrzeit und Dauer – MEDIADB@PDBORCL · 21.3.0.0.0 · gelesen um 12:55:07 in 11 ms
   ok      Kachel „Bestand“ – 46 Medien | 40 Filme, 5 Töne, 1 Bild | 2 Tabellen · 128 Fassungen · 917 Marken | Laufzeit 56:01
   ok      Kachel „Speicher“ – 15,3 MB belegt | Eingelagert: 1,8 MB in 42 Fassungen | In Ordnern: 1,28 GB in 85 Dateien | Volltext-Indizes: 5,8 MB
   ok      Kachel „Läufe“ – 9 Läufe, 2 mit Fehlern | Zuletzt: Laden · 28.12.26 18:30 | 2 geladen, 4 unverändert | Laden 5 · Abgleich 2 · Umlagern 2
@@ -50,7 +52,7 @@ Lauf 25.12.2026 12:19:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      ein Lauf einer Mediatabelle, die es nicht mehr gibt: Er steht da, führt aber nirgendwohin – Laden 2 · F2CHECK · 25.12.26 20:00 · 900 ms | Die Mediatabelle F2CHECK gibt es nicht mehr; ihr Ladeprotokoll bleibt. | geladen 3 | ohne Verweis | 1 Zeile, was scheiterte zuerst. | –
   ok      ein Lauf, der nicht zu Ende kam, sagt es – Laden 8 · KLANG · 27.12.26 10:06 | Der Lauf ist nicht beendet – vielleicht brach das Studio ab. | In der Bibliothek zeigen | 1 Zeile, was scheiterte zuerst.
   ok      Klick auf den Balken „Abgleich“ am 26.12. wählt diesen Lauf – Abgleich 14 · ERKLAERVIDEO · VIDEOS_ORD · 26.12.26 09:04 · 8,1 s | neu 3, geändert 1, unverändert 27, fehlen 2 | Im Abgleich öffnen | 1 Zeile, was scheiterte zuerst.
-  ok      Zustand: die Kennzahlen – In Ordnung 0 von 7 (Bereichen ohne offene Zeile) · Offen 8 (in 7 Bereichen) · Schema 0.6.2 (Stand F3-1) · ORDX 1.0.0 (liest in der Datenbank)
+  ok      Zustand: die Kennzahlen – In Ordnung 0 von 7 (Bereichen ohne offene Zeile) · Offen 8 (in 7 Bereichen) · Schema 0.6.2 (Stand F3-2) · ORDX 1.0.0 (liest in der Datenbank)
   ok      die sieben Bereiche mit ihren Zahlen – [Schema 117 von 118 gültig, Quellen 5 von 6 erreichbar, Volltextsuche 3 von 4 bereit · zuletzt 28.12.26 18:31, Abgleich 3 von 5 ohne offenen Befund · zuletzt 26.12.26 09:04, Adressen 0 von 1 in Ordnung · zuletzt 26.12.26 09:05, Eigenschaften 127 von 128 gelesen · zuletzt 28.12.26 18:30, Prüfsummen 126 von 127 vorhanden]
   ok      ihre Verweise – [start, start, suche, abgleich, abgleich, bibliothek, bibliothek]
   ok      ein Ring zeigt den Anteil, und daneben steht, was zu tun ist – 60 % | 3 von 5 ohne offenen Befund · zuletzt 26.12.26 09:04 | im Abgleich: „Abgleichen“, dann laden oder auffrischen
@@ -69,8 +71,8 @@ Lauf 25.12.2026 12:19:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      kommt das Modul wieder nach vorn, liest es einmal – 1
   ok      „Bericht speichern …“ schreibt den Bericht in UTF-8 und meldet es – [Bericht gespeichert: stand.md]
   ok      scheitert das Neulesen ganz, bleiben die Zahlen von vorher stehen, und die Meldung nennt den Grund – [Dashboard nicht neu gelesen: ORA-03113: End-of-File auf Kommunikationskanal]
-  ok      gelingt es wieder, sagt es auch das – [Dashboard wieder gelesen in 9 ms]
-  ok      scheitert nur ein Teil, bleibt der Rest: Die Übersicht verweist auf das Protokoll, der Reiter nennt den Grund – MEDIADB@PDBORCL · 21.3.0.0.0 · gelesen um 12:19:24 in 7 ms · 1 Teil nicht lesbar, siehe Protokoll · 0 % | Nicht gelesen: ORA-01555: Snapshot zu alt | zwei Text-Indizes je Mediatabelle, für die Medien und für die Marken
+  ok      gelingt es wieder, sagt es auch das – [Dashboard wieder gelesen in 6 ms]
+  ok      scheitert nur ein Teil, bleibt der Rest: Die Übersicht verweist auf das Protokoll, der Reiter nennt den Grund – MEDIADB@PDBORCL · 21.3.0.0.0 · gelesen um 12:55:18 in 7 ms · 1 Teil nicht lesbar, siehe Protokoll · 0 % | Nicht gelesen: ORA-01555: Snapshot zu alt | zwei Text-Indizes je Mediatabelle, für die Medien und für die Marken
   ok      ein älteres Schema: statt der Reiter steht da, was zu tun ist – Das Schema hat die Version 0.6.1, dieses Studio erwartet 0.6.2 – das Dashboard bleibt aus. Als MEDIADB den Nachtrag unter db/ einspielen.
   ok      getrennt: keine Zahlen mehr, kein Bericht – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
 
@@ -91,16 +93,17 @@ Lauf 25.12.2026 12:19:12 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      beendet, keine Verbindung offen – []
 
 == 4 Versionen und Skripte
-  ok      Studio ab 0.14.0, Schema ab 0.6.2 – 0.14.0 · 0.6.2 · F3-1
+  ok      Studio ab 0.14.0, Schema ab 0.6.2 – 0.14.1 · 0.6.2 · F3-2
   ok      keine Klasse des Studios trägt die Version des Schemas noch als Festwert in sich
   ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
   ok      es gibt genau einen Nachtrag, der etwas tut – nachtrag_0.6.2.sql; alle älteren verweisen auf ihn – [nachtrag_0.6.2.sql] · []
   ok      db/install.sql: jede aufgerufene Datei ist da; das Dashboard kommt nach dem Umlagern, die Sicht vor dem Paket – []
   ok      db/nachtrag_0.6.2.sql: jede aufgerufene Datei ist da; das Dashboard kommt nach dem Umlagern, die Sicht vor dem Paket – []
   ok      jede Funktion, die das Studio fragt, steht im Paket, und der Nachtrag führt jede einmal zur Probe aus – []
+  ok      die Platte fragt das Paket an genau zwei Stellen: beim Prüfen vorweg und für eine Quelle ohne gemerkten Befund; quellen, zustand und offen gehen über quelle_befund, und der Nachtrag prüft vor der ersten Probe
   ok      das Paket liest nur: kein INSERT, UPDATE, DELETE, MERGE, COMMIT und keine DDL
   ok      die neuen und geänderten Skripte sind ASCII mit Unix-Zeilenenden – []
   ok      kein Name ist in den Skripten zweimal vergeben – 43 Namen; das Paket heißt MDB_DASHBOARD, die Sicht MDB_V_ABGLEICHSTAND – []
   ok      build.xml baut die exe unter derselben Version
 
-88 bestanden, 0 fehlgeschlagen, 6 Hinweise · 17032 ms
+91 bestanden, 0 fehlgeschlagen, 6 Hinweise · 16884 ms

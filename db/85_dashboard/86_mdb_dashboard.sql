@@ -23,6 +23,17 @@
 -- einmal, verbunden mit UNION ALL. Die Namen kommen aus dem Katalog, wo eine
 -- Pruefbedingung nur A-Z, 0-9 und _ zulaesst.
 --
+-- Ob der Datenbankdienst den Ordner einer Quelle erreicht, zeigt erst ein Zugriff
+-- auf die Platte, und der dauert. quellen, zustand und offen brauchen diesen
+-- Befund alle drei. Wer sie hintereinander fragt, wie das Studio, laesst die
+-- Quellen vorher einmal pruefen:
+--
+--   EXECUTE mdb_dashboard.quellen_pruefen
+--   ... quellen, zustand, offen ...
+--   EXECUTE mdb_dashboard.quellen_vergessen
+--
+-- Ohne das prueft jede der drei fuer sich.
+--
 -- Liest nur. Kein COMMIT. Fehler: ORA-20906 (Art eines Laufs).
 -- AUTHID DEFINER.
 -- ===========================================================================
@@ -38,6 +49,19 @@ CREATE OR REPLACE PACKAGE mdb_dashboard AUTHID DEFINER AS
   c_abgleich CONSTANT VARCHAR2(10) := 'ABGLEICH';
   c_umlagern CONSTANT VARCHAR2(10) := 'UMLAGERN';
   c_einzeln  CONSTANT VARCHAR2(10) := 'EINZELN';
+
+  -- -------------------------------------------------------- Quellen pruefen
+
+  -- Prueft jede Quelle einmal und merkt sich die Befunde: nur in dieser Sitzung
+  -- und hoechstens 60 Sekunden, damit kein alter Befund stehen bleibt.
+  PROCEDURE quellen_pruefen;
+
+  -- Verwirft die gemerkten Befunde.
+  PROCEDURE quellen_vergessen;
+
+  -- Der gemerkte Befund einer Quelle, sonst der von mdb_quellen.befund. Hier
+  -- oben, weil die Abfragen des Pakets ihn aus SQL aufrufen.
+  FUNCTION quelle_befund(p_name VARCHAR2) RETURN VARCHAR2;
 
   -- ---------------------------------------------------------------- Bestand
 
@@ -126,6 +150,12 @@ SHOW ERRORS PACKAGE mediadb.mdb_dashboard
 
 CREATE OR REPLACE PACKAGE BODY mdb_dashboard AS
 
+  -- Befunde der Quellen, die quellen_pruefen sich gemerkt hat, nach ihrem Namen
+  TYPE t_befunde IS TABLE OF VARCHAR2(16000) INDEX BY VARCHAR2(128);
+  c_merken  CONSTANT NUMBER := 60;   -- Sekunden
+  g_befunde t_befunde;
+  g_bis     DATE;                    -- so lange gelten sie; leer: keine gemerkt
+
   -- ------------------------------------------------------------------ Helfer
 
   -- Setzt eine Vorlage fuer jede angelegte Mediatabelle ein und verbindet die
@@ -162,6 +192,31 @@ CREATE OR REPLACE PACKAGE BODY mdb_dashboard AS
   BEGIN
     RETURN LEAST(GREATEST(NVL(TRUNC(p_hoechstens), 200), 1), 5000);
   END grenze;
+
+  -- -------------------------------------------------------- Quellen pruefen
+
+  PROCEDURE quellen_vergessen IS
+  BEGIN
+    g_bis := NULL;
+    g_befunde.DELETE;
+  END quellen_vergessen;
+
+  PROCEDURE quellen_pruefen IS
+  BEGIN
+    quellen_vergessen;
+    FOR q IN (SELECT name FROM mdb_quelle ORDER BY quelle_id) LOOP
+      g_befunde(q.name) := mdb_quellen.befund(q.name);
+    END LOOP;
+    g_bis := SYSDATE + c_merken / 86400;
+  END quellen_pruefen;
+
+  FUNCTION quelle_befund(p_name VARCHAR2) RETURN VARCHAR2 IS
+  BEGIN
+    IF g_bis IS NOT NULL AND SYSDATE <= g_bis AND g_befunde.EXISTS(p_name) THEN
+      RETURN g_befunde(p_name);
+    END IF;
+    RETURN mdb_quellen.befund(p_name);
+  END quelle_befund;
 
   -- ---------------------------------------------------------------- Bestand
 
@@ -340,7 +395,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_dashboard AS
           WHERE text_quelle_id IS NOT NULL]',
       'quelle_id:N, datei:T');
     l_sql :=
-      q'[SELECT q.name, q.titel, q.art, d.directory_path AS pfad, mdb_quellen.befund(q.name) AS befund,
+      q'[SELECT q.name, q.titel, q.art, d.directory_path AS pfad, mdb_dashboard.quelle_befund(q.name) AS befund,
                 (SELECT COUNT(*) FROM mdb_tabelle_quelle z WHERE z.quelle_id = q.quelle_id) AS tabellen,
                 NVL(v.verweise, 0) AS verweise, NVL(v.dateien, 0) AS dateien, NVL(v.bytes, 0) AS bytes,
                 NVL(x.texte, 0) AS texte
@@ -576,7 +631,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_dashboard AS
           GROUP BY s.tabelle
           UNION ALL
          SELECT 'QUELLEN', NULL, COUNT(*), COUNT(CASE WHEN b.befund LIKE 'OK|%' THEN 1 END), CAST(NULL AS DATE)
-           FROM (SELECT mdb_quellen.befund(q.name) AS befund FROM mdb_quelle q) b
+           FROM (SELECT mdb_dashboard.quelle_befund(q.name) AS befund FROM mdb_quelle q) b
           UNION ALL
          SELECT 'SCHEMA', NULL, COUNT(*), COUNT(CASE WHEN o.status = 'VALID' THEN 1 END), MAX(o.last_ddl_time)
            FROM user_objects o]';
@@ -654,7 +709,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_dashboard AS
           UNION ALL
          SELECT 'QUELLEN', NULL, NULL, b.name, NULL, SUBSTR(b.befund, 1, INSTR(b.befund, '|') - 1), 0, 0, 0,
                 SUBSTR(b.befund, INSTR(b.befund, '|') + 1)
-           FROM (SELECT q.name, mdb_quellen.befund(q.name) AS befund FROM mdb_quelle q) b
+           FROM (SELECT q.name, mdb_dashboard.quelle_befund(q.name) AS befund, ROWNUM AS nr FROM mdb_quelle q) b
           WHERE b.befund IS NULL
              OR b.befund NOT LIKE 'OK|%'
           UNION ALL

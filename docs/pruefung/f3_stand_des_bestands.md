@@ -1,6 +1,6 @@
 # Stand des Bestands
 
-MEDIADB@PDBORCL · 21.3.0.0.0 · gelesen am 25.12.2026 um 12:21:10 · MediaDB_Studio 0.14.0 · Schema 0.6.2 (F3-1) · ORDX 1.0.0
+MEDIADB@PDBORCL · 21.3.0.0.0 · gelesen am 25.12.2026 um 12:57:43 · MediaDB_Studio 0.14.1 · Schema 0.6.2 (F3-2) · ORDX 1.0.0
 
 ## Bestand
 
@@ -23,15 +23,15 @@ MEDIADB@PDBORCL · 21.3.0.0.0 · gelesen am 25.12.2026 um 12:21:10 · MediaDB_St
 
 ## Speicher
 
-Das Schema belegt 40,8 MB (MEDIADB_DATA · Kontingent unbegrenzt).
+Das Schema belegt 41,8 MB (MEDIADB_DATA · Kontingent unbegrenzt).
 
 | Teil | belegt | Anteil |
 |---|---:|---:|
-| Eingelagerte Inhalte | 32,4 MB | 79 % |
+| Eingelagerte Inhalte | 32,4 MB | 77 % |
 | Beschreibungen | 1,4 MB | 3 % |
 | Volltext-Indizes | 1,8 MB | 4 % |
 | Zeilen und Schlüssel | 1,1 MB | 3 % |
-| Katalog, Protokolle | 4,1 MB | 10 % |
+| Katalog, Protokolle | 5,2 MB | 12 % |
 
 Eingelagert sind 41 Fassungen mit 23,0 MB.
 
@@ -80,7 +80,7 @@ Die größten Fassungen:
 
 | Bereich | in Ordnung | von | zuletzt | was es ist |
 |---|---:|---:|---|---|
-| Schema | 138 | 138 | 25.12.26 12:17 | Tabellen, Pakete, Sichten und Trigger von MEDIADB |
+| Schema | 138 | 138 | 25.12.26 12:53 | Tabellen, Pakete, Sichten und Trigger von MEDIADB |
 | Quellen | 6 | 6 |  | Verzeichnisobjekte, die der Datenbankdienst lesen und beschreiben kann |
 | Volltextsuche | 2 | 2 |  | zwei Text-Indizes je Mediatabelle, für die Medien und für die Marken |
 | Abgleich | 0 | 4 | 25.12.26 09:49 | die Quellen der Mediatabellen nach ihrem letzten Abgleich |

@@ -206,7 +206,8 @@ public final class F1Check {
         p.info("Quellen von ERKLAERVIDEO: " + verbinde(zeilen("SELECT quelle || ' (' || art || ', ' || mdb_abgleich"
                 + ".benutzt(tabelle, quelle) || ' Dateien' || NVL2(letzter_abgleich, ', abgeglichen', '') || ')' FROM"
                 + " mdb_v_tabelle_quelle WHERE tabelle = '" + E + "' ORDER BY quelle"), " · "));
-        // nur gelesen: Der Check gleicht ERKLAERVIDEO nicht ab – das tust du im Studio
+        probedateiVonErklaervideo();
+        // nur gelesen: Der Check gleicht ERKLAERVIDEO nicht wirklich ab – das tust du im Studio
         try {
             p.info("Verweise von ERKLAERVIDEO, deren Datei die Datenbank nicht findet: " + eins("SELECT COUNT(*) FROM"
                     + " erklaervideo_fassung f JOIN mdb_quelle q ON q.quelle_id = f.quelle_id WHERE f.speicherart ="
@@ -224,6 +225,43 @@ public final class F1Check {
                     + " Einträge, das Studio sieht " + (s.jetzt("derselbe", a -> AbgleichDienst.derselbe(a, t[0], l))
                     ? "denselben Ordner wie die Datenbank" : "andere Dateien als die Datenbank")));
         }
+    }
+
+    /**
+     * Die Probedatei einer Quelle – in den Videoordnern {@code videos.json} – ist kein neues Medium, sondern ein Hinweis
+     * (seit Stand F3-2). Der Abgleich dafür läuft in einer Transaktion, die zurückgerollt wird: Er bleibt nicht stehen.
+     */
+    private void probedateiVonErklaervideo() throws Exception {
+        List<String[]> q = zeilen("SELECT q.name || '|' || q.probedatei FROM mdb_tabelle_quelle z JOIN mdb_quelle q ON"
+                + " q.quelle_id = z.quelle_id WHERE z.tabelle = '" + E + "' AND LOWER(q.probedatei) LIKE '%.json' ORDER BY"
+                + " q.name");
+        if (q.isEmpty()) {
+            p.info("Keine Quelle von ERKLAERVIDEO hat eine Probedatei .json – nichts zu prüfen.");
+            return;
+        }
+        String[] t = q.get(0)[0].split("\\|", 2);
+        try {
+            Long id = abgleichMit(E, t[0], t[1]);
+            p.gleich("die Probedatei " + t[1] + " von " + t[0] + " ist kein neues Medium, sondern ein Hinweis (Abgleich"
+                    + " zurückgerollt)", "SONSTIGES HINWEIS · 0 neu, 1 Hinweis", eins("SELECT z.was || ' ' || z.befund ||"
+                    + " ' · ' || a.neu || ' neu, ' || a.hinweise || ' Hinweis' FROM mdb_abgleich_zeile z JOIN"
+                    + " mdb_abgleichlauf a ON a.abgleich_id = z.abgleich_id WHERE z.abgleich_id = ? AND z.datei = ?", id,
+                    t[1]));
+            p.info("Hinweis: " + eins("SELECT hinweis FROM mdb_abgleich_zeile WHERE abgleich_id = ? AND datei = ?", id,
+                    t[1]));
+        } finally {
+            v.ref.rollback();
+        }
+    }
+
+    /** Ein Abgleich auf der Vergleichsverbindung, dem nur diese Dateien genannt werden; ohne COMMIT. */
+    private Long abgleichMit(String tabelle, String quelle, String... dateien) throws SQLException {
+        Long id = Long.valueOf(block("BEGIN ? := mdb_abgleich.beginnen('" + tabelle + "', '" + quelle + "'); END;"));
+        for (String d : dateien) {
+            tue("BEGIN mdb_abgleich.datei(" + id + ", '" + d + "', 10); END;");
+        }
+        tue("BEGIN mdb_abgleich.auswerten(" + id + "); END;");
+        return id;
     }
 
     // ================================================================ 3 Eigene Mediatabelle
@@ -410,6 +448,27 @@ public final class F1Check {
         });
         p.gleich("eine weitere Quelle zuordnen – zweimal ist kein Fehler – und wieder lösen", "[MEDIEN, STANDBILDER]"
                 + " · [MEDIEN]", zwei + " · " + namen(s.jetzt("Quellen", a -> AbgleichDienst.zugeordnet(a, T))));
+
+        // die Probedatei: MEDIEN hat keine, deshalb nur in dieser Transaktion
+        String stand = "SELECT (SELECT MAX(abgleich_id) FROM mdb_abgleichlauf WHERE tabelle = '" + T + "') || ' · ' ||"
+                + " (SELECT NVL(probedatei, '–') FROM mdb_quelle WHERE name = '" + Q + "') FROM dual";
+        String standVorher = eins(stand);
+        List<String> probe = new ArrayList<>();
+        try {
+            for (String d : List.of("F1Check_Index.json", "f1check_probe.png")) {
+                tue("UPDATE mdb_quelle SET probedatei = '" + d + "' WHERE name = '" + Q + "'");
+                Long lauf = abgleichMit(T, Q, "f1check_index.json", "f1check_neben.json", "f1check_probe.png");
+                probe.add(verbinde(zeilen("SELECT SUBSTR(datei, 9) || ' ' || befund FROM mdb_abgleich_zeile WHERE"
+                        + " abgleich_id = " + lauf + " AND datei IN ('f1check_index.json', 'f1check_neben.json',"
+                        + " 'f1check_probe.png') ORDER BY datei"), ", "));
+            }
+        } finally {
+            v.ref.rollback();
+        }
+        p.gleich("die Probedatei einer Quelle ist ein Hinweis, wenn sie ein Dokument ist – ohne Rücksicht auf Groß und Klein;"
+                + " jedes andere Dokument ist neu, und ein Bild ist es auch als Probedatei", "[index.json HINWEIS, neben.json"
+                + " NEU, probe.png NEU, index.json NEU, neben.json NEU, probe.png NEU]", probe.toString());
+        p.gleich("davon bleibt nichts: der letzte Abgleich und die Quelle MEDIEN sind wie vorher", standVorher, eins(stand));
     }
 
     // ================================================================ 5 Adressen

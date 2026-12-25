@@ -10,7 +10,7 @@ package com.dan.mediadbstudio;
 public final class Version {
 
     /** Version des Studios. */
-    public static final String STUDIO = wert("0.14.0");
+    public static final String STUDIO = wert("0.14.1");
 
     /** Zuletzt gelieferte Stufe. */
     public static final String STUFE = wert("F3");
@@ -23,7 +23,7 @@ public final class Version {
      * auch wenn die Version bleibt: Weicht die Datenbank ab, ist sie älter als die Skripte und
      * {@code db/install.sql} muss neu laufen.
      */
-    public static final String SCHEMA_STAND = wert("F3-1");
+    public static final String SCHEMA_STAND = wert("F3-2");
 
     private Version() {
     }

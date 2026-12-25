@@ -18,7 +18,7 @@ CREATE OR REPLACE PACKAGE mdb_info AUTHID DEFINER AS
   c_version   CONSTANT VARCHAR2(20) := '0.6.2';
   c_stufe     CONSTANT VARCHAR2(5)  := 'A';
   c_teilstufe CONSTANT VARCHAR2(5)  := 'F3';
-  c_stand     CONSTANT VARCHAR2(20) := 'F3-1';
+  c_stand     CONSTANT VARCHAR2(20) := 'F3-2';
 
   -- Version des Schemas, z. B. 0.6.2
   FUNCTION version RETURN VARCHAR2;

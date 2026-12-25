@@ -1,10 +1,10 @@
 MediaDB_Studio · F1 Check – Abgleich mit den Ordnern gegen PDBORCL
-Lauf 25.12.2026 12:22:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
+Lauf 25.12.2026 12:56:09 · Java 21.0.8 · MediaDB_Studio 0.14.1 (Stufe F3)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema-Nachtrag 0.6.2
   ok      mdb_info.version – 0.6.2
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F3-1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F3-2
   ok      die zwölf Objekte des Abgleichs sind da und gültig – MDB_ABGLEICH PACKAGE, MDB_ABGLEICH PACKAGE BODY, MDB_ABGLEICHLAUF TABLE, MDB_ABGLEICHLAUF_BI TRIGGER, MDB_ABGLEICHLAUF_SEQ SEQUENCE, MDB_ABGLEICH_ZEILE TABLE, MDB_ABGLEICH_ZEILE_BI TRIGGER, MDB_ABGLEICH_ZEILE_SEQ SEQUENCE, MDB_TABELLE_QUELLE TABLE, MDB_V_ABGLEICH VIEW, MDB_V_ABGLEICH_ZEILE VIEW, MDB_V_TABELLE_QUELLE VIEW
   ok      alle Objekte im Schema sind gültig – 0
   ok      der Ordner der Quelle MEDIEN ist von hier aus zu erreichen (Studio und Datenbank auf einem Rechner) – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
@@ -12,6 +12,8 @@ Lauf 25.12.2026 12:22:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
 == 2 Die Probedaten nach dem Nachtrag: ERKLAERVIDEO
   ok      der Nachtrag hat ERKLAERVIDEO jede Quelle zugeordnet, die seine Medien benutzen – 0
   info    Quellen von ERKLAERVIDEO: VIDEOS_CTX (LESEN, 29 Dateien, abgeglichen) · VIDEOS_GEOTIFF (LESEN, 30 Dateien, abgeglichen) · VIDEOS_ORADEV (LESEN, 30 Dateien, abgeglichen) · VIDEOS_ORD (LESEN, 30 Dateien, abgeglichen)
+  ok      die Probedatei videos.json von VIDEOS_CTX ist kein neues Medium, sondern ein Hinweis (Abgleich zurückgerollt) – SONSTIGES HINWEIS · 0 neu, 1 Hinweis
+  info    Hinweis: Probedatei der Quelle VIDEOS_CTX, kein Medium: An ihr liest die Datenbank ab, ob sie den Ordner erreicht.
   info    Verweise von ERKLAERVIDEO, deren Datei die Datenbank nicht findet: 0 · Textdateien: 0
   info    Ordner von VIDEOS_CTX: 31 Einträge, das Studio sieht denselben Ordner wie die Datenbank
   info    Ordner von VIDEOS_GEOTIFF: 31 Einträge, das Studio sieht denselben Ordner wie die Datenbank
@@ -20,14 +22,14 @@ Lauf 25.12.2026 12:22:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
 
 == 3 Eine eigene Mediatabelle und ihre Dateien in MEDIEN
   ok      eine neue Mediatabelle hat noch keine Quelle – []
-  ok      drei Textdateien geladen: drei Medien, jedes mit einem Verweis – Ergebnis[gut=3, fehler=[], ms=317]
+  ok      drei Textdateien geladen: drei Medien, jedes mit einem Verweis – Ergebnis[gut=3, fehler=[], ms=301]
   ok      jetzt gehört MEDIEN dazu – zugeordnet aus dem Bestand – [MEDIEN]
   ok      drei Textdateien und drei Verweise liegen dort – 6
   info    im Ordner geändert: b.txt und b.png neu geschrieben, in a.avi ein Byte gedreht, w.png gelöscht; dazu c.txt mit c.png, f.txt mit einer Datei, die fehlt, d.png, d.jpg, x.xyz, leer.txt, ein Unterordner
 
 == 4 Der Abgleich
   ok      das Studio sieht den Ordner der Quelle wie die Datenbank – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
-  ok      Abgleich: Art ORDNER, sechs Verweise geprüft, der Lauf ist fertig – MEDIEN: 14 Dateien im Ordner, 6 geprüft – 4 neu, 2 geändert, 1 fehlt, 5 Hinweise · 68 ms · mit Sichten 89 ms
+  ok      Abgleich: Art ORDNER, sechs Verweise geprüft, der Lauf ist fertig – MEDIEN: 14 Dateien im Ordner, 6 geprüft – 4 neu, 2 geändert, 1 fehlt, 5 Hinweise · 62 ms · mit Sichten 84 ms
   ok      jede Datei des Laufs hat ihren Befund – a.avi UNVERAENDERT, a.txt UNVERAENDERT, b.png GEAENDERT, b.txt GEAENDERT, c.png ZU_TEXT, c.txt NEU, d.jpg NEU, d.png NEU, f.txt NEU, leer.txt HINWEIS, plakat.png EINGELAGERT, unter HINWEIS, w.png FEHLT, w.txt UNVERAENDERT, x.xyz HINWEIS
   ok      die neue Textdatei nennt Kennung und Titel, die sie bekäme; ihre Datei gehört zu ihr – MEDIEN/F1C · F1 Check C
   ok      eine neue Textdatei, deren Datei fehlt, sagt es im Hinweis – Sie nennt Dateien, die im Ordner fehlen: f1check_f_gibt_es_nicht.png.
@@ -36,22 +38,24 @@ Lauf 25.12.2026 12:22:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      was eingelagert vorliegt, nennt die Fassung und ist nicht neu – Liegt eingelagert in der Datenbank vor (Name und Bytes gleich).
   info    Hinweise: Textdatei ohne Kopfzeilen (NAME: Wert) - keine Beschreibung eines Mediums. | Unterordner - der Abgleich sieht nur die oberste Ebene: Ein Ordner ist eine Quelle. | Die Art der Datei ist an der Endung nicht zu erkennen.
   ok      in a.avi ist ein Byte gedreht – an der Größe ist das nicht zu sehen
-  ok      „Gründlich“ sieht es an der SHA-256 – Bytes gleich, Inhalt anders (SHA-256). · 44 ms
+  ok      „Gründlich“ sieht es an der SHA-256 – Bytes gleich, Inhalt anders (SHA-256). · 50 ms
   ok      die Befunde des vorigen Laufs sind ersetzt, seine Zahlen bleiben – 1 · 2
-  ok      die Sicht nennt den jüngsten Lauf je Quelle – 38
+  ok      die Sicht nennt den jüngsten Lauf je Quelle – 46
   ok      einem Lauf VERWEISE nennt das Studio keine Datei (ORA-20941)
   ok      Lauf VERWEISE: sechs geprüft, nichts Neues, kein Ordner gezählt – VERWEISE · 6 · 0 · –
   ok      ein beendeter Lauf lässt sich nicht noch einmal auswerten (ORA-20941), einen unbekannten gibt es nicht (ORA-20940)
   ok      eine Art, die es nicht gibt (ORA-20906); eine Quelle, die es nicht gibt (ORA-20901)
   ok      MEDIEN lässt sich nicht lösen, solange Medien dort liegen (ORA-20908)
   ok      eine weitere Quelle zuordnen – zweimal ist kein Fehler – und wieder lösen – [MEDIEN, STANDBILDER] · [MEDIEN]
+  ok      die Probedatei einer Quelle ist ein Hinweis, wenn sie ein Dokument ist – ohne Rücksicht auf Groß und Klein; jedes andere Dokument ist neu, und ein Bild ist es auch als Probedatei – [index.json HINWEIS, neben.json NEU, probe.png NEU, index.json NEU, neben.json NEU, probe.png NEU]
+  ok      davon bleibt nichts: der letzte Abgleich und die Quelle MEDIEN sind wie vorher – 47 · –
 
 == 5 Adressen
   ok      zwei Adressen: Eine antwortet, eine ist verschwunden – [Im Netz UNVERAENDERT, Verschwunden FEHLT]
-  ok      der Lauf ADRESSEN zählt für sich; die Befunde des Ordners stehen daneben – Adressen: 2 geprüft – 1 fehlt · 188 ms
+  ok      der Lauf ADRESSEN zählt für sich; die Befunde des Ordners stehen daneben – Adressen: 2 geprüft – 1 fehlt · 187 ms
 
 == 6 Die Folgen: laden, anlegen, auffrischen
-  ok      neue Textdateien laden: c.txt wird ein Medium; f.txt scheitert an der Datei, die fehlt – und hält c.txt nicht auf – Ergebnis[gut=1, fehler=[MEDIEN/f1check_f.txt: ORA-20923: Die Datei f1check_f_gibt_es_nicht.png der Fassung "Original" gibt es in der Quelle MEDIEN nicht.], ms=34]
+  ok      neue Textdateien laden: c.txt wird ein Medium; f.txt scheitert an der Datei, die fehlt – und hält c.txt nicht auf – Ergebnis[gut=1, fehler=[MEDIEN/f1check_f.txt: ORA-20923: Die Datei f1check_f_gibt_es_nicht.png der Fassung "Original" gibt es in der Quelle MEDIEN nicht.], ms=40]
   ok      neue Mediendateien: je Datei ein Medium mit einem Verweis; die zweite gleichen Namens bekommt die Endung in die Kennung – 2 · MEDIEN/f1check_d BILD „f1check d“ BFILE f1check_d.jpg J | MEDIEN/f1check_d.png BILD „f1check d“ BFILE f1check_d.png J
   ok      der neue Verweis trägt Größe und SHA-256 der Datei – []
   info    Eigenschaften der neuen Verweise: f1check_d.jpg WARNUNG PNGF · f1check_d.png OK PNGF
@@ -59,12 +63,12 @@ Lauf 25.12.2026 12:22:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      geänderte Textdatei neu laden: Das Medium trägt den neuen Titel – 1 · F1 Check B, geändert
   ok      eine Datei, die es nicht gibt, wird kein Medium (ORA-20904)
   ok      danach: geladen, angelegt und aufgefrischt ist unverändert; es bleibt, woraus nichts wurde – a.avi UNVERAENDERT, a.txt UNVERAENDERT, b.png UNVERAENDERT, b.txt UNVERAENDERT, c.png UNVERAENDERT, c.txt UNVERAENDERT, d.jpg UNVERAENDERT, d.png UNVERAENDERT, f.txt NEU, leer.txt HINWEIS, plakat.png EINGELAGERT, unter HINWEIS, w.png FEHLT, w.txt UNVERAENDERT, x.xyz HINWEIS
-  info    MEDIEN: 14 Dateien im Ordner, 10 geprüft – 1 neu, 1 fehlt, 5 Hinweise · 20 ms
+  info    MEDIEN: 14 Dateien im Ordner, 10 geprüft – 1 neu, 1 fehlt, 5 Hinweise · 22 ms
   info    a.avi gilt wieder als unverändert: Die Größe stimmt, und nur „Gründlich“ sieht auf den Inhalt.
 
 == 7 Das Modul am Bildschirm
-  ok      das Modul zeigt F1CHECK mit seiner Quelle und den Befunden des letzten Abgleichs – MEDIADB@PDBORCL · 21.3.0.0.0 · F1CHECK · 1 Quelle · zuletzt abgeglichen 25.12.2026 12:23 · Alle 19 · Fehlt 2 · Geändert 0 · Neu 1 · Hinweise 5 · Unverändert 11
-  ok      „Abgleichen“ im Modul: Die Meldung nennt den Lauf, die Pillen zählen – MEDIEN: 14 Dateien im Ordner, 10 geprüft – 1 neu, 1 fehlt, 5 Hinweise · 24 ms · Alle 19 · Fehlt 2 · Geändert 0 · Neu 1 · Hinweise 5 · Unverändert 11
+  ok      das Modul zeigt F1CHECK mit seiner Quelle und den Befunden des letzten Abgleichs – MEDIADB@PDBORCL · 21.3.0.0.0 · F1CHECK · 1 Quelle · zuletzt abgeglichen 25.12.2026 12:56 · Alle 19 · Fehlt 2 · Geändert 0 · Neu 1 · Hinweise 5 · Unverändert 11
+  ok      „Abgleichen“ im Modul: Die Meldung nennt den Lauf, die Pillen zählen – MEDIEN: 14 Dateien im Ordner, 10 geprüft – 1 neu, 1 fehlt, 5 Hinweise · 19 ms · Alle 19 · Fehlt 2 · Geändert 0 · Neu 1 · Hinweise 5 · Unverändert 11
   ok      die Zeile, die fehlt – | Fehlt | f1check_w.png | Mediendatei | MEDIEN/F1W · Original
   info    Bild: docs/pruefung/f1_check_abgleich.png
   ok      niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder Pillen – []
@@ -79,4 +83,4 @@ Lauf 25.12.2026 12:22:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      alle Objekte im Schema sind gültig – 0
   ok      keine offene Transaktion in der Studio-Sitzung
 
-49 bestanden, 0 fehlgeschlagen, 13 Hinweise · 11476 ms
+52 bestanden, 0 fehlgeschlagen, 14 Hinweise · 12482 ms

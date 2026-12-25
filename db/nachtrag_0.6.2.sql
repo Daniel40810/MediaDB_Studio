@@ -3,12 +3,15 @@
 --
 -- Bringt das Schema von 0.3.0 bis 0.6.1 auf 0.6.2, ohne es neu anzulegen -
 -- Mediatabellen, Medien und Ladeprotokoll bleiben:
---   MDB_INFO             Version 0.6.2, Teilstufe F3, Stand F3-1
+--   MDB_INFO             Version 0.6.2, Teilstufe F3, Stand F3-2
 --   MDB_V_ABGLEICHSTAND  neu: je Mediatabelle und Quelle der letzte Abgleich
 --   MDB_DASHBOARD        neu: die Zahlen des Dashboards - Bestand, Speicher,
 --                        Laeufe, Zustand; liest nur
 --   alles Uebrige        wie seit 0.6.1 (Umlagern, Abgleich, Suche,
 --                        Eigenschaften, Lader, Medien)
+-- Neu mit Stand F3-2: MDB_DASHBOARD prueft je Lesen jede Quelle nur einmal,
+-- MDB_ABGLEICH fuehrt die Probedatei einer Quelle (videos.json) als Hinweis. Wer
+-- den Nachtrag mit Stand F3-1 schon hat, laesst ihn einfach noch einmal laufen.
 -- An den Mediatabellen, den Medien und ihrem Aenderungsdatum aendert sich
 -- nichts. Am Ende laeuft jede Abfrage des Dashboards einmal zur Probe.
 -- Die Nachtraege 0.3.1 bis 0.6.1 sind hierin enthalten: Kommt das Schema von
@@ -224,7 +227,9 @@ SELECT tabelle, quelle, art, pfad
 PROMPT
 PROMPT === Dashboard: jede Abfrage einmal zur Probe ===
 DECLARE
-  l_fehler PLS_INTEGER := 0;
+  l_fehler  PLS_INTEGER := 0;
+  l_quellen NUMBER;
+  l_start   TIMESTAMP;
 
   -- Liest alle Zeilen eines Zeigers und zaehlt sie. Schliesst ihn.
   FUNCTION zeilen(p_ref IN OUT SYS_REFCURSOR) RETURN NUMBER IS
@@ -289,6 +294,13 @@ DECLARE
       DBMS_OUTPUT.PUT_LINE('  FEHLER ' || p_name || ': ' || SUBSTR(REPLACE(SQLERRM, CHR(10), ' '), 1, 1500));
   END probe;
 BEGIN
+  -- wie das Studio: die Quellen einmal pruefen, dann fragen
+  SELECT COUNT(*) INTO l_quellen FROM mdb_quelle;
+  l_start := SYSTIMESTAMP;
+  mdb_dashboard.quellen_pruefen;
+  DBMS_OUTPUT.PUT_LINE('  ' || RPAD('Quellen einmal pruefen', 28) || LPAD(l_quellen, 6) || ' Quellen' ||
+    LPAD(ROUND((EXTRACT(MINUTE FROM (SYSTIMESTAMP - l_start)) * 60
+              + EXTRACT(SECOND FROM (SYSTIMESTAMP - l_start))) * 1000), 6) || ' ms');
   probe('tabellen');
   probe('arten');
   probe('speicherarten');
@@ -307,6 +319,7 @@ BEGIN
   probe('laufzeilen EINZELN');
   probe('zustand');
   probe('offen');
+  mdb_dashboard.quellen_vergessen;
   IF l_fehler > 0 THEN
     RAISE_APPLICATION_ERROR(-20105, l_fehler || ' Abfragen des Dashboards scheitern, siehe oben. Mediatabellen und ' ||
       'Medien sind unveraendert; alles ausser dem Dashboard arbeitet.');

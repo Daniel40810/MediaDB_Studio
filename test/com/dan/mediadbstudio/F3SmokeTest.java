@@ -87,6 +87,9 @@ public final class F3SmokeTest {
         System.exit(p.ende("f3_smoketest.txt"));
     }
 
+    private static final String PRUEFEN = "BEGIN mdb_dashboard.quellen_pruefen; END;";
+    private static final String VERGESSEN = "BEGIN mdb_dashboard.quellen_vergessen; END;";
+
     private static int zaehle(FakeJdbc fake, String teil) {
         int n = 0;
         for (FakeJdbc.Anweisung a : fake.ausgefuehrt()) {
@@ -115,8 +118,13 @@ public final class F3SmokeTest {
                 }
             }
             p.pruefe("ein Lesen fragt jede der vierzehn Funktionen des Pakets genau einmal, dazu Version und ORDX – sonst"
-                    + " nichts, und es ändert nichts", fehlt.isEmpty() && fake.ausgefuehrt().size() == 16 && zaehle(fake,
+                    + " nichts, und es ändert nichts", fehlt.isEmpty() && fake.ausgefuehrt().size() == 18 && zaehle(fake,
                     "COMMIT") == 0, fehlt + " · " + fake.ausgefuehrt().size() + " Anweisungen");
+            List<String> folge = fake.ausgefuehrt().stream().map(FakeJdbc.Anweisung::sql).toList();
+            p.pruefe("die Quellen prüft es dabei einmal: vor der ersten Funktion; als Letztes vergisst die Datenbank den"
+                    + " Befund", zaehle(fake, PRUEFEN) == 1 && zaehle(fake, VERGESSEN) == 1 && folge.indexOf(PRUEFEN) == 1
+                    && folge.indexOf(VERGESSEN) == folge.size() - 1, (folge.indexOf(PRUEFEN) + 1) + ". und "
+                    + (folge.indexOf(VERGESSEN) + 1) + ". von " + folge.size());
             p.gleich("Bestand: Mediatabellen (ohne den Entwurf), Medien, Fassungen, Marken, Byte, Laufzeit",
                     "2 · 46 · 128 · 917 · 1372413713 · 3361000", d.angelegte().size() + " · " + d.medien() + " · "
                     + d.fassungen() + " · " + d.marken() + " · " + d.bytes() + " · " + d.laufzeitMs());
@@ -181,6 +189,28 @@ public final class F3SmokeTest {
                     && e.medien() == 46 && e.offenAlle() == 8 && e.passt(), e.probleme().toString());
             p.pruefe("der Bericht nennt, was nicht gelesen ist", F3Zugang.berichtText("x", "x", e).contains("## Nicht"
                     + " gelesen\n\n- `mdb_dashboard.platz`: "), null);
+
+            // die Prüfung der Quellen vorweg scheitert, oder die Datenbank kennt sie noch nicht: Gelesen wird trotzdem alles
+            FakeJdbc fake3 = new FakeJdbc();
+            new F3Fake(fake3);
+            Verbindungen v3 = new Verbindungen(fake3.fabrik());
+            Sitzung s3 = v3.oeffnen(Profil.vorschlag(), "x".toCharArray());
+            try {
+                fake3.scheitert("mdb_dashboard.quellen_pruefen", "ORA-04068: existing state of packages has been discarded");
+                fake3.vergessen();
+                Stand ohne = F3Zugang.stand(s3);
+                String scheitert = ohne.probleme() + " " + ohne.medien() + " " + ohne.offenAlle() + " " + zaehle(fake3,
+                        VERGESSEN);
+                fake3.antwort("mdb_info.version", (q, w) -> FakeJdbc.zeilen(new Object[] {Version.SCHEMA_ERWARTET, "A",
+                    "F3", "F3-1"}));
+                fake3.vergessen();
+                Stand aelter = F3Zugang.stand(s3);
+                p.gleich("scheitert die Prüfung vorweg, oder ist die Datenbank älter als die Skripte, prüft jede Funktion"
+                        + " für sich – alles ist gelesen", "{} 46 8 0 · {} 46 8 0", scheitert + " · " + aelter.probleme()
+                        + " " + aelter.medien() + " " + aelter.offenAlle() + " " + zaehle(fake3, "quellen_"));
+            } finally {
+                v3.schliessen();
+            }
 
             fake.antwort("mdb_info.version", (q, w) -> FakeJdbc.zeilen(new Object[] {"0.6.1", "F", "F2", "F2-2"}));
             fake.vergessen();
@@ -715,6 +745,11 @@ public final class F3SmokeTest {
         p.pruefe("jede Funktion, die das Studio fragt, steht im Paket, und der Nachtrag führt jede einmal zur Probe aus",
                 ohne.isEmpty() && kopf.contains("FUNCTION laufzeilen(") && zaehle(nachtrag, "  probe('laufzeilen ") == 4,
                 ohne.toString());
+        p.pruefe("die Platte fragt das Paket an genau zwei Stellen: beim Prüfen vorweg und für eine Quelle ohne gemerkten"
+                + " Befund; quellen, zustand und offen gehen über quelle_befund, und der Nachtrag prüft vor der ersten Probe",
+                zaehle(rumpf.replaceAll("(?m)--.*$", ""), "mdb_quellen.befund(") == 2 && zaehle(rumpf,
+                "mdb_dashboard.quelle_befund(q.name)") == 3 && vor(nachtrag, "  mdb_dashboard.quellen_pruefen;",
+                "  probe('tabellen');") && vor(nachtrag, "  probe('offen');", "  mdb_dashboard.quellen_vergessen;"), null);
         p.pruefe("das Paket liest nur: kein INSERT, UPDATE, DELETE, MERGE, COMMIT und keine DDL", !Pattern.compile(
                 "(?im)^\\s*(INSERT|UPDATE|DELETE|MERGE|COMMIT|ROLLBACK|EXECUTE IMMEDIATE '(CREATE|ALTER|DROP))\\b").matcher(
                 rumpf).find(), null);
