@@ -1,6 +1,6 @@
 MediaDB_Studio · C3 SmokeTest – Editor für die Textdatei, ohne Datenbank
-Lauf 25.12.2026 00:57:05 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
-  info    Ablage und Probedateien für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c3-1147493449919849001
+Lauf 25.12.2026 01:59:15 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
+  info    Ablage und Probedateien für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c3-5720735812698268286
 
 == 1 Die Textdatei als Modell
   ok      Kopfzeilen: BOM und CRLF überlesen, Namen groß, was nicht passt, übergangen – [Kopf[name=KENNUNG, wert=E01], Kopf[name=TITEL, wert=Rundgang], Kopf[name=DATEI, wert=e01.mp4], Kopf[name=DATEI_OHNE_STIMME, wert=e01_ohne.mp4], Kopf[name=STAND, wert=]]
@@ -65,4 +65,4 @@ Zweite Zeile.
   ok      danach: „Textdatei …“ zum Bearbeiten; die Textdatei nennt keine Dateien, der Verweis bleibt frei – Textdatei … · BEARBEITEN · aaa.txt · true true true · Textdatei aaa.txt in MEDIEN angelegt.
   info    Bild: docs/pruefung/c3_bibliothek.png
 
-34 bestanden, 0 fehlgeschlagen, 4 Hinweise · 4708 ms
+34 bestanden, 0 fehlgeschlagen, 4 Hinweise · 2940 ms

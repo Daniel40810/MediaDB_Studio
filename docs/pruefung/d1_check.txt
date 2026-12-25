@@ -1,0 +1,55 @@
+MediaDB_Studio · D1 Check – Betrachter gegen PDBORCL
+Lauf 25.12.2026 01:58:05 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema
+  ok      mdb_info.version (D1 braucht keinen Nachtrag) – 0.4.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C3-1
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      der Ordner der Quelle MEDIEN ist von hier aus zu erreichen (Studio und Datenbank auf einem Rechner) – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+
+== 2 Inhalt holen: BLOB, BFILE, Adresse
+  ok      angelegt: ein Bild mit drei Fassungen (BLOB, BFILE, URL), vier Dokumente, ein Verweis – BILD · BLOB/BFILE/URL · DOKUMENT · BLOB/BLOB/BLOB/BFILE
+  ok      wie der Betrachter die Fassungen zeigt – BILD BILD BILD · DOKUMENT DOKUMENT DOKUMENT DOKUMENT
+  ok      BLOB: der Inhalt ist die eingelagerte Datei, SHA-256 wie im Katalog – 62433 Byte · 9 ms · STIMMT
+  ok      über der Obergrenze wird nichts gelesen – 62433 Byte · zuGross true
+  ok      BLOB in eine Datei: Inhalt gleich, keine Datei .teil – 62433 Byte · STIMMT
+  ok      BFILE: die Datei aus dem Ordner der Quelle kommt über die Datenbank, SHA-256 wie im Katalog – 62433 Byte · 11 ms · STIMMT
+  ok      BFILE in eine Datei: Inhalt gleich – 62433 Byte · STIMMT
+  ok      24-mal hintereinander geöffnet und wieder geschlossen – auch wenn über der Obergrenze nichts gelesen wird, bleibt keine Datei offen – 24 von 24
+  ok      Adresse: das Studio ruft sie selbst ab; im Katalog steht keine Prüfsumme – 27167 Byte · 31 ms · OHNE
+  ok      die Datei hat sich seit dem Verweisen geändert: Die Prüfsumme weicht vom Katalog ab – 30 Byte · WEICHT_AB
+  ok      die Datei fehlt: Die Datenbank meldet ORA-22288 – ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich
+  ok      und am Ziel von „Speichern unter …“ entsteht dann nichts
+
+== 3 Die Probedaten
+  ok      das Standbild der Folge E01: als BLOB geholt, SHA-256 wie im Katalog, ein JPEG 640 × 360 – 27148 Byte · 3 ms · STIMMT
+  ok      der Film der Folge E01 über BFILE in eine Datei: Größe und SHA-256 wie im Katalog – 21,8 MB in 144 ms (151 MB/s) · STIMMT
+  ok      zum Ansehen in den Speicher geholt wird ein Film nicht: über der Obergrenze nur die Länge – 21,8 MB · 2 ms
+  info    die Adresse der Probedaten im Netz: 27148 Byte in 1226 ms, 640 × 360 – https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/e01_ctx_rundgang.jpg
+
+== 4 Das Modul Betrachter an der Datenbank
+  info    Bild: docs/pruefung/d1_check_bild.png
+  ok      das Bild aus dem BLOB: 960 × 540, Prüfsumme wie im Katalog, dekodiert auf einem Faden des Betrachters – BILD 960 × 540 · 61,0 KB in 4 ms geholt (aus der Datenbank) · SHA-256 wie im Katalog
+  ok      dasselbe Bild als Verweis: über die Datenbank aus MEDIEN – BILD 960 × 540 · 61,0 KB in 3 ms geholt (über die Datenbank aus MEDIEN) · SHA-256 wie im Katalog
+  ok      das Bild von der Adresse – BILD 480 × 270 · 26,5 KB in 1 ms geholt (von der Adresse) · ohne Prüfsumme im Katalog
+  ok      der Text: Art, Zeichensatz, Zeilen – DOKUMENT text · Text · UTF-8 · LF · 3 Zeilen · 77 Byte
+  ok      die CSV-Datei als Tabelle – DOKUMENT tabelle · CSV · US-ASCII · LF · 4 Zeilen · 74 Byte
+  info    Bild: docs/pruefung/d1_check_pdf.png
+  ok      das PDF in Seiten – DOKUMENT seiten · PDF 1.4 · 1 Seite · 679 Byte
+  ok      die Datei fehlt: eine Karte mit der Meldung der Datenbank – KARTE FEHLER · Dokument | Der Inhalt lässt sich nicht holen | ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich | Verweis: MEDIEN / d1check_weg.txt | Bei einem Verweis liest der Datenbankdienst die Datei: Sie muss im Ordner der Quelle liegen und für ihn lesbar sein.
+  ok      die Folge E01: ihre Hauptfassung ist ein Film – eine Karte, bis D2 die Wiedergabe bringt – KARTE HINWEIS · ERKLAERVIDEO · VIDEOS_CTX/E01 · Fassung „Original“ (Hauptfassung) · Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · video/mp4 · 21,8 MB
+  info    Bild: docs/pruefung/d1_check_standbild.png
+  ok      ihr Standbild im Betrachter – BILD 640 × 360 · 26,5 KB in 3 ms geholt (aus der Datenbank) · SHA-256 wie im Katalog
+
+== 5 Die Bibliothek an der Datenbank
+  ok      Vorschaubild in der eigenen Mediatabelle: das eingelagerte Bild, auf 640 × 360 verkleinert – d1check_bild · 640 × 360 · Original
+  ok      Vorschaubild der ersten Folge: ihr Standbild – VIDEOS_CTX/E01 · 640 × 360 · Standbild
+
+== 6 Nichts geblieben
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 70 Objekte
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
+  ok      die Dateien des Laufs sind aus dem Ordner der Quelle MEDIEN gelöscht – 0
+  ok      keine offene Transaktion in der Studio-Sitzung – der Betrachter liest nur
+
+34 bestanden, 0 fehlgeschlagen, 5 Hinweise · 12686 ms

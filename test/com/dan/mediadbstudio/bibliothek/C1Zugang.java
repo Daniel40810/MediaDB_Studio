@@ -237,7 +237,7 @@ public final class C1Zugang {
         warte(() -> m[0].ladungen() > vorher && !m[0].laedt(), 5000);
         p.pruefe("sobald es zu sehen ist: gelesen", !m[0].veraltet() && m[0].seite() != null && m[0].medium() != null,
                 m[0].unterzeile());
-        p.gleich("neun Anweisungen: Katalog 3, Seite 2, Medium 4", 9, f.anweisungen().size());
+        p.gleich("zehn Anweisungen: Katalog 3, Seite 2, Medium 4, Vorschaubild 1 (seit D1)", 10, f.anweisungen().size());
         p.gleich("Pille: nur angelegte Mediatabellen, ERKLAERVIDEO gewählt", "1 · ERKLAERVIDEO · Mediatabelle:"
                 + " ERKLAERVIDEO · Erklärvideos", m[0].tabellenwahl.werte().size() + " · " + m[0].tabelle() + " · "
                 + m[0].tabellenwahl.text());
@@ -290,7 +290,7 @@ public final class C1Zugang {
         int d = m[0].details();
         SwingUtilities.invokeAndWait(() -> m[0].waehle(m[0].seite().eintraege().get(11).id()));
         warte(() -> m[0].details() > d && !m[0].laedt(), 5000);
-        p.gleich("ein anderes Medium gewählt: vier Anweisungen, Liste und Blatt folgen", "4 · 11 · VIDEOS_GEOTIFF/E02"
+        p.gleich("ein anderes Medium gewählt: vier Anweisungen und das Vorschaubild, Liste und Blatt folgen", "5 · 11 · VIDEOS_GEOTIFF/E02"
                 + " · Query-Labor", f.anweisungen().size() + " · " + m[0].liste.getSelectedRow() + " · "
                 + m[0].medium().kennung() + " · " + m[0].kopfName());
         int d2 = m[0].details();
@@ -302,7 +302,7 @@ public final class C1Zugang {
         });
         f.vergessen();
         warte(() -> m[0].details() > d2 && !m[0].laedt(), 5000);
-        p.gleich("drei Zeilen schnell hintereinander: nur die letzte wird gelesen", "4 · VIDEOS_GEOTIFF/E05",
+        p.gleich("drei Zeilen schnell hintereinander: nur die letzte wird gelesen", "5 · VIDEOS_GEOTIFF/E05",
                 f.anweisungen().size() + " · " + m[0].medium().kennung());
 
         // suchen
@@ -358,7 +358,7 @@ public final class C1Zugang {
         f.vergessen();
         SwingUtilities.invokeAndWait(m[0]::gezeigt);
         warte(() -> m[0].ladungen() > l1 && !m[0].laedt(), 5000);
-        p.gleich("kommt das Modul wieder nach vorn, liest es neu", 9, f.anweisungen().size());
+        p.gleich("kommt das Modul wieder nach vorn, liest es neu – das Vorschaubild hat es noch", 9, f.anweisungen().size());
         f.scheitert("FROM (SELECT m.medium_id", "ORA-00942: Tabelle oder View nicht vorhanden");
         lade(m[0], m[0]::aktualisieren);
         p.pruefe("Liste nicht lesbar: Meldung unten, Liste und Blatt leer", m[0].meldung().contains("ORA-00942")

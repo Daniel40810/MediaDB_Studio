@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 25.12.2026 (Stufen 0, A und B abgeschlossen; Stufe C: C1 – Bibliothek zum Lesen – und C2 – Medien und Fassungen anlegen, ändern, löschen – abgeschlossen, siehe [pruefung/C1.md](pruefung/C1.md) und [pruefung/C2.md](pruefung/C2.md); C3 – Editor für die Textdatei, Studio 0.5.0 und Schema 0.4.1 – geliefert, siehe [pruefung/C3.md](pruefung/C3.md); als Nächstes der Plan zu Stufe D)
+Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0, ohne Schema-Nachtrag – geliefert, siehe [pruefung/D1.md](pruefung/D1.md); als Nächstes D2, die Wiedergabe über VLC)
 
 ## Ziel
 
@@ -16,7 +16,7 @@ MediaDB_Studio verwaltet Mediendateien in Oracle: Bilder, Ton, Filme und Dokumen
 
 ## Ausgangslage (24.12.2026)
 
-- **MediaDB_Studio** ist ein leeres NetBeans-Gerüst (JDK 21) mit `FStyle.jar`, `Steuerhaus.jar` und `ojdbc11.jar` in `lib/`. `src/` ist leer, `test/` ist als Testordner eingetragen, eine Hauptklasse fehlt, Git gibt es nicht.
+- **MediaDB_Studio** ist ein leeres NetBeans-Gerüst (JDK 21) mit `FStyle.jar`, `Steuerhaus.jar` und `ojdbc11.jar` in `lib/` (seit D1 dazu `ORDX_Engine.jar`). `src/` ist leer, `test/` ist als Testordner eingetragen, eine Hauptklasse fehlt, Git gibt es nicht.
 - **Die drei Bibliotheken** sind Byte für Byte dieselben wie in ORD_Studio, CTX_Studio und Oracle_Developer (nur GeoTiffReader hat ein anderes `Steuerhaus.jar`). FStyle bringt `FFileChooser`, `FCodeEditor`, `FTable` und `fdal.text` mit.
 - **Probedaten** liegen in vier Projekten unter `docs/videos`: je 10 Folgen in zwei Fassungen (mit und ohne Stimme), dazu je Folge eine Textdatei und je Ordner eine `videos.json`.
 
@@ -46,7 +46,7 @@ MediaDB_Studio verwaltet Mediendateien in Oracle: Bilder, Ton, Filme und Dokumen
 | Oracle_Developer | Editor und Ergebnisraster (Pakete `editor`, `grid`) für die DDL-Vorschau |
 | FMediaPlayer | Wiedergabe über vlcj/VLC, Transportleiste, Suchleiste |
 
-Wie bei ORD_Studio werden Klassen kopiert und angepasst; ein gemeinsames JAR gibt es nicht.
+Wie bei ORD_Studio werden Klassen kopiert und angepasst; ein gemeinsames JAR gibt es nicht. Eine Ausnahme seit D1: Die Leser für Dokumente und der PDF-Maler aus ORD_Studio brauchen die ORDX-Engine, und die liegt als `ORDX_Engine.jar` in `lib/` – dieselbe Datei wie in ORD_Studio.
 
 ## Entscheidungen (24.12.2026)
 
@@ -219,10 +219,37 @@ Alle zwölf wie empfohlen („Alle A“).
 
 Festlegungen: Schema 0.4.0 als Nachtrag mit C2 (`db/nachtrag_0.4.0.sql`, als MEDIADB; `MDB_MEDIEN` und das Schreiben der Textdatei über `UTL_FILE`), die Probedaten bleiben; C1 liest nur und braucht keinen Nachtrag. Kennung als Vorschlag aus dem Dateinamen, änderbar, eindeutig je Mediatabelle. Fassungen in C2: hinzufügen in allen drei Speicherarten, Hauptfassung setzen, Bezeichnung ändern, entfernen; Umlagern bleibt in F. Marken sind in C nur zu sehen und ändern sich im Editor. Ein Medium ohne Textdatei ist erlaubt. Sperre wie bei den Mediatabellen. Vorschau und Wiedergabe bleiben in D. Studio 0.3.0 mit C1, 0.4.0 mit C2, 0.5.0 mit C3. Je Teilstufe ein `SmokeTest` und ein `Check`, der eine eigene Mediatabelle anlegt und wieder entfernt; an `ERKLAERVIDEO` ändert keine Prüfklasse etwas. Was C1 daraus gemacht hat, steht in [pruefung/C1.md](pruefung/C1.md). Was C2 dazu festlegt – vor allem, was bei einem Medium mit Textdatei gesperrt ist –, steht in [pruefung/C2.md](pruefung/C2.md). C3 schreibt die Textdatei über `MDB_MEDIEN` (Nachtrag 0.4.1) und lädt das Medium daraus neu; dafür kennt der Lader die Kopfzeilen `MEDIUM` und `ART` und Dateien in einer anderen Quelle (`DATEI: QUELLE/datei`), und ein umgehängtes Medium lässt er in Ruhe. Verweise und Hauptfassung sind seitdem nur gesperrt, wenn die Textdatei Dateien nennt. Einzelheiten in [pruefung/C3.md](pruefung/C3.md).
 
+## Entscheidungen zu Stufe D (25.12.2026)
+
+Alle dreizehn wie empfohlen („Alle A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | drei Teilstufen mit je eigener Prüfung: D1 Modul, Inhalt holen, Bild und Dokument · D2 Film und Ton über VLC · D3 Sprungmarken, Fassungswechsel, Untertitel, Standbild |
+| 2 | Ort | eigenes Modul „Betrachter“ (Alt+4) mit einem Reiter je Medium; die Bibliothek öffnet es mit „Ansehen“, Enter oder Doppelklick |
+| 3 | Vorschau in der Bibliothek | kleines Bild im Blatt „Kern“, wenn das Medium ein Bild ist oder eine Bild-Fassung hat |
+| 4 | Videobild | leichtgewichtig: VLC liefert die Bilder, das Studio malt sie; vorab eine Probe an 1080p – trägt sie nicht, die schwergewichtige Fläche wie im FMediaPlayer |
+| 5 | Weg des Inhalts bei Film und Ton | direkt aus der Datenbank: VLC liest stückweise aus BLOB oder BFILE, über eine zweite Verbindung, die nur liest; Adressen spielt VLC selbst |
+| 6 | Bild | `BildAnsicht` aus ORD_Studio als Kopie: einpassen, 1:1, zoomen, verschieben – ohne Histogramm, Kanäle, Pixelwert |
+| 7 | Dokument | Text, CSV, XML, HTML und PDF mit den Ansichten aus ORD_Studio, samt Suche; alles andere bekommt eine Karte mit „Extern öffnen“ |
+| 8 | Herausgeben | „Speichern unter …“ für jede Fassung, mit Vergleich der SHA-256 |
+| 9 | Bedienleiste | `FSeekBar`, `FTransportBar`, `FIconButton` aus FMediaPlayer als Kopie, an Nautik und Labor angepasst |
+| 10 | Sprungmarken | Listen „Kapitel“ und „Gesprochener Text“, die laufende Marke hervorgehoben; Kapitelstriche auf der Suchleiste, Untertitelzeile zuschaltbar |
+| 11 | Fassungswechsel | Auswahl in der Leiste; der Wechsel behält Zeit und Zustand; die Bild-Fassung dient als Plakat vor dem Start |
+| 12 | Standbild | das laufende Bild als PNG speichern oder als neue Fassung einlagern |
+| 13 | VLC und Prüfung | die sechs Jars aus FMediaPlayer nach `lib/`; VLC selbst kommt vom Rechner und steht im Umgebungscheck; der Abspieler liegt hinter einer Schnittstelle – SmokeTest mit Probe-Abspieler, die Checks spielen wirklich, stumm |
+
+Festlegungen: Ton läuft über VLC mit derselben Leiste, ohne Wellenform. Ohne VLC gehen Bild und Dokument; Film und Ton bieten „Extern öffnen“. Adressen nur mit `http` und `https`, mit Zeitgrenze; Bild und Dokument holt das Studio selbst. Der Betrachter liest nur – die einzige Ausnahme wird das Einlagern eines Standbilds (D3). ORD_Studio und FMediaPlayer bleiben unberührt. Studio 0.6.0 mit D1, 0.7.0 mit D2, 0.8.0 mit D3. Je Teilstufe ein `SmokeTest` und ein `Check` mit eigener Mediatabelle; an `ERKLAERVIDEO` ändert keine Prüfklasse etwas.
+
+Was FMediaPlayer mitbringt (gelesen am 25.12.2026): vlcj 4.7.3, vlcj-natives 4.7.0, jna 5.15.0, jna-platform 5.12.0, slf4j-api 1.7.36 und slf4j-nop-stub, zusammen 3,9 MB, Java 21. Sein Videobild ist eine schwergewichtige AWT-Fläche (`EmbeddedMediaPlayerComponent`); vlcj 4.7.3 kann die Bilder auch an das Programm liefern und Medien aus einer eigenen, springbaren Quelle lesen – darauf bauen die Entscheidungen 4 und 5.
+
+Was D1 daraus gemacht hat – der Betrachter für Bild und Dokument, „Speichern unter …“, „Extern öffnen“, das Vorschaubild, und warum `ORDX_Engine.jar` dazugekommen ist –, steht in [pruefung/D1.md](pruefung/D1.md).
+
 ## Offene Punkte
 
 1. **Ordner auflisten (Stufe F):** Die Datenbank kann einen Ordner nicht auflisten. Der Lader bekommt die Dateinamen genannt (Entscheidung 1 zu A3); für den Abgleich mit den Ordnern nennt sie das Studio, das auf demselben Rechner läuft.
 2. **Unterordner einer Quelle:** `MDB_DATEI` nimmt vorerst nur Dateinamen ohne Ordneranteil.
 3. **Git:** Repo [Daniel40810/MediaDB_Studio](https://github.com/Daniel40810/MediaDB_Studio), öffentlich, Zweig `main`. Die URL-Probe aus A3 zeigt auf `medien/standbilder` in diesem Repo.
-4. **FMediaPlayer** muss für Stufe D als Ordner eingebunden werden.
+4. **FMediaPlayer** ist für den Plan zu Stufe D gelesen worden (nur lesend eingebunden). Für D2 muss der Ordner wieder eingebunden sein: Von dort kommen die sechs Jars und die Bedienleiste.
 5. **`ORDX_FORMATE`:** Dieses eine Recht kann SYSTEM nicht weitergeben (ORA-01720); MEDIADB hat 11 von 12 ORDX-Rechten. Gehört in den Plan zu Stufe E.
+6. **Lizenz von vlcj (vor D2 klären):** vlcj steht unter der GPL, Version 3. Mit Entscheidung 13 lägen seine Jars im öffentlichen Repo und in der `.exe`. Soll das Studio je anders als unter der GPL weitergegeben werden, braucht es eine kommerzielle Lizenz von Caprica Software oder einen anderen Weg der Wiedergabe. D1 kommt ohne vlcj aus.

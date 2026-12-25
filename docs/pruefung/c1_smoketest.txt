@@ -1,6 +1,6 @@
 MediaDB_Studio · C1 SmokeTest – Bibliothek zum Lesen, ohne Datenbank
-Lauf 25.12.2026 01:02:11 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-12165786229076573781
+Lauf 25.12.2026 02:01:07 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-5131615583310149656
 
 == 1 Datenschicht
   ok      Katalog: ERKLAERVIDEO angelegt, FOTO im Entwurf – 0.4.1
@@ -37,7 +37,7 @@ Lauf 25.12.2026 01:02:11 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
 == 2 Modul Bibliothek
   ok      verbunden, aber nicht zu sehen: nichts gelesen – MEDIADB@PDBORCL · 21.3.0.0.0 · noch nicht gelesen
   ok      sobald es zu sehen ist: gelesen – MEDIADB@PDBORCL · 21.3.0.0.0 · ERKLAERVIDEO · Erklärvideos · 40 Medien
-  ok      neun Anweisungen: Katalog 3, Seite 2, Medium 4 – 9
+  ok      zehn Anweisungen: Katalog 3, Seite 2, Medium 4, Vorschaubild 1 (seit D1) – 10
   ok      Pille: nur angelegte Mediatabellen, ERKLAERVIDEO gewählt – 1 · ERKLAERVIDEO · Mediatabelle: ERKLAERVIDEO · Erklärvideos
   ok      Liste: 40 Zeilen, die erste gewählt, kein Blättern – 40 · 0 · 1–40 von 40 · false
   ok      Zeile der Liste – VIDEOS_CTX/E01 | Rundgang | Film | 1:01 | 4 · BFILE BLOB URL
@@ -55,8 +55,8 @@ Lauf 25.12.2026 01:02:11 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
   info    Bild: docs/pruefung/c1_marken.png
   ok      Blatt Text: die Beschreibung, nur zum Lesen, Anfang oben
   info    Bild: docs/pruefung/c1_text.png
-  ok      ein anderes Medium gewählt: vier Anweisungen, Liste und Blatt folgen – 4 · 11 · VIDEOS_GEOTIFF/E02 · Query-Labor
-  ok      drei Zeilen schnell hintereinander: nur die letzte wird gelesen – 4 · VIDEOS_GEOTIFF/E05
+  ok      ein anderes Medium gewählt: vier Anweisungen und das Vorschaubild, Liste und Blatt folgen – 5 · 11 · VIDEOS_GEOTIFF/E02 · Query-Labor
+  ok      drei Zeilen schnell hintereinander: nur die letzte wird gelesen – 5 · VIDEOS_GEOTIFF/E05
   ok      Suche „rundgang“: vier Zeilen, die erste gewählt – 4 · 1–4 von 4 · VIDEOS_CTX/E01
   ok      Suche ohne Treffer: leere Liste, leeres Blatt, Hinweis im Kopf – 0 · keine Treffer · Keine Treffer für „gibtsnicht“ · true
   ok      getippt: das Suchfeld wartet, dann eine Suche – 1 · 4
@@ -66,7 +66,7 @@ Lauf 25.12.2026 01:02:11 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
   ok      Aktualisieren hält Mediatabelle, Seite und Auswahl – 201–400 von 450 · Seite 2 von 3 · Zeile 57
   ok      Blättern über das Ende hinaus: letzte Seite, Weiter gesperrt – 50 · 401–450 von 450 · Seite 3 von 3 · false
   ok      eine Suche beginnt wieder auf Seite 1 – 1–44 von 44
-  ok      kommt das Modul wieder nach vorn, liest es neu – 9
+  ok      kommt das Modul wieder nach vorn, liest es neu – das Vorschaubild hat es noch – 9
   ok      Liste nicht lesbar: Meldung unten, Liste und Blatt leer – ORA-00942: Tabelle oder View nicht vorhanden
   ok      Schema mit anderer Version: Hinweis, gesperrt – gelesen wird trotzdem – Das Schema hat die Version 0.2.0, dieses Studio erwartet 0.4.1 – das Modul zeigt nur an.
   ok      danach wieder frei, Meldung geleert – MEDIADB@PDBORCL · 21.3.0.0.0 · ERKLAERVIDEO · Erklärvideos · 40 Medien
@@ -74,14 +74,14 @@ Lauf 25.12.2026 01:02:11 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
 
 == 3 Hauptfenster
   ok      Modul Bibliothek ist gebaut, nicht mehr geplant – BibliothekModul
-  ok      noch vier Module geplant – 4
-  ok      Version des Studios: mindestens 0.3.0 – 0.5.0 · C3
+  ok      noch drei Module geplant (seit D1 ist der Betrachter gebaut) – 3
+  ok      Version des Studios: mindestens 0.3.0 – 0.6.0 · D1
   ok      verbunden – null
   ok      verbunden, Bibliothek nicht offen: sie hat noch nichts gelesen – 0
   ok      Befehl „Bibliothek“ öffnet das Modul, Statuszeile ohne „geplant“ – Bibliothek
   ok      geöffnet liest sie einmal: Zahl der Treffer, Seite und das erste Medium mit vier Anweisungen – 1 · 1 · 4
   info    Bild: docs/pruefung/c1_hauptfenster.png
   ok      zurück aus dem Modul Mediatabellen: die Bibliothek liest neu – 2 Seiten gelesen
-  ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=34}
+  ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=35}
 
-71 bestanden, 0 fehlgeschlagen, 6 Hinweise · 6765 ms
+71 bestanden, 0 fehlgeschlagen, 6 Hinweise · 7101 ms

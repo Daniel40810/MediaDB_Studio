@@ -1,5 +1,5 @@
 MediaDB_Studio · C1 Check – Bibliothek gegen PDBORCL
-Lauf 25.12.2026 01:03:03 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
+Lauf 25.12.2026 02:04:25 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema
@@ -9,14 +9,14 @@ Lauf 25.12.2026 01:03:03 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
 == 2 ERKLAERVIDEO lesen
   ok      Liste: Treffer = Zahl der Medien – 40
   ok      Liste: Zeilen der ersten Seite – 40
-  info    Liste gelesen in 11 ms (zwei Anweisungen)
+  info    Liste gelesen in 12 ms (zwei Anweisungen)
   ok      Liste: Kennung, Titel, Art und Zahl der Fassungen in der Reihenfolge der Kennung – VIDEOS_CTX/E01|Rundgang|FILM|4 … VIDEOS_ORD/E10|Migration und Dashboard|FILM|3
   ok      Liste: Speicherarten des ersten Mediums – BFILE BLOB URL
   ok      Suche „rundgang“: Treffer wie die eigene Abfrage – 4 Treffer, erwartet 4
   ok      Suche „ctxsys index“: Treffer wie die eigene Abfrage – 2 Treffer, erwartet 2
   ok      Suche „ORD/E0“: Treffer wie die eigene Abfrage – 9 Treffer, erwartet 9
   ok      Suche „gibt es nicht“: Treffer wie die eigene Abfrage – 0 Treffer, erwartet 0
-  info    Medium VIDEOS_CTX/E01 gelesen in 36 ms (vier Anweisungen)
+  info    Medium VIDEOS_CTX/E01 gelesen in 35 ms (vier Anweisungen)
   ok      Medium: Kern gegen die Tabelle – VIDEOS_CTX/E01|Rundgang|FILM|72300|de|e01_ctx_rundgang.txt|4c3692ab105392a51be01dc5ddf9eb5c9d2fe00d48c46240425a70554d9be74a|3353
   ok      Medium: Quelle der Textdatei – VIDEOS_CTX
   ok      Medium: der Text ist ganz gelesen – 3353 Zeichen, beginnt mit „KENNUNG: E01“
@@ -25,7 +25,7 @@ Lauf 25.12.2026 01:03:03 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
   ok      Medium: Marken und Kapitel gegen die Tabelle – 20/7
   ok      Medium: Marken in der Reihenfolge der Zeit
   ok      alle Medien der Seite einzeln gelesen, Fassungen wie in der Liste – 40
-  info    40 Medien einzeln gelesen in 223 ms
+  info    40 Medien einzeln gelesen in 208 ms
 
 == 3 Eigene Mediatabelle C1CHECK
   ok      C1CHECK angelegt und gefüllt – 205/3/3
@@ -47,7 +47,7 @@ Lauf 25.12.2026 01:03:03 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
   ok      Suche „nirgends“ – ohne Treffer – 0
   ok      K001: Kern – K001 · Übergröße 100%_Rabatt \ Ende · BILD · 1000 · Äpfel, Straße
   ok      K001: eigene Spalten – Text, Zahl mit Komma, Datum, Ja/Nein, Auswahl (später hinzugefügt) – Ort=Ort 1, Betrag=12,5, Tag=03.02.2026, Fertig=Ja, Stimmung=bewegt
-  ok      K001: ohne Textdatei, geändert nach dem Anlegen – 25.12.2026 01:03 · 25.12.2026 01:03
+  ok      K001: ohne Textdatei, geändert nach dem Anlegen – 25.12.2026 02:04 · 25.12.2026 02:04
   ok      K001: Text mit Zeilenwechsel und Umlauten – Zeile 1
 Zeile 2 äöü · 19
   ok      K001: drei Fassungen in ihrer Reihenfolge, je Speicherart der Ort – Netz/URL/true/https://example.org/bild.jpg/null, Eingelagert/BLOB/false/in der Datenbank · abc.txt/3, Verweis/BFILE/false/MEDIEN / gibt_es_nicht.mp4/null
@@ -64,7 +64,7 @@ Zeile 2 äöü · 19
   ok      ERKLAERVIDEO im Modul: Fassungen/Marken/Zeichen wie in der Tabelle – 4/20/3353
   ok      ERKLAERVIDEO im Modul: Suche „rundgang“ – 4
   info    Kopf: Rundgang · VIDEOS_CTX/E01 · Film · 1:12 · 4 Fassungen · 20 Marken
-  info    Modul geöffnet und gelesen in 495 ms (Katalog, Seite, erstes Medium), Medium gewählt und gelesen in 28 ms
+  info    Modul geöffnet und gelesen in 553 ms (Katalog, Seite, erstes Medium), Medium gewählt und gelesen in 25 ms
   ok      C1CHECK im Modul: zwei Seiten – 200 · 1–200 von 205 · Seite 1 von 2
   ok      C1CHECK im Modul: K001 mit drei Fassungen, drei Marken, fünf eigenen Spalten – K001 · 3 · 3 · 5
   ok      C1CHECK im Modul: Suche „zehner“ – 20 · 1–20 von 20
@@ -74,4 +74,4 @@ Zeile 2 äöü · 19
   ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
   ok      keine offene Transaktion in der Studio-Sitzung
 
-55 bestanden, 0 fehlgeschlagen, 7 Hinweise · 8793 ms
+55 bestanden, 0 fehlgeschlagen, 7 Hinweise · 8915 ms

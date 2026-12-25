@@ -113,7 +113,7 @@ public final class B2SmokeTest {
                         "tabellen".equals(h[0].modulleiste().gewaehlt())
                                 && !h[0].statuszeile().meldung().contains("geplant"), h[0].statuszeile().meldung());
                 long geplant = h[0].module().stream().filter(com.dan.mediadbstudio.modul.Modul::geplant).count();
-                p.gleich("noch vier Module geplant", 4L, geplant);
+                p.gleich("noch drei Module geplant (seit D1 ist der Betrachter gebaut)", 3L, geplant);
                 SwingUtilities.invokeAndWait(() -> h[0].frame().dispose());
             }
         } catch (Throwable t) {

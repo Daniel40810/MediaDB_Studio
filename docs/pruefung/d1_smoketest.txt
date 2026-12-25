@@ -1,0 +1,123 @@
+MediaDB_Studio · D1 SmokeTest – Betrachter für Bild und Dokument, ohne Datenbank
+Lauf 25.12.2026 01:57:04 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
+  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047
+
+== 1 Inhalt holen: BLOB, BFILE, Adresse
+  ok      Darstellung nach dem MIME-Typ – BILD FILM TON DOKUMENT DOKUMENT DOKUMENT DOKUMENT SONSTIGES
+  ok      ohne brauchbaren MIME-Typ entscheidet die Endung – BILD FILM TON DOKUMENT DOKUMENT SONSTIGES SONSTIGES
+  ok      Name einer Fassung: Dateiname, sonst Datei, sonst das Ende der Adresse, sonst die Nummer – a.txt · b.mp4 · bild%20eins.jpg · fassung_7
+  ok      Dateiname für Windows: ohne Ordner, ohne verbotene Zeichen, nie leer – c_d.txt · a_b_c.pdf · inhalt · x
+  ok      Adressen: nur http und https mit Rechnername – ok · ok · http oder https · http oder https · Rechnername · keine Adresse
+  ok      BLOB: das Standbild der Folge E01, Inhalt wie im Stellvertreter, SHA-256 wie im Katalog – 27149 Byte · STIMMT
+  ok      eine Anweisung: die Spalte inhalt der Fassungstabelle, die Nummer gebunden – [SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? [13]]
+  ok      ist der Inhalt ein anderer als beim Anlegen: die Prüfsumme weicht ab – WEICHT_AB
+  ok      über der Obergrenze: nicht gelesen, die Länge steht trotzdem da – 27149 Byte · zuGross true
+  ok      eine Fassung, die es nicht mehr gibt: kein Inhalt
+  ok      der Name der Mediatabelle kommt nur geprüft in die Anweisung – Kein gültiger Name aus dem Katalog: erklaervideo; DROP
+  ok      BFILE: die Datei kommt über die Datenbank, SHA-256 wie im Katalog, der Zeiger ist wieder zu – 17641 Byte · STIMMT · geschlossen 1
+  ok      eine Anweisung: der Zeiger aus der Sicht der Fassungen – [SELECT zeiger FROM erklaervideo_fassung_v WHERE fassung_id = ? [9001]]
+  ok      fehlt die Datei, kommt die Meldung der Datenbank (ORA-22288) – ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich
+Das System kann die angegebene Datei nicht finden.
+  ok      in eine Datei: Inhalt gleich, SHA-256 wie im Katalog, keine Daten im Speicher, keine Datei .teil – 3500000 Byte · STIMMT
+  ok      der Fortschritt meldet je Megabyte und am Ende alles – [1048576, 2097152, 3145728, 3500000]
+  ok      gibt es die Fassung nicht mehr, entsteht keine Datei
+  ok      scheitert das Holen, bleibt am Ziel, was dort war – ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich
+Das System kann die angegebene Datei nicht finden.
+  ok      Abbrechen beim Holen: zwischen zwei Stücken, am Ziel entsteht nichts – CancellationException: Lesen abgebrochen
+  ok      Adresse: das Studio ruft sie selbst ab – keine Anweisung an die Datenbank, ohne Prüfsumme im Katalog – 27167 Byte · OHNE
+  ok      steht doch eine Prüfsumme im Katalog, wird verglichen – ohne Rücksicht auf große Buchstaben – STIMMT
+  ok      HTTP 404 ist ein Fehler mit lesbarer Meldung – Die Adresse antwortet mit HTTP 404 Not Found.
+  ok      eine Adresse über der Obergrenze: nicht geholt – zuGross true · 27167
+  ok      nennt der Server keine Länge, hört das Studio an der Obergrenze auf – zuGross true · 8192
+  ok      eine Adresse mit file: ruft das Studio nicht ab – Das Studio ruft nur Adressen mit http oder https ab, nicht „file:///C:/Windows/win.ini“.
+  ok      Adresse in eine Datei – 27167 Byte
+  ok      ein Abruf lässt sich abbrechen – CancellationException: Abruf abgebrochen
+
+== 2 Bild und Dokument lesen
+  ok      PNG mit Transparenz – png · 320 × 200 · RGB mit Alpha, 8 Bit je Kanal · true · ImageIO
+  ok      was ImageIO nicht liest, liest die ORDX-Engine aus ORDX_Engine.jar (PPM) – ORDX · 2 × 2
+  ok      ein TIFF mit zwei Seiten: zwei Einzelbilder, die Ansicht blättert und bleibt am Ende stehen – 2 · TIF · 120 × 80 · RGB, 8 Bit je Kanal · 2 Einzelbilder · 1000 Byte
+  ok      kein Bild: keine Daten, aber ein Grund – [weder ImageIO noch die ORDX-Engine liefern Pixel]
+  ok      Text: Art, Zeichensatz, Zeilen, Zeilenende – TEXT · UTF-8 · 3 · LF
+  ok      Text in ISO-8859-1 wird als solcher erkannt, die Umlaute stimmen – ISO-8859-1 · Größe der Küste
+  ok      CSV: Spalten, Zeilen, Kopfzeile vermutet – CSV · 3 · 4 · true
+  ok      XML: wohlgeformt erkannt; ein kaputtes nennt Zeile und Spalte – [XML nicht wohlgeformt: Zeile 4, Spalte 3: Elementtyp "medium" muss mit dem entsprechenden Endtag "</medium>" beendet werden.]
+  ok      HTML: Titel und Sprache – HTML · Hafenseite · de
+  ok      PDF: Version und Seiten – PDF · 1.4 · 1 · []
+  ok      der Inhalt entscheidet, nicht die Endung: Text mit der Endung .pdf bleibt Text – TEXT · [Endung und Inhalt passen nicht: als Text gezeigt (text/plain)]
+
+== 3 Modul Betrachter
+  ok      gebaut, Stufe D, ohne Sitzung: „Nicht verbunden“ – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      mit Sitzung: Hinweis auf die Bibliothek – Noch nichts geöffnet – in der Bibliothek (Alt+3) ein Medium wählen und „Ansehen“ drücken
+  ok      eine Folge geöffnet: ein Reiter mit der Hauptfassung „Original“ – ERKLAERVIDEO · VIDEOS_CTX/E01 · Fassung „Original“ (Hauptfassung) · Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · video/mp4 · 16,1 MB
+  ok      Film: eine Karte statt der Wiedergabe (die kommt mit D2), mit „Extern öffnen“ und „Speichern unter …“ – geholt wird nichts – Film | e01_ctx_rundgang.mp4 | Die Wiedergabe im Studio kommt mit der Teilstufe D2 (über VLC). | Bis dahin: „Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht. | Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · 16,1 MB
+  ok      die Wahl der Fassung nennt alle vier – [Original · Verweis, Ohne Stimme · Verweis, Standbild · eingelagert, Standbild im Netz · Adresse]
+  info    Bild: docs/pruefung/d1_film.png
+  ok      Fassung „Standbild“ gewählt: das Bild aus der Datenbank, 640 × 360, eingepasst – JPEG · 640 × 360 · RGB, 8 Bit je Kanal · 26,5 KB
+  ok      Meldezeile: Größe, Dauer, Herkunft, Prüfsumme – 26,5 KB in 0 ms geholt (aus der Datenbank) · SHA-256 wie im Katalog
+  ok      eine Anweisung, auf dem Faden der Sitzung – 1 · true
+  ok      gelesen und dekodiert wird auf einem Faden des Betrachters – mediadbstudio-betrachter-1
+  ok      Strg+1, Strg+Plus, Strg+0 wirken auf das Bild – 1.7638888888888888 · 1.0 · 1.189207115002721 · 176 % · eingepasst
+  info    Bild: docs/pruefung/d1_bild.png
+  ok      „Neu holen“ nach einem getauschten Inhalt: das neue Bild, die Prüfsumme weicht ab – 30,3 KB in 0 ms geholt (aus der Datenbank) · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
+  ok      dasselbe Medium noch einmal geöffnet: derselbe Reiter, jetzt mit der genannten Fassung – 1 Reiter · Fassung 11
+  ok      ein zweites Medium: zweiter Reiter; Text mit Zeilennummern – Text · UTF-8 · LF · 3 Zeilen · 77 Byte
+  ok      Suche „hafen“ ohne Rücksicht auf große Buchstaben: zwei Treffer, F3 wandert – 2 · 1 von 2 · 2 von 2
+  info    Bild: docs/pruefung/d1_text.png
+  ok      CSV: als Tabelle mit Kopfzeile, umschaltbar auf Text – tabelle · 3 Zeilen
+  ok      XML: als Baum, umschaltbar auf Klartext – baum
+  ok      HTML: gerendert, ohne Skript; geladen wird nichts von außen – Der Hafen Ein Verweis und ein Bild:
+  info    Bild: docs/pruefung/d1_html.png
+  ok      RTF: gerendert wie HTML, der Quelltext zum Umschalten – RTF · windows-1252 · – · 1 Zeile · 79 Byte
+  ok      PDF: eine Seite, die Suche findet den Text der Seite – PDF 1.4 · 1 Seite · 679 Byte
+  ok      im PDF: ein Treffer für „MediaDB“, Strg+Plus vergrößert die Seite – 1 Treffer · Zoom 0.5371140142517815 → 0.5946035575013605
+  info    Bild: docs/pruefung/d1_pdf.png
+  ok      Verweis: das Bild kommt über die Datenbank aus der Quelle, die Prüfsumme stimmt – 58,8 KB in 0 ms geholt (über die Datenbank aus MEDIEN) · SHA-256 wie im Katalog
+  ok      Verweis auf eine Datei, die fehlt: Karte mit der Meldung der Datenbank und dem Hinweis auf den Datenbankdienst – Bild | Der Inhalt lässt sich nicht holen | ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich | Verweis: MEDIEN / weg.png | Bei einem Verweis liest der Datenbankdienst die Datei: Sie muss im Ordner der Quelle liegen und für ihn lesbar sein.
+  info    Bild: docs/pruefung/d1_fehlt.png
+  ok      Adresse: das Bild von der Adresse, ohne Prüfsumme im Katalog, keine Anweisung an die Datenbank – 26,5 KB in 2 ms geholt (von der Adresse) · ohne Prüfsumme im Katalog
+  ok      Adresse, die es nicht gibt: Karte mit HTTP 404 – Bild | Der Inhalt lässt sich nicht holen | Die Adresse antwortet mit HTTP 404 Not Found. | Adresse: http://127.0.0.1:59726/fehlt.png
+  ok      80 MB sind zu groß zum Ansehen: Karte, nichts geholt – Bild | plakat.tif | Mit 80,0 MB ist die Fassung zu groß zum Ansehen im Studio (bis 64,0 MB). | „Extern öffnen“ und „Speichern unter …“ gehen trotzdem.
+  ok      ein Typ ohne Ansicht: Karte „Sonstiges“, nichts geholt – Sonstiges | archiv.zip | Für diesen Typ (application/octet-stream) hat das Studio keine Ansicht. | eingelagert: in der Datenbank · archiv.zip · 4,9 KB
+  ok      Ton: Karte bis D2 – Ton | ton.mp3 | Die Wiedergabe im Studio kommt mit der Teilstufe D2 (über VLC). | Bis dahin: „Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht. | eingelagert: in der Datenbank · ton.mp3 · 39,1 KB
+  ok      ein Bild, das keines ist: Karte mit dem Grund – der geholte Inhalt bleibt zum Speichern – Bild | kaputt.png | Der Inhalt ist geholt (9 Byte), aber das Studio kann ihn nicht als Bild lesen: | weder ImageIO noch die ORDX-Engine liefern Pixel
+  ok      „Speichern unter …“ schlägt den Namen der Fassung vor und schreibt, was schon geholt ist – ohne neue Anweisung – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\ausgabe\gespeichert_kaputt.png · 9 Byte · SHA-256 wie im Katalog
+  ok      der Film wird für „Speichern unter …“ über BFILE geholt und in die Datei geschrieben (Strg+S); die Prüfsumme weicht ab, weil der Stellvertreter einen anderen Inhalt liefert – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\ausgabe\gespeichert_film.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
+  ok      im Dialog abgebrochen: nichts geholt – []
+  ok      „Extern öffnen“ legt die Fassung in die Zwischenablage des Studios und übergibt sie dem System – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\zwischenablage\erklaervideo_11\e01_ctx_rundgang.mp4 · Zum Öffnen bereitgelegt: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\zwischenablage\erklaervideo_11\e01_ctx_rundgang.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
+  ok      lässt sich der Inhalt nicht holen, öffnet nichts: die Meldung steht in der Zeile – ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich
+  ok      drei Medien, drei Reiter; der zuletzt geöffnete ist vorn – 3 · VIDEOS_CTX/E03
+  ok      Strg+W schließt den vorderen Reiter – 2
+  ok      höchstens zwölf Reiter: die ältesten schließen – 12 Reiter
+  ok      alle Anweisungen des Betrachters liefen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=50}
+  ok      getrennt: alle Reiter zu, wieder „Nicht verbunden“ – 0 · Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      die Zwischenablage liegt in der Ablage des Studios und wird beim nächsten Start geleert – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\zwischenablage
+
+== 4 Bibliothek: Ansehen und Vorschaubild
+  ok      die Fassung für das Vorschaubild: das erste Bild, das eingelagert oder verwiesen ist – keine Adresse, nichts über 16 MB – Bild B · null · null
+  ok      ohne Betrachter bleiben beide Schalter „Ansehen“ aus
+  ok      mit Betrachter und gewähltem Medium sind sie an
+  ok      Blatt „Kern“: das Vorschaubild der Folge – ihr Standbild, verkleinert – 640 × 360 · Fassung „Standbild“
+  info    Bild: docs/pruefung/d1_bibliothek.png
+  ok      ein anderes Medium holt sein Standbild mit einer Anweisung; zurück beim ersten ist das Bild noch da – 1 · 1 · true
+  ok      lässt sich das Bild nicht lesen, steht das da – das Blatt bleibt, wie es ist – nicht lesbar
+  ok      „Ansehen“ übergibt Mediatabelle und Medium, ohne Fassung: die Hauptfassung – [ERKLAERVIDEO · VIDEOS_CTX/E01 · Hauptfassung]
+  ok      Blatt „Fassungen“: „Ansehen“ übergibt die gewählte Fassung – [ERKLAERVIDEO · VIDEOS_CTX/E01 · Ohne Stimme]
+  ok      ein Klick auf das Vorschaubild öffnet diese Fassung – [ERKLAERVIDEO · VIDEOS_CTX/E01 · Standbild]
+  ok      Doppelklick auf eine andere Zeile: geöffnet wird erst, wenn das Medium gelesen ist – und zwar dieses – true · [ERKLAERVIDEO · VIDEOS_CTX/E07 · Hauptfassung]
+  ok      Enter in der Liste öffnet das Medium – bibliothek.ansehen
+  ok      ein Medium ohne Bild-Fassung hat kein Vorschaubild; „Ansehen“ geht trotzdem, die Fassung nicht – Ohne Bild
+  ok      getrennt: beide Schalter aus, kein Vorschaubild
+
+== 5 Hauptfenster
+  ok      Modul Betrachter ist gebaut, nicht mehr geplant – BetrachterModul
+  ok      noch drei Module geplant: Suche, Abgleich, Dashboard – [suche, abgleich, dashboard]
+  ok      Version des Studios: mindestens 0.6.0, Stufe D1 oder später – 0.6.0 · D1
+  ok      verbunden – null
+  ok      Alt+4 öffnet den Betrachter: noch leer, mit dem Hinweis auf die Bibliothek – Betrachter
+  ok      „Ansehen“ in der Bibliothek holt den Betrachter nach vorn und öffnet dort das Medium – betrachter · 1 Reiter
+  info    Bild: docs/pruefung/d1_hauptfenster.png
+  ok      getrennt: der Betrachter schließt seine Reiter – 0 Reiter
+  ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=21}
+
+98 bestanden, 0 fehlgeschlagen, 9 Hinweise · 9838 ms

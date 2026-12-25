@@ -158,6 +158,7 @@ final class FakeJdbc {
         neueFassungen.clear();
         texte.clear();
         textdateien.clear();
+        inhalte.clear();
         return this;
     }
 
@@ -183,7 +184,7 @@ final class FakeJdbc {
         return Collections.unmodifiableList(l);
     }
 
-    private static BigDecimal bd(long w) {
+    static BigDecimal bd(long w) {
         return new BigDecimal(w);
     }
 
@@ -290,7 +291,254 @@ final class FakeJdbc {
         });
         medienpaket();
         textpaket();
+        inhaltspaket();
     }
+
+    // ------------------------------------------------------------------ Inhalte (D1)
+
+    /** Ein BFILE-Wert des Stellvertreters: die Datei, oder {@code null}, wenn sie fehlt. */
+    record Bfilewert(byte[] daten) {
+    }
+
+    /** Inhalte der Fassungen nach ihrer Nummer – für BLOB und BFILE. */
+    private final Map<Long, byte[]> inhalte = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile byte[] standbild;
+    /** Millisekunden Pause je gelesenem Stück eines Inhalts – damit Fortschritt und Abbruch zu sehen sind. */
+    volatile int lesenLangsam;
+
+    /** Setzt den Inhalt einer Fassung; {@code null} nimmt ihn weg (eine Datei, die fehlt). */
+    FakeJdbc inhalt(long fassungId, byte[] daten) {
+        if (daten == null) {
+            inhalte.remove(fassungId);
+        } else {
+            inhalte.put(fassungId, daten);
+        }
+        return this;
+    }
+
+    /**
+     * Gibt einem Medium eine Fassung mit Inhalt, wie sie nach {@code MDB_MEDIEN} im Katalog stünde: Größe und
+     * SHA-256 passen zum Inhalt. Für eine Adresse bleibt {@code daten} {@code null}.
+     *
+     * @return die Nummer der Fassung
+     */
+    long fassungMitInhalt(long medium, String bezeichnung, String art, String quelle, String datei, String url,
+            String dateiname, String mime, byte[] daten) {
+        medium(medium);
+        long id = naechste.incrementAndGet();
+        int bisher;
+        Fakemedium m = medium(medium);
+        bisher = fassungen(m).size();
+        String sha = null;
+        if (daten != null) {
+            sha = sha(daten);
+            inhalte.put(id, daten);
+        }
+        neueFassungen.computeIfAbsent(medium, k -> Collections.synchronizedList(new ArrayList<>())).add(new Object[] {
+            bd(id), bezeichnung, bisher == 0 ? "J" : "N", art, quelle, datei, url, dateiname, mime,
+            daten == null ? null : bd(daten.length), sha, bd(bisher + 1), "25.12.2026 01:30", null});
+        return id;
+    }
+
+    /**
+     * Eine Fassung, zu der nur der Katalog etwas sagt: mit Größe, ohne Inhalt – etwa ein Bild, das zum Ansehen zu
+     * groß ist.
+     */
+    long fassungOhneInhalt(long medium, String bezeichnung, String art, String quelle, String datei, String dateiname,
+            String mime, long bytes) {
+        Fakemedium m = medium(medium);
+        long id = naechste.incrementAndGet();
+        int bisher = fassungen(m).size();
+        neueFassungen.computeIfAbsent(medium, k -> Collections.synchronizedList(new ArrayList<>())).add(new Object[] {
+            bd(id), bezeichnung, bisher == 0 ? "J" : "N", art, quelle, datei, null, dateiname, mime, bd(bytes),
+            "0f".repeat(32), bd(bisher + 1), "25.12.2026 01:30", null});
+        return id;
+    }
+
+    static String sha(byte[] daten) {
+        try {
+            StringBuilder h = new StringBuilder();
+            for (byte x : java.security.MessageDigest.getInstance("SHA-256").digest(daten)) {
+                h.append(String.format("%02x", x & 0xFF));
+            }
+            return h.toString();
+        } catch (java.security.NoSuchAlgorithmException x) {
+            throw new IllegalStateException(x);
+        }
+    }
+
+    private static final Map<Long, byte[]> STANDBILDER = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Das Standbild einer Folge, so groß wie im Katalog ({@code 27 148 + Nummer} Byte): das gemeinsame JPEG, dahinter
+     * aufgefüllt – ein Bildleser hört am Ende des JPEG auf.
+     */
+    static byte[] standbild(long medium) {
+        return STANDBILDER.computeIfAbsent(medium, k -> java.util.Arrays.copyOf(standbild(), (int) (27_148 + k)));
+    }
+
+    /** Das gemeinsame Standbild der Probedaten: ein JPEG 640 × 360. */
+    static byte[] standbild() {
+        byte[] b = standbild;
+        if (b == null) {
+            java.awt.image.BufferedImage bild = new java.awt.image.BufferedImage(640, 360,
+                    java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = bild.createGraphics();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setPaint(new java.awt.GradientPaint(0, 0, new java.awt.Color(0x0E2A3B), 640, 360,
+                    new java.awt.Color(0x1F6F8B)));
+            g.fillRect(0, 0, 640, 360);
+            g.setColor(new java.awt.Color(0xE8C36A));
+            g.fillOval(470, 50, 90, 90);
+            g.setColor(new java.awt.Color(255, 255, 255, 60));
+            for (int i = 0; i < 6; i++) {
+                g.fillRoundRect(40, 210 + i * 22, 560 - i * 60, 10, 10, 10);
+            }
+            g.setColor(java.awt.Color.WHITE);
+            g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 34));
+            g.drawString("Standbild", 40, 90);
+            g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.PLAIN, 18));
+            g.drawString("Stellvertreter der Probedaten", 40, 124);
+            g.dispose();
+            java.io.ByteArrayOutputStream aus = new java.io.ByteArrayOutputStream();
+            try {
+                javax.imageio.ImageIO.write(bild, "jpg", aus);
+            } catch (java.io.IOException x) {
+                throw new IllegalStateException(x);
+            }
+            b = aus.toByteArray();
+            standbild = b;
+        }
+        return b;
+    }
+
+    private static long fassungId(List<Object> b) {
+        return b.isEmpty() || !(b.get(0) instanceof Number) ? -1 : ((Number) b.get(0)).longValue();
+    }
+
+    /** Gibt es eine Fassung dieser Nummer – in den Probedaten oder über MDB_MEDIEN dazugekommen? */
+    private Object[] fassungszeile(long id) {
+        for (Fakemedium m : medien) {
+            for (Object[] f : fassungen(m)) {
+                if (zahl(f[0]) == id) {
+                    return f;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Die Inhalte: {@code SELECT inhalt FROM …_fassung} (BLOB) und {@code SELECT zeiger FROM …_fassung_v} (BFILE).
+     * Die Standbilder der Probedaten haben von selbst einen Inhalt; ein Verweis ohne gesetzten Inhalt ist eine
+     * Datei, die fehlt – das Öffnen scheitert dann wie bei Oracle mit ORA-22288.
+     */
+    private void inhaltspaket() {
+        antwort("SELECT inhalt FROM", (s, b) -> {
+            long id = fassungId(b);
+            Object[] f = fassungszeile(id);
+            if (f == null) {
+                return zeilen();
+            }
+            byte[] d = inhalte.get(id);
+            if (d == null && "BLOB".equals(f[3]) && "Standbild".equals(f[1])) {
+                d = standbild(id / 10);
+            }
+            return zeilen(new Object[] {d});
+        });
+        antwort("SELECT zeiger FROM", (s, b) -> {
+            long id = fassungId(b);
+            Object[] f = fassungszeile(id);
+            if (f == null) {
+                return zeilen();
+            }
+            return zeilen(new Object[] {"BFILE".equals(f[3]) ? new Bfilewert(inhalte.get(id)) : null});
+        });
+    }
+
+    /** Ein Strom, der in Stücken von höchstens 64 KB liefert und auf Wunsch je Stück wartet. */
+    private java.io.InputStream strom(byte[] d) {
+        return new java.io.ByteArrayInputStream(d) {
+            @Override
+            public synchronized int read(byte[] b, int off, int len) {
+                if (lesenLangsam > 0) {
+                    try {
+                        Thread.sleep(lesenLangsam);
+                    } catch (InterruptedException x) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+                return super.read(b, off, Math.min(len, 1 << 16));
+            }
+        };
+    }
+
+    private java.sql.Blob blob(byte[] d) {
+        return proxy(java.sql.Blob.class, (q, mm, aa) -> {
+            switch (mm.getName()) {
+                case "length":
+                    return (long) d.length;
+                case "getBinaryStream":
+                    return strom(d);
+                case "getBytes":
+                    return java.util.Arrays.copyOfRange(d, (int) ((Long) aa[0] - 1), (int) Math.min(d.length,
+                            (Long) aa[0] - 1 + (Integer) aa[1]));
+                case "free":
+                    freigegeben.incrementAndGet();
+                    return null;
+                case "toString":
+                    return "Blob(" + d.length + " Byte)";
+                case "hashCode":
+                    return System.identityHashCode(q);
+                case "equals":
+                    return q == aa[0];
+                default:
+                    return leer(mm.getReturnType());
+            }
+        });
+    }
+
+    private oracle.jdbc.OracleBfile bfile(Bfilewert w) {
+        boolean[] offen = {false};
+        return proxy(oracle.jdbc.OracleBfile.class, (q, mm, aa) -> {
+            switch (mm.getName()) {
+                case "openFile":
+                    if (w.daten() == null) {
+                        throw new SQLException("ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich\n"
+                                + "Das System kann die angegebene Datei nicht finden.", "99999", 22288);
+                    }
+                    offen[0] = true;
+                    return null;
+                case "closeFile":
+                    offen[0] = false;
+                    bfileGeschlossen.incrementAndGet();
+                    return null;
+                case "isFileOpen":
+                    return offen[0];
+                case "fileExists":
+                    return w.daten() != null;
+                case "length":
+                    return w.daten() == null ? 0L : (long) w.daten().length;
+                case "getBinaryStream":
+                    if (!offen[0]) {
+                        throw new SQLException("ORA-22289: Vorgang für nicht geöffnete Datei oder LOB nicht möglich",
+                                "99999", 22289);
+                    }
+                    return strom(w.daten());
+                case "toString":
+                    return "Bfile(" + (w.daten() == null ? "fehlt" : w.daten().length + " Byte") + ")";
+                case "hashCode":
+                    return System.identityHashCode(q);
+                case "equals":
+                    return q == aa[0];
+                default:
+                    return leer(mm.getReturnType());
+            }
+        });
+    }
+
+    /** Zählt jeden BFILE, der nach dem Lesen wieder geschlossen wurde. */
+    final AtomicInteger bfileGeschlossen = new AtomicInteger();
 
     /** Die Fassungen eines Mediums: die der Probedaten und die, die über MDB_MEDIEN dazukamen. */
     private List<Object[]> fassungen(Fakemedium m) {
@@ -303,7 +551,7 @@ final class FakeJdbc {
                 m.datei() + "_ohne_stimme.mp4", null, m.datei() + "_ohne_stimme.mp4", "video/mp4",
                 bd(16_700_000L + m.id() * 1000), "c3d4".repeat(16), bd(2), "24.12.2026 21:42", null});
             z.add(new Object[] {bd(m.id() * 10 + 3), "Standbild", "N", "BLOB", null, null, null, m.datei() + ".jpg",
-                "image/jpeg", bd(27_148L + m.id()), "e5f6".repeat(16), bd(3), "24.12.2026 21:43", null});
+                "image/jpeg", bd(27_148L + m.id()), sha(standbild(m.id())), bd(3), "24.12.2026 21:43", null});
             if (mitAdresse(m)) {
                 z.add(new Object[] {bd(m.id() * 10 + 4), "Standbild im Netz", "N", "URL", null, null,
                     "https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/" + m.datei()
@@ -847,7 +1095,7 @@ final class FakeJdbc {
         }
     }
 
-    private static ResultSet ergebnis(List<Object[]> zeilen) {
+    private ResultSet ergebnis(List<Object[]> zeilen) {
         int spalten = zeilen.isEmpty() ? 1 : zeilen.get(0).length;
         int[] pos = {-1};
         boolean[] warNull = {false};
@@ -859,7 +1107,12 @@ final class FakeJdbc {
                 case "getObject": {
                     Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
                     warNull[0] = o == null;
-                    return o;
+                    return o instanceof Bfilewert w ? bfile(w) : o;
+                }
+                case "getBlob": {
+                    Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
+                    warNull[0] = o == null;
+                    return o instanceof byte[] d ? blob(d) : null;
                 }
                 case "getString": {
                     Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];

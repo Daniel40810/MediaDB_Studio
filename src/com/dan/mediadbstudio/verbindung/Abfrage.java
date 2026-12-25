@@ -17,6 +17,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CancellationException;
+import oracle.jdbc.OracleBfile;
+import oracle.jdbc.OracleResultSet;
 
 /**
  * Der Zugriff auf die Datenbank innerhalb eines Auftrags der {@link Sitzung}.
@@ -268,6 +270,77 @@ public final class Abfrage {
             laufend = null;
             stromLaeuft = false;
         }
+    }
+
+    /**
+     * Erste Spalte der ersten Zeile als BFILE-Strom (seit D1): Die Datei liest der Datenbankdienst, das Studio
+     * bekommt sie über die Verbindung – so sieht der Betrachter einen Verweis auch dann, wenn das Studio nicht auf
+     * dem Rechner der Datenbank läuft. {@link #abbrechen()} wirkt wie bei {@link #blob}. Lässt sich die Datei nicht
+     * öffnen (sie fehlt, dem Datenbankdienst fehlt das Leserecht), kommt die Meldung der Datenbank.
+     *
+     * @return was der Leser liefert, {@code null} ohne Zeile oder bei NULL
+     */
+    public <T> T bfile(String sql, Stromleser<T> leser, Object... binde) throws SQLException {
+        long t0 = System.nanoTime();
+        long[] gelesen = {0};
+        long laenge = -1;
+        stromAbbruch = false;
+        try (PreparedStatement ps = verbindung.prepareStatement(sql)) {
+            binden(ps, binde);
+            laufend = ps;
+            T t = null;
+            try (ResultSet rs = ps.executeQuery()) {
+                laufend = null;
+                if (rs.next()) {
+                    OracleBfile b = zeiger(rs);
+                    if (b != null) {
+                        b.openFile();
+                        try {
+                            laenge = b.length();
+                            stromLaeuft = true;
+                            try (InputStream in = new Wache(b.getBinaryStream(), gelesen)) {
+                                t = leser.lesen(in, laenge);
+                            }
+                        } finally {
+                            stromLaeuft = false;
+                            try {
+                                b.closeFile();
+                            } catch (SQLException | RuntimeException zu) {
+                                // der Zeiger verfällt ohnehin mit dem Ergebnis
+                            }
+                        }
+                    }
+                }
+            }
+            if (leise == 0) {
+                Protokoll.sql(sql, Arrays.asList(binde), ms(t0), laenge < 0 ? 0 : 1, null,
+                        laenge < 0 ? "kein Inhalt" : groesse(gelesen[0]) + " über BFILE");
+            }
+            return t;
+        } catch (CancellationException x) {
+            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, null,
+                    "abgebrochen nach " + groesse(gelesen[0]) + " von " + groesse(laenge));
+            throw x;
+        } catch (IOException x) {
+            SQLException s = new SQLException("Lesen der Datei über BFILE gescheitert: " + x.getMessage(), x);
+            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, s);
+            throw s;
+        } catch (SQLException | RuntimeException x) {
+            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, x);
+            throw x;
+        } finally {
+            laufend = null;
+            stromLaeuft = false;
+        }
+    }
+
+    /** Der BFILE-Wert der ersten Spalte: beim Oracle-Treiber über dessen Ergebnis, sonst als Objekt. */
+    private static OracleBfile zeiger(ResultSet rs) throws SQLException {
+        if (rs.isWrapperFor(OracleResultSet.class)) {
+            return rs.unwrap(OracleResultSet.class).getBfile(1);
+        }
+        Object o = rs.getObject(1);
+        return o instanceof OracleBfile b ? b : null;
     }
 
     /** Meldet beim Hochladen, wie viel geschrieben ist. */

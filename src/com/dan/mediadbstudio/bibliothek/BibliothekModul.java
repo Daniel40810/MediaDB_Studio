@@ -9,6 +9,8 @@ import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ftable.FTable;
 import com.dan.mediadbstudio.Version;
+import com.dan.mediadbstudio.betrachter.Inhaltsdienst;
+import com.dan.mediadbstudio.betrachter.bild.Bildleser;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Eintrag;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Fassung;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Marke;
@@ -42,8 +44,11 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Frame;
 import java.awt.Insets;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -66,6 +71,10 @@ import javax.swing.Timer;
  * dann im {@link Texteditor} (seit C3). Passt die Version des Schemas nicht zu
  * diesem Studio, zeigt das Modul nur an.</p>
  *
+ * <p>Seit D1 öffnet „Ansehen“ – auch Enter und Doppelklick in der Liste – das
+ * Medium im Modul Betrachter, und das Blatt „Kern“ zeigt ein kleines Bild, wenn
+ * das Medium eine Fassung hat, die ein Bild ist.</p>
+ *
  * <p>Gelesen wird erst, wenn das Modul zu sehen ist, und neu, sobald es wieder
  * nach vorn kommt – so stimmt die Liste auch nach einem Besuch im Modul
  * Mediatabellen.</p>
@@ -77,6 +86,8 @@ public final class BibliothekModul implements Modul {
     private static final Object[] KOPF_LISTE = {"Kennung", "Titel", "Art", "Dauer", "Fassungen"};
     private static final Object[] KOPF_FASSUNGEN = {"#", "Bezeichnung", "Haupt", "Speicherart", "Ort", "Typ", "Größe"};
     private static final Object[] KOPF_MARKEN = {"Ab", "Art", "Text"};
+    /** Bis zu dieser Größe holt die Bibliothek ein Bild als Vorschau. */
+    static final long VORSCHAU_BIS = 16L * 1024 * 1024;
 
     private final Blatt blatt = new Blatt();
     private final JLabel titel = new JLabel("Bibliothek");
@@ -84,9 +95,11 @@ public final class BibliothekModul implements Modul {
     private final JLabel meldung = new JLabel(" ");
     final FButton neu = new FButton("Neu …");
     final FButton aktualisieren = new FButton("Aktualisieren");
+    final FButton ansehen = new FButton("Ansehen");
     final FButton aendern = new FButton("Ändern …");
     final FButton loeschen = new FButton("Löschen …");
     final FButton textKnopf = new FButton("Textdatei …");
+    final FButton fassungAnsehen = new FButton("Ansehen");
     final FButton fassungDazu = new FButton("Fassung hinzufügen …");
     final FButton fassungName = new FButton("Umbenennen …");
     final FButton fassungHaupt = new FButton("Zur Hauptfassung");
@@ -106,6 +119,8 @@ public final class BibliothekModul implements Modul {
     final Feldliste eigene = new Feldliste();
     final Feldliste textdatei = new Feldliste();
     final Feldliste datensatz = new Feldliste();
+    final Vorschaubild vorschau = new Vorschaubild();
+    final Abschnitt abschnittVorschau = new Abschnitt("Vorschau", vorschau);
     private final Abschnitt abschnittEigene = new Abschnitt("Eigene Spalten", eigene);
     private final Abschnitt abschnittTextdatei = new Abschnitt("Textdatei", textdatei);
     final FTable fassungenTabelle = new FTable();
@@ -139,6 +154,29 @@ public final class BibliothekModul implements Modul {
     private int ladungen;
     private int details;
     private String blattVorn = BLAETTER[0];
+    private transient Betrachter betrachter;
+    private boolean ansehenWunsch;
+    private int vorschauLauf;
+    private int vorschauOffen;
+    private int vorschauen;
+    /** Die zuletzt gezeigten Vorschaubilder, nach Mediatabelle, Fassung und Prüfsumme. */
+    private final transient Map<String, BufferedImage> vorschauBilder = new LinkedHashMap<>(32, 0.75f, true) {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, BufferedImage> e) {
+            return size() > 48;
+        }
+    };
+
+    /** Wer ein Medium zeigt: das Modul Betrachter (seit D1). */
+    public interface Betrachter {
+
+        /**
+         * @param fassung die Fassung, die zu sehen sein soll; {@code null}: die Hauptfassung
+         */
+        void ansehen(Mediatabelle tabelle, Medium medium, Fassung fassung);
+    }
 
     public BibliothekModul() {
         bauen();
@@ -195,6 +233,9 @@ public final class BibliothekModul implements Modul {
         beschaeftigt = false;
         quellen = null;
         zeige = null;
+        ansehenWunsch = false;
+        vorschauLauf++;
+        vorschauBilder.clear();
         if (s == null || blatt.isShowing()) {
             aktualisieren();
         } else {
@@ -228,7 +269,109 @@ public final class BibliothekModul implements Modul {
     }
 
     boolean laedt() {
-        return laedtKatalog || laedtSeite || laedtMedium || beschaeftigt || suchTakt.isRunning() || wahlTakt.isRunning();
+        return laedtKatalog || laedtSeite || laedtMedium || beschaeftigt || vorschauOffen > 0 || suchTakt.isRunning()
+                || wahlTakt.isRunning();
+    }
+
+    // ------------------------------------------------------------------ ansehen (seit D1)
+
+    /** Setzt, wer ein Medium zeigt; ohne Betrachter bleiben die Schalter „Ansehen“ aus. */
+    public void beiAnsehen(Betrachter b) {
+        betrachter = b;
+        schalter();
+    }
+
+    /**
+     * Öffnet das gewählte Medium im Betrachter (Schalter, Enter, Doppelklick). Ist es noch nicht gelesen – der
+     * zweite Klick eines Doppelklicks kommt vor der Antwort der Datenbank –, öffnet es, sobald es da ist.
+     */
+    void ansehen() {
+        wahlAusListe();
+        if (betrachter == null || sitzung == null) {
+            return;
+        }
+        Medium m = medium;
+        if (laedtMedium || m == null || gewaehlt == null || m.id() != gewaehlt) {
+            ansehenWunsch = gewaehlt != null;
+            return;
+        }
+        ansehenWunsch = false;
+        betrachter.ansehen(mediatabelle(), m, null);
+    }
+
+    /** Öffnet eine Fassung des gewählten Mediums im Betrachter. */
+    void ansehen(Fassung f) {
+        Medium m = medium;
+        if (betrachter != null && sitzung != null && m != null && f != null) {
+            betrachter.ansehen(mediatabelle(), m, f);
+        }
+    }
+
+    /**
+     * Die Fassung für das Vorschaubild (Entscheidung 3 zu Stufe D): die erste, die ein Bild ist, eingelagert oder
+     * verwiesen, bis {@link #VORSCHAU_BIS} – bei den Erklärfolgen das Standbild. Eine Adresse ruft die Bibliothek
+     * beim Blättern nicht ab.
+     */
+    static Fassung vorschauFassung(Medium m) {
+        if (m == null) {
+            return null;
+        }
+        for (Fassung f : m.fassungen()) {
+            if (!"URL".equals(f.speicherart()) && f.bytes() != null && f.bytes() > 0 && f.bytes() <= VORSCHAU_BIS
+                    && Inhaltsdienst.darstellung(f) == Inhaltsdienst.Darstellung.BILD) {
+                return f;
+            }
+        }
+        return null;
+    }
+
+    private void ladeVorschau() {
+        Medium m = medium;
+        Fassung f = vorschauFassung(m);
+        Sitzung s = sitzung;
+        String t = tabelle;
+        int lauf = ++vorschauLauf;
+        if (f == null || s == null || s.geschlossen() || t == null) {
+            vorschau.setze(null, null, null);
+            abschnittVorschau.setVisible(false);
+            return;
+        }
+        abschnittVorschau.setVisible(true);
+        abschnittVorschau.setzeVermerk("Fassung „" + f.bezeichnung() + "“");
+        String schluessel = t + "/" + f.id() + "/" + f.sha256();
+        BufferedImage da = vorschauBilder.get(schluessel);
+        if (da != null) {
+            vorschau.setze(da, f, null);
+            return;
+        }
+        vorschau.setze(null, f, "wird geholt …");
+        vorschauOffen++;
+        s.auftrag("Bibliothek: Vorschau „" + f.bezeichnung() + "“ von " + m.kennung(), a -> {
+            Inhaltsdienst.Inhalt i = Inhaltsdienst.lesen(a, t, f, VORSCHAU_BIS, null);
+            if (i == null || i.daten() == null) {
+                return null;
+            }
+            Bildleser.Ergebnis e = Bildleser.lesen(i.daten(), Inhaltsdienst.name(f));
+            return e.daten() == null ? null : Vorschaubild.klein(e.daten().erstes().anzeige());
+        }, b -> {
+            vorschauOffen--;
+            if (lauf != vorschauLauf || s != sitzung) {
+                return;
+            }
+            if (b != null) {
+                vorschauBilder.put(schluessel, b);
+            }
+            vorschau.setze(b, f, b == null ? "nicht lesbar" : null);
+            vorschauen++;
+        }, x -> {
+            vorschauOffen--;
+            if (lauf != vorschauLauf || s != sitzung) {
+                return;
+            }
+            Protokoll.fehler("Bibliothek: Vorschau von " + m.kennung() + " nicht geholt", x);
+            vorschau.setze(null, f, "nicht zu holen – siehe Protokoll");
+            vorschauen++;
+        });
     }
 
     /** Zählt jede fertig gelesene Seite – auch eine, die nicht zu lesen war. */
@@ -271,6 +414,11 @@ public final class BibliothekModul implements Modul {
 
     String blattVorn() {
         return blattVorn;
+    }
+
+    /** Zählt jedes fertig geholte Vorschaubild – auch eines, das sich nicht holen oder lesen ließ. */
+    int vorschauen() {
+        return vorschauen;
     }
 
     /** Passt das Schema nicht zu diesem Studio, ändert das Modul nichts. */
@@ -483,19 +631,27 @@ public final class BibliothekModul implements Modul {
             if (lauf != mediumLauf || s != sitzung) {
                 return;
             }
-            laedtMedium = false;
             medium = m;
             zeigeDetail();
+            // erst jetzt: Wer von außen wartet, sieht das Medium nicht ohne sein Blatt und sein Vorschaubild
+            laedtMedium = false;
             if (m == null) {
                 melde("Das Medium gibt es nicht mehr – „Aktualisieren“ liest die Liste neu.", true);
             }
             details++;
+            if (ansehenWunsch) {
+                ansehenWunsch = false;
+                if (m != null && betrachter != null) {
+                    betrachter.ansehen(t, m, null);
+                }
+            }
         }, x -> {
             if (lauf != mediumLauf || s != sitzung) {
                 return;
             }
             laedtMedium = false;
             medium = null;
+            ansehenWunsch = false;
             Protokoll.fehler("Bibliothek: Medium " + id + " nicht gelesen", x);
             zeigeDetail();
             melde(Protokoll.kurz(x), true);
@@ -596,6 +752,7 @@ public final class BibliothekModul implements Modul {
             textdatei.setzen(List.of());
             datensatz.setzen(List.of());
             abschnittEigene.setVisible(false);
+            ladeVorschau();
             fassungenTabelle.setData(KOPF_FASSUNGEN, new Object[0][]);
             fassungFelder.setzen(List.of());
             markenTabelle.setData(KOPF_MARKEN, new Object[0][]);
@@ -681,6 +838,7 @@ public final class BibliothekModul implements Modul {
                 + (mz.length - kapitel) + " Stellen gesprochener Text · aus der Textdatei");
 
         text.setze(m.text() == null ? "" : m.text());
+        ladeVorschau();
         stapel.revalidate();
         stapel.repaint();
         schalter();
@@ -741,6 +899,9 @@ public final class BibliothekModul implements Modul {
         textKnopf.setEnabled(sitzung != null && !beschaeftigt && m != null && stand != null && stand.passt());
         textKnopf.setText(m != null && !m.mitTextdatei() ? "Textdatei anlegen …" : "Textdatei …");
         neu.setEnabled(frei && tabelle != null);
+        // ansehen liest nur: auch dann, wenn das Schema nicht zu diesem Studio passt
+        ansehen.setEnabled(betrachter != null && sitzung != null && m != null);
+        fassungAnsehen.setEnabled(betrachter != null && sitzung != null && f != null);
         aendern.setEnabled(frei && m != null);
         loeschen.setEnabled(frei && m != null);
         fassungDazu.setEnabled(frei && m != null);
@@ -1053,9 +1214,12 @@ public final class BibliothekModul implements Modul {
         }
         JPanel aktionen = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         aktionen.setOpaque(false);
+        ansehen.setVariant(FButtonVariant.PRIMARY);
+        ansehen.setToolTipText("Im Betrachter öffnen (Enter oder Doppelklick in der Liste)");
         aendern.setVariant(FButtonVariant.GHOST);
         loeschen.setVariant(FButtonVariant.DANGER);
         textKnopf.setVariant(FButtonVariant.GHOST);
+        aktionen.add(ansehen);
         aktionen.add(aendern);
         aktionen.add(textKnopf);
         aktionen.add(loeschen);
@@ -1075,6 +1239,9 @@ public final class BibliothekModul implements Modul {
         for (Feldliste f : new Feldliste[] {kern, eigene, textdatei, datensatz, fassungFelder}) {
             f.setzeNamenBreite(118);
         }
+        abschnittVorschau.setVisible(false);
+        vorschau.beiKlick(() -> ansehen(vorschau.fassung()));
+        kernStapel.add(abschnittVorschau);
         kernStapel.add(new Abschnitt("Kern", kern));
         kernStapel.add(abschnittEigene);
         kernStapel.add(abschnittTextdatei);
@@ -1084,7 +1251,8 @@ public final class BibliothekModul implements Modul {
         fassungenBlatt.setOpaque(false);
         JPanel fassungKnoepfe = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         fassungKnoepfe.setOpaque(false);
-        for (FButton b : new FButton[] {fassungDazu, fassungName, fassungHaupt, fassungWeg}) {
+        fassungAnsehen.setToolTipText("Diese Fassung im Betrachter öffnen (Doppelklick in der Tabelle)");
+        for (FButton b : new FButton[] {fassungAnsehen, fassungDazu, fassungName, fassungHaupt, fassungWeg}) {
             b.setVariant(FButtonVariant.GHOST);
             fassungKnoepfe.add(b);
         }
@@ -1114,6 +1282,37 @@ public final class BibliothekModul implements Modul {
         wahlTakt.setRepeats(false);
         aktualisieren.addActionListener(e -> aktualisieren());
         neu.addActionListener(e -> dialog(Medienmaske.Modus.NEU));
+        ansehen.addActionListener(e -> ansehen());
+        fassungAnsehen.addActionListener(e -> ansehen(gewaehlteFassung()));
+        liste.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && e.getButton() == java.awt.event.MouseEvent.BUTTON1
+                        && liste.rowAtPoint(e.getPoint()) >= 0) {
+                    ansehen();
+                }
+            }
+        });
+        fassungenTabelle.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2 && e.getButton() == java.awt.event.MouseEvent.BUTTON1
+                        && fassungenTabelle.rowAtPoint(e.getPoint()) >= 0) {
+                    ansehen(gewaehlteFassung());
+                }
+            }
+        });
+        // Enter in der Liste öffnet das Medium, statt in die nächste Zeile zu gehen
+        liste.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(javax.swing.KeyStroke.getKeyStroke(
+                java.awt.event.KeyEvent.VK_ENTER, 0), "bibliothek.ansehen");
+        liste.getActionMap().put("bibliothek.ansehen", new javax.swing.AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                ansehen();
+            }
+        });
         aendern.addActionListener(e -> dialog(Medienmaske.Modus.AENDERN));
         loeschen.addActionListener(e -> frageLoeschen());
         textKnopf.addActionListener(e -> texteditor());

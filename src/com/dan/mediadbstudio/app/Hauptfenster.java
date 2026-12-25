@@ -10,6 +10,7 @@ import com.dan.mediadbstudio.dock.Ansicht;
 import com.dan.mediadbstudio.dock.Dock;
 import com.dan.mediadbstudio.dock.DockBeobachter;
 import com.dan.mediadbstudio.dock.Zone;
+import com.dan.mediadbstudio.betrachter.BetrachterModul;
 import com.dan.mediadbstudio.bibliothek.BibliothekModul;
 import com.dan.mediadbstudio.modul.GeplantesModul;
 import com.dan.mediadbstudio.modul.Modul;
@@ -122,6 +123,14 @@ public final class Hauptfenster {
                 k -> !uebrige.containsKey(k) || uebrige.get(k).geplant());
         module.put(start.kennung(), start);
         module.putAll(uebrige);
+        // „Ansehen“ in der Bibliothek öffnet das Medium im Betrachter (seit D1)
+        if (module.get("bibliothek") instanceof BibliothekModul bibliothek
+                && module.get("betrachter") instanceof BetrachterModul betrachter) {
+            bibliothek.beiAnsehen((tabelle, medium, fassung) -> {
+                modulOeffnen(betrachter.kennung());
+                betrachter.oeffnen(tabelle, medium, fassung);
+            });
+        }
         start.beiGeladen(this::uebersichtGeladen);
         befehleAnlegen();
         bauen();
@@ -369,6 +378,8 @@ public final class Hauptfenster {
                 return new TabellenModul();
             case "bibliothek":
                 return new BibliothekModul();
+            case "betrachter":
+                return new BetrachterModul();
             default:
                 return new GeplantesModul(e);
         }
