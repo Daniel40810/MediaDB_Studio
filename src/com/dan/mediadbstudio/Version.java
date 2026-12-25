@@ -6,7 +6,7 @@ package com.dan.mediadbstudio;
 public final class Version {
 
     /** Version des Studios. */
-    public static final String STUDIO = "0.11.0";
+    public static final String STUDIO = "0.11.1";
 
     /** Zuletzt gelieferte Stufe. */
     public static final String STUFE = "E3";

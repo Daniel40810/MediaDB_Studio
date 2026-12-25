@@ -1316,16 +1316,15 @@ public final class BibliothekModul implements Modul {
         JPanel detailKopf = new JPanel();
         detailKopf.setOpaque(false);
         detailKopf.setLayout(new BoxLayout(detailKopf, BoxLayout.Y_AXIS));
-        JPanel reiterZeile = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        reiterZeile.setOpaque(false);
+        // beide Zeilen brechen um, wenn das Fenster schmal ist: Kein Schalter darf abgeschnitten sein
+        Umbruchleiste reiterZeile = new Umbruchleiste(6, 6, new Insets(0, 6, 0, 0));
         for (int i = 0; i < BLAETTER.length; i++) {
             String name = BLAETTER[i];
             reiter[i] = new Wahlknopf(name, null);
             reiter[i].addActionListener(e -> blattZeigen(name));
             reiterZeile.add(reiter[i]);
         }
-        JPanel aktionen = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        aktionen.setOpaque(false);
+        Umbruchleiste aktionen = new Umbruchleiste(8, 6, new Insets(0, 8, 0, 0));
         ansehen.setVariant(FButtonVariant.PRIMARY);
         ansehen.setToolTipText("Im Betrachter öffnen (Enter oder Doppelklick in der Liste)");
         aendern.setVariant(FButtonVariant.GHOST);
@@ -1359,25 +1358,32 @@ public final class BibliothekModul implements Modul {
         kernStapel.add(abschnittTextdatei);
         kernStapel.add(new Abschnitt("Datensatz", datensatz));
 
-        JPanel fassungenBlatt = new JPanel(new BorderLayout(0, 10));
-        fassungenBlatt.setOpaque(false);
+        // Blatt „Fassungen“: ein Stapel in einer Rollfläche, wie das Blatt „Kern“. Schalter, Tabelle und Felder
+        // stehen untereinander in ihrer eigenen Höhe; reicht die Höhe des Fensters nicht, rollt das Blatt als Ganzes.
+        // Vorher lagen sie in einem BorderLayout mit festem Fuß – in einem niedrigen Fenster schob der sich über
+        // die Schalter.
+        Stapel fassungenStapel = new Stapel(10, new Insets(10, 14, 14, 14));
         Umbruchleiste fassungKnoepfe = new Umbruchleiste(8, 6, new Insets(0, 0, 0, 0));
         fassungAnsehen.setToolTipText("Diese Fassung im Betrachter öffnen (Doppelklick in der Tabelle)");
         eigLesen.setToolTipText("Format, Maße, Dauer und Ton dieser Fassung neu lesen – die Datenbank über ORDX, eine"
                 + " Adresse das Studio");
         eigAlle.setToolTipText("Für alle Fassungen dieser Mediatabelle nachholen, was fehlt oder nicht lesbar war");
-        for (FButton b : new FButton[] {fassungAnsehen, fassungDazu, fassungName, fassungHaupt, fassungWeg, eigLesen,
+        // erst, was die gewählte Fassung betrifft, dann Hinzufügen und Lesen: So stehen die sieben Schalter schon
+        // bei 640 Punkten Breite in zwei Zeilen statt in dreien
+        for (FButton b : new FButton[] {fassungAnsehen, fassungName, fassungHaupt, fassungWeg, fassungDazu, eigLesen,
             eigAlle}) {
             b.setVariant(FButtonVariant.GHOST);
             fassungKnoepfe.add(b);
         }
-        fassungenBlatt.add(fassungKnoepfe, BorderLayout.NORTH);
-        fassungenBlatt.add(new FScrollPane(fassungenTabelle), BorderLayout.CENTER);
-        Stapel fassungStapel = new Stapel(0, new Insets(10, 14, 10, 14));
-        fassungStapel.add(fassungFelder);
-        FScrollPane unten = new FScrollPane(fassungStapel);
-        unten.setPreferredSize(new Dimension(200, 236));
-        fassungenBlatt.add(unten, BorderLayout.SOUTH);
+        // die Tabelle ohne eigene Rollfläche: so hoch wie ihre Zeilen, das Mausrad rollt das Blatt
+        JPanel fassungenRahmen = new JPanel(new BorderLayout());
+        fassungenRahmen.setOpaque(false);
+        fassungenRahmen.add(fassungenTabelle.getTableHeader(), BorderLayout.NORTH);
+        fassungenRahmen.add(fassungenTabelle, BorderLayout.CENTER);
+        fassungenStapel.add(fassungKnoepfe);
+        fassungenStapel.add(fassungenRahmen);
+        fassungenStapel.add(new Abschnitt("Gewählte Fassung", fassungFelder));
+        FScrollPane fassungenBlatt = new FScrollPane(fassungenStapel);
 
         JPanel markenBlatt = new JPanel(new BorderLayout(0, 8));
         markenBlatt.setOpaque(false);

@@ -4,10 +4,16 @@ import com.dan.mediadbstudio.modul.Modul;
 import com.dan.mediadbstudio.oberflaeche.Feldliste.Feld;
 import com.dan.mediadbstudio.verbindung.Sitzung;
 import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import javax.swing.AbstractButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
 
 /**
@@ -111,6 +117,73 @@ public final class E3Bibliothek {
 
     public static String meldung(Modul m) {
         return b(m).meldung().trim();
+    }
+
+    /**
+     * Was bei dieser Fenstergröße nicht frei steht: Schalter, die abgeschnitten sind, und Schalter, die über der
+     * Tabelle der Fassungen oder über den Feldern liegen. Leer, wenn alles in Ordnung ist. Verglichen wird, was
+     * tatsächlich zu sehen ist; was eine Rollfläche oben oder unten verdeckt, zählt nicht.
+     */
+    public static List<String> auslegung(Modul m, JFrame fenster, int breite, int hoehe) throws Exception {
+        SwingUtilities.invokeAndWait(() -> fenster.setSize(breite, hoehe));
+        for (int i = 0; i < 6; i++) {
+            Thread.sleep(80);
+            SwingUtilities.invokeAndWait(() -> {
+            });
+        }
+        List<String> l = new ArrayList<>();
+        SwingUtilities.invokeAndWait(() -> {
+            JComponent wurzel = (JComponent) b(m).ansicht();
+            List<AbstractButton> knoepfe = new ArrayList<>();
+            sammle(wurzel, knoepfe);
+            JComponent[] flaechen = {b(m).fassungenTabelle.getTableHeader(), b(m).fassungenTabelle, b(m).fassungFelder};
+            String[] namen = {"dem Tabellenkopf", "der Tabelle", "den Feldern"};
+            for (AbstractButton k : knoepfe) {
+                Rectangle zusehen = k.getVisibleRect();
+                boolean rollt = SwingUtilities.getAncestorOfClass(JViewport.class, k) != null;
+                boolean weggerollt = rollt && zusehen.isEmpty();
+                if (!weggerollt && (zusehen.width < k.getWidth() || (!rollt && zusehen.height < k.getHeight()))) {
+                    l.add("abgeschnitten: " + k.getText());
+                }
+                Rectangle r = SwingUtilities.convertRectangle(k, zusehen, wurzel);
+                for (int i = 0; i < flaechen.length; i++) {
+                    Rectangle f = SwingUtilities.convertRectangle(flaechen[i], flaechen[i].getVisibleRect(), wurzel);
+                    if (flaechen[i].isShowing() && !r.isEmpty() && !f.isEmpty() && r.intersects(f)) {
+                        l.add(k.getText() + " über " + namen[i]);
+                    }
+                }
+            }
+            for (int i = 0; i < knoepfe.size(); i++) {
+                for (int j = i + 1; j < knoepfe.size(); j++) {
+                    Rectangle x = SwingUtilities.convertRectangle(knoepfe.get(i), knoepfe.get(i).getVisibleRect(), wurzel);
+                    Rectangle y = SwingUtilities.convertRectangle(knoepfe.get(j), knoepfe.get(j).getVisibleRect(), wurzel);
+                    if (!x.isEmpty() && !y.isEmpty() && x.intersects(y)) {
+                        l.add(knoepfe.get(i).getText() + " über " + knoepfe.get(j).getText());
+                    }
+                }
+            }
+        });
+        return l;
+    }
+
+    /** Wie viele Zeilen die Schalter des Blatts „Fassungen“ gerade brauchen. */
+    public static int schalterzeilen(Modul m) {
+        java.util.Set<Integer> y = new java.util.TreeSet<>();
+        for (AbstractButton k : new AbstractButton[] {b(m).fassungAnsehen, b(m).fassungName, b(m).fassungHaupt,
+            b(m).fassungWeg, b(m).fassungDazu, b(m).eigLesen, b(m).eigAlle}) {
+            y.add(k.getY());
+        }
+        return y.size();
+    }
+
+    private static void sammle(Container c, List<AbstractButton> l) {
+        for (Component k : c.getComponents()) {
+            if (k instanceof AbstractButton a && a.isShowing()) {
+                l.add(a);
+            } else if (k instanceof Container u && k.isVisible()) {
+                sammle(u, l);
+            }
+        }
     }
 
     public static void schliessen(Modul m, JFrame fenster) throws Exception {

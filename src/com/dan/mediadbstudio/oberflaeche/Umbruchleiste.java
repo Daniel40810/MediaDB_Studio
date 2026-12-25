@@ -15,7 +15,7 @@ import javax.swing.SwingUtilities;
  * Eine Leiste, deren Teile von links nach rechts stehen und bei wenig Platz in weitere
  * Zeilen umbrechen; ihre bevorzugte Höhe folgt der Breite, die sie bekommt.
  */
-public class Umbruchleiste extends JPanel {
+public class Umbruchleiste extends JPanel implements Breitenhoehe {
 
     private static final long serialVersionUID = 1L;
     private final int luecke;
@@ -44,6 +44,13 @@ public class Umbruchleiste extends JPanel {
                 }
             }
         });
+    }
+
+    /** Die Höhe, die die Teile bei dieser Breite brauchen – so fragt ein {@link Stapel}, bevor er auslegt. */
+    @Override
+    public int hoeheBei(int breite) {
+        Insets in = getInsets();
+        return ((Aufbau) getLayout()).hoehe(Math.max(1, breite - in.left - in.right));
     }
 
     /** Wie viele Zeilen die Teile bei dieser Breite brauchen. */

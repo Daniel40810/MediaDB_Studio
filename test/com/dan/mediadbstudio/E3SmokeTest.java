@@ -374,6 +374,19 @@ public final class E3SmokeTest {
             p.pruefe("„Alle nachlesen“: ruft mdb_eigenschaften.nachlesen für die Mediatabelle und meldet das Ergebnis",
                     zaehle(fake, "mdb_eigenschaften.nachlesen(") == 1 && E3Bibliothek.meldung(m).startsWith(
                     "ERKLAERVIDEO: Es gab nichts nachzulesen"), E3Bibliothek.meldung(m));
+
+            // Nachgezogen am 25.12.2026: Am Bildschirm (1536 × 864 Punkte, Fenster maximiert) lagen die Schalter über
+            // den Feldern. Die Bilder der Prüfung waren 1600 × 900 groß – da fiel es nicht auf.
+            E3Bibliothek.waehleFassung(m, "Original");
+            p.gleich("niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder"
+                    + " Feldern", "[]", E3Bibliothek.auslegung(m, fenster[0], 1426, 640).toString());
+            p.gleich("dort stehen die sieben Schalter des Blatts in zwei Zeilen", "2", String.valueOf(E3Bibliothek
+                    .schalterzeilen(m)));
+            D2Ansicht.bild(fenster[0].getRootPane(), "e3_bibliothek_klein.png", melder);
+            p.gleich("schmales Fenster (1010 × 560): ebenso – die Schalter brechen um, das Blatt rollt", "[]",
+                    E3Bibliothek.auslegung(m, fenster[0], 1010, 560).toString());
+            p.gleich("großes Fenster (1600 × 900): ebenso", "[]", E3Bibliothek.auslegung(m, fenster[0], 1600, 900)
+                    .toString());
         } finally {
             E3Bibliothek.schliessen(m, fenster[0]);
             v.schliessen();
