@@ -576,7 +576,7 @@ public final class E3SmokeTest {
         p.pruefe("mdb_info nennt dieselbe Version und denselben Stand wie das Studio", info.contains("c_version   "
                 + "CONSTANT VARCHAR2(20) := '" + Version.SCHEMA_ERWARTET + "'") && info.contains("c_stand     CONSTANT"
                 + " VARCHAR2(20) := '" + Version.SCHEMA_STAND + "'"), null);
-        for (String skript : List.of("install.sql", "nachtrag_0.5.1.sql")) {
+        for (String skript : List.of("install.sql", Pruefstand.NACHTRAG)) {
             List<String> fehlt = new ArrayList<>();
             int n = 0;
             Matcher m = Pattern.compile("(?m)^@(db/\\S+\\.sql)\\s*$").matcher(lies(new File(db, skript)));
@@ -589,7 +589,7 @@ public final class E3SmokeTest {
             p.pruefe("db/" + skript + ": jede der " + n + " aufgerufenen Dateien ist da", n > 0 && fehlt.isEmpty(),
                     fehlt.toString());
         }
-        String nachtrag = lies(new File(db, "nachtrag_0.5.1.sql"));
+        String nachtrag = lies(new File(db, Pruefstand.NACHTRAG));
         String install = lies(new File(db, "install.sql"));
         p.pruefe("Installation und Nachtrag übersetzen MDB_EIGENSCHAFTEN vor Generator, Lader und MDB_MEDIEN",
                 vor(install, "32b_mdb_eigenschaften.sql", "33_mdb_tabellen.sql") && vor(install,
@@ -620,11 +620,11 @@ public final class E3SmokeTest {
         String medien = lies(new File(db, "60_medien/60_mdb_medien.sql"));
         p.gleich("Lader und MDB_MEDIEN lesen, sobald eine Fassung entsteht oder ihr Inhalt wechselt", "4 · 2",
                 zaehle(lader, "mdb_eigenschaften.inhalt_neu(") + " · " + zaehle(medien, "mdb_eigenschaften.inhalt_neu("));
-        p.pruefe("die überholten Nachträge verweisen auf 0.5.1 und ändern nichts", lies(new File(db,
-                "nachtrag_0.5.0.sql")).contains("@db/nachtrag_0.5.1.sql") && !lies(new File(db, "nachtrag_0.5.0.sql"))
+        p.pruefe("die überholten Nachträge verweisen auf den neuesten und ändern nichts", lies(new File(db,
+                "nachtrag_0.5.0.sql")).contains("@db/" + Pruefstand.NACHTRAG) && !lies(new File(db, "nachtrag_0.5.0.sql"))
                 .contains("\n@db/") && new File(db, "nachtrag_0.5.0_system.sql").isFile(), null);
         boolean ascii = true;
-        for (String d : List.of("30_generator/32b_mdb_eigenschaften.sql", "nachtrag_0.5.1.sql",
+        for (String d : List.of("30_generator/32b_mdb_eigenschaften.sql", Pruefstand.NACHTRAG,
                 "30_generator/33_mdb_tabellen.sql")) {
             for (byte x : Files.readAllBytes(new File(db, d).toPath())) {
                 ascii &= x >= 0 && x != '\r';

@@ -354,7 +354,7 @@ public final class E2SmokeTest {
         Hauptfenster h = hf[0];
         Modul suche = h.modul("suche");
         Modul b = h.modul("betrachter");
-        p.gleich("die Suche ist gebaut; geplant sind noch Abgleich und Dashboard", "false · [abgleich, dashboard]",
+        p.gleich("die Suche ist gebaut; geplant ist nur noch, was fehlt", "false · " + Pruefstand.GEPLANT,
                 suche.geplant() + " · " + h.module().stream().filter(Modul::geplant).map(Modul::kennung).toList());
         SQLException[] fehler = new SQLException[1];
         Thread verbinder = new Thread(() -> {

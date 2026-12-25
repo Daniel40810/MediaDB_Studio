@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1 bis E3 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
+-- MEDIADB - Stufe A1 bis F1 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
 --
 -- MEDIADB meldet eigene Fehler im Bereich ORA-20900 bis ORA-20949 (ORDX nutzt
 -- 207xx, das Kuestenarchiv 208xx). Der Text nennt immer, was zu tun ist.
@@ -84,6 +84,12 @@ CREATE OR REPLACE PACKAGE mdb_fehler AUTHID DEFINER AS
   -- Eigenschaften der Fassungen (Stufe E3)
   -- Was als Eigenschaften abgelegt werden soll, ist leer oder kein JSON
   c_eigenschaften_falsch CONSTANT PLS_INTEGER := -20934;
+
+  -- Abgleich mit den Ordnern (Stufe F1)
+  -- Einen Abgleich mit dieser Nummer gibt es nicht
+  c_abgleich_unbekannt  CONSTANT PLS_INTEGER := -20940;
+  -- Der Abgleich ist schon beendet oder von anderer Art, als der Aufruf verlangt
+  c_abgleich_falsch     CONSTANT PLS_INTEGER := -20941;
 END mdb_fehler;
 /
 SHOW ERRORS PACKAGE mediadb.mdb_fehler

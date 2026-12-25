@@ -1331,6 +1331,11 @@ final class FakeJdbc {
                     long w = o == null ? 0L : ((Number) o).longValue();
                     return m.getName().equals("getInt") ? (Object) (int) w : (Object) w;
                 }
+                case "getTimestamp": {
+                    Object o = spalte(zeilen.get(pos[0]), a);
+                    warNull[0] = o == null;
+                    return o instanceof java.sql.Timestamp t ? t : null;
+                }
                 case "wasNull":
                     return warNull[0];
                 case "getMetaData":

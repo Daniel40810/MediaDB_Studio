@@ -135,7 +135,7 @@ public final class D2SmokeTest {
         });
         Hauptfenster h = hf[0];
         Modul b = h.modul("betrachter");
-        p.gleich("weiter zwei Module geplant: Abgleich, Dashboard (seit E2 ist die Suche gebaut)", "[abgleich, dashboard]",
+        p.gleich("geplant ist nur noch, was fehlt", Pruefstand.GEPLANT.toString(),
                 h.module().stream().filter(Modul::geplant).map(Modul::kennung).toList().toString());
 
         SQLException[] fehler = new SQLException[1];

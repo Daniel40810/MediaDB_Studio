@@ -1,0 +1,85 @@
+MediaDB_Studio · F1 SmokeTest – Abgleich mit den Ordnern, ohne Datenbank
+Lauf 25.12.2026 08:09:53 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
+
+== 1 Sichten und Adressen, ohne Datenbank
+  ok      der Ordner: Dateien mit Größe und der Unterordner, nach Namen – anders.txt:320 bekannt.txt:300 bild1.jpg:900 bild2.png:950 doppelt.jpg:77 film_a.mp4:5000 film_b.mp4:6100 kaputt.txt:30 neu.txt:280 neu_film.mp4:7000 notiz.xyz:12 standbild.jpg:640 unter/
+  ok      ein Ordner, den es nicht gibt, und ein leerer Pfad: nichts zu sichten
+  ok      Adresse antwortet, Größe stimmt – UNVERAENDERT · 1000 · Antwortet; die Größe stimmt.
+  ok      gründlich: auch SHA-256 stimmt – UNVERAENDERT · 1000 · Antwortet; Größe und SHA-256 stimmen.
+  ok      andere Größe: geändert – GEAENDERT · 1200 · Hinter der Adresse liegen 1200 Byte, die Fassung nennt 1000.
+  ok      gleiche Größe, anderer Inhalt: Das merkt nur „Gründlich“ – UNVERAENDERT · GEAENDERT · Gleiche Größe, anderer Inhalt (SHA-256).
+  ok      404: fehlt – FEHLT · null · Die Adresse antwortet mit 404 – dort liegt nichts mehr.
+  ok      ein Server, der HEAD nicht kennt: Dann holt das Studio den Inhalt – UNVERAENDERT · 1000 · Antwortet; die Größe stimmt.
+  ok      die Fassung nennt keine Größe: antwortet, nichts zu vergleichen – UNVERAENDERT · 1000 · Antwortet; die Fassung nennt keine Größe zum Vergleichen.
+  ok      niemand antwortet: fehlt, mit dem Grund – FEHLT · null · Die Adresse antwortet nicht – ConnectException
+  ok      ein Lauf in einem Satz – MEDIEN: 13 Dateien im Ordner, 5 geprüft – 4 neu, 2 geändert, 1 fehlt, 2 Hinweise · gründlich · 42 ms
+  ok      ohne Ordner, alles in Ordnung – MEDIEN: Ordner nicht gesichtet, 5 geprüft – alles unverändert · 7 ms
+
+== 2 Der Dienst gegen den Stellvertreter
+  ok      die Quellen der Mediatabelle: Vorher ordnet der Dienst zu, was die Medien benutzen, und schließt ab – [Quelle[name=MEDIEN, titel=Quelle MEDIEN, art=SCHREIBEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-9586637942623687434, letzterAbgleich=null], Quelle[name=VIDEOS_CTX, titel=Quelle VIDEOS_CTX, art=LESEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-9586637942623687434\gibt-es-nicht-VIDEOS_CTX, letzterAbgleich=null]]
+  ok      alle Quellen des Katalogs – [MEDIEN, STANDBILDER, VIDEOS_CTX, VIDEOS_ORD]
+  ok      Abgleich mit Ordner: Art ORDNER, nicht gründlich – [ERKLAERVIDEO, MEDIEN, ORDNER, N, Studio]
+  ok      jeder Eintrag des Ordners wird der Datenbank genannt – 12 Dateien und der Unterordner – 13
+  ok      vorher an drei Dateien geprüft: Studio und Datenbank sehen denselben Ordner – 3
+  ok      die 13 Aufrufe stehen nicht einzeln im Protokoll, wohl aber ihre Zahl – 0 · 1
+  ok      dann auswerten und abschließen, in dieser Reihenfolge
+  ok      der Lauf – MEDIEN: 12 Dateien im Ordner, 5 geprüft – 5 neu, 2 geändert, 1 fehlt, 2 Hinweise · 12 ms
+  ok      unterwegs gemeldet: sichten, prüfen – [MEDIEN: Ordner sichten …, MEDIEN: prüfen …]
+  ok      die Befunde: erst was fehlt, dann geändert, neu, der Rest; wählbar (*) ist, woraus etwas folgt – FEHLT weg.mp4, GEAENDERT anders.txt*, GEAENDERT film_b.mp4*, NEU bild1.jpg*, NEU bild2.png*, NEU doppelt.jpg*, NEU kaputt.txt*, NEU neu.txt*, ZU_TEXT neu_film.mp4, HINWEIS notiz.xyz, HINWEIS unter, EINGELAGERT standbild.jpg, UNVERAENDERT bekannt.txt, UNVERAENDERT film_a.mp4, 
+  ok      gründlich: Das sagt der Dienst der Datenbank und dem Anwender – [MEDIEN: Ordner sichten …, MEDIEN: gründlich prüfen (SHA-256 jeder Datei) …]
+  ok      den Ordner gibt es vom Studio aus nicht: Art VERWEISE, keine Datei genannt, Warnung im Protokoll – VIDEOS_CTX: Ordner nicht gesichtet, 5 geprüft – 2 geändert, 1 fehlt · 12 ms
+  ok      das Studio sieht andere Dateien als die Datenbank: ebenso – und nach der ersten Abweichung ist Schluss
+  ok      Adressen: je Adresse ein Befund an die Datenbank – [9101 UNVERAENDERT 1000, 9102 GEAENDERT 1200, 9103 FEHLT null]
+  ok      Lauf ADRESSEN ohne Quelle, mit beenden und Abschluss – Adressen: 3 geprüft – 1 geändert, 1 fehlt · 12 ms
+  ok      neue Textdateien: ein Ladelauf, je Datei ein Aufruf des Laders; ein Fehler hält die übrigen nicht auf – Ergebnis[gut=1, fehler=[MEDIEN/kaputt.txt: ORA-20921: Die Textdatei kaputt.txt hat keine Kopfzeilen (NAME: Wert).], ms=5]
+  ok      neue Mediendateien: je Datei ein Medium, jedes für sich abgeschlossen; der Fehler wird zurückgerollt – Ergebnis[gut=2, fehler=[MEDIEN/doppelt.jpg: ORA-20926: Die Kennung MEDIEN/doppelt gibt es in ERKLAERVIDEO schon.], ms=7]
+  ok      geänderter Verweis: auffrischen mit der Nummer der Fassung – Ergebnis[gut=1, fehler=[], ms=1]
+  ok      zuordnen schließt ab; lösen einer benutzten Quelle verweigert die Datenbank, und es wird zurückgerollt – ORA-20908: Die Quelle MEDIEN bleibt der Mediatabelle ERKLAERVIDEO zugeordnet: 5 Textdateien und Verweise ihrer Medien liegen dort.
+  ok      ein Name, der keiner Mediatabelle gehören kann, kommt nicht in eine Anweisung
+
+== 3 Das Modul „Abgleich“
+  ok      gezeigt: die erste Mediatabelle, ihre Quellen, noch kein Abgleich – ERKLAERVIDEO · [alle 2 der Tabelle, MEDIEN · schreibbar, VIDEOS_CTX] · Alle 0 · Fehlt 0 · Geändert 0 · Neu 0 · Hinweise 0 · Unverändert 0
+  ok      die Unterzeile sagt es; zuordnen lassen sich die übrigen Quellen des Katalogs – MEDIADB@PDBORCL · 21.3.0.0.0 · ERKLAERVIDEO · 2 Quellen · noch nicht abgeglichen · [#KEINE, STANDBILDER, VIDEOS_ORD]
+  ok      frei sind: Abgleichen und Adressen prüfen – Abgleichen · Adressen prüfen
+  ok      „Abgleichen“ für die Quelle MEDIEN: die Zahlen in den Pillen – Alle 14 · Fehlt 1 · Geändert 2 · Neu 6 · Hinweise 2 · Unverändert 3
+  ok      die Meldung nennt den Lauf – MEDIEN: 12 Dateien im Ordner, 5 geprüft – 5 neu, 2 geändert, 1 fehlt, 2 Hinweise · 12 ms
+  ok      die Unterzeile nennt, wann zuletzt abgeglichen wurde – MEDIADB@PDBORCL · 21.3.0.0.0 · ERKLAERVIDEO · 2 Quellen · zuletzt abgeglichen 25.12.2026 08:15
+  ok      erste Zeilen: was fehlt und was geändert ist – mit Medium und Größe – [| Fehlt | weg.mp4 | Mediendatei | MEDIEN/B02 · Ohne Stimme | 3,9 KB, ● | Geändert | anders.txt | Textdatei | MEDIEN/B02 | 320 Byte, ● | Geändert | film_b.mp4 | Mediendatei | MEDIEN/B02 · Original | 6,0 KB statt 5,9 KB]
+  ok      eine neue Textdatei nennt die Kennung, die sie bekäme, und ihren Titel – ● | Neu | neu.txt | Textdatei | MEDIEN/NEU · Ein neuer Film | 280 Byte
+  ok      ihre Mediendatei gehört zu ihr und lässt sich nicht einzeln wählen – | Zur Textdatei | neu_film.mp4 | Mediendatei | MEDIEN/NEU | 6,8 KB
+  ok      von sich aus gewählt: alles Neue und Geänderte, woraus etwas folgt – 7 · Abgleichen · Neue laden (5) · Geänderte auffrischen (2) · Adressen prüfen · Zuordnung lösen
+  ok      zwei abgewählt (○); was fehlt, lässt sich nicht wählen – ○ | Neu | kaputt.txt · 5 · Neue laden (3)
+  ok      Pille „Neu“: nur die neuen Dateien und was zu ihnen gehört – 6
+  info    Bild: docs/pruefung/f1_abgleich.png
+  ok      was fehlt: „In der Bibliothek zeigen“ führt zum Medium – [ERKLAERVIDEO/1]
+  ok      niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder Pillen – []
+  info    Bild: docs/pruefung/f1_abgleich_klein.png
+  ok      schmales Fenster (1010 × 560): ebenso – []
+  ok      großes Fenster (1600 × 900): ebenso – []
+  ok      „Neue laden“: die gewählte Textdatei über den Lader, die zwei gewählten Mediendateien als Medien – und gleich danach noch einmal abgeglichen – [neu.txt] · 2 · 1
+  ok      die Meldung sagt, was geschah – 1 Textdatei geladen, 2 Medien angelegt.
+  ok      danach: Die drei sind bekannt, ihre Mediendatei auch; die zwei abgewählten bleiben neu und abgewählt – Alle 14 · Fehlt 1 · Geändert 2 · Neu 2 · Hinweise 2 · Unverändert 7 · ○ | Neu | doppelt.jpg · 2
+  ok      „Geänderte auffrischen“: die Textdatei neu über den Lader, der Verweis über fassung_auffrischen – [neu.txt, anders.txt] · 1 Textdatei neu geladen, 1 Verweis aufgefrischt.
+  ok      ein Fehler beim Anlegen steht in der Meldung und im Protokoll; die Zeile bleibt neu – 0 Medien angelegt · 1 Fehler: MEDIEN/doppelt.jpg: ORA-20926: Die Kennung MEDIEN/doppelt gibt es in ERKLAERVIDEO schon.
+  ok      „Adressen prüfen“: drei Zeilen kommen dazu – Alle 17 · Fehlt 2 · Geändert 1 · Neu 2 · Hinweise 2 · Unverändert 10 · Adressen: 3 geprüft – 1 geändert, 1 fehlt · 12 ms
+  ok      Quelle VIDEOS_CTX gewählt: gezeigt sind nur ihre Befunde und die Adressen – 3
+  ok      „Quelle zuordnen“: Die Quelle gehört jetzt dazu und steht nicht mehr zur Wahl – [alle 3 der Tabelle, MEDIEN · schreibbar, VIDEOS_CTX, VIDEOS_ORD] · Die Quelle VIDEOS_ORD gehört jetzt zu ERKLAERVIDEO – „Abgleichen“ sichtet ihren Ordner.
+  ok      „Zuordnung lösen“ an einer benutzten Quelle: Die Datenbank weigert sich, die Meldung sagt warum – Zuordnung von MEDIEN lösen gescheitert: ORA-20908: Die Quelle MEDIEN bleibt der Mediatabelle ERKLAERVIDEO zugeordnet: 5 Textdateien und Verweise ihrer Medien liegen dort.
+  ok      an einer unbenutzten: gelöst – Die Quelle VIDEOS_ORD gehört nicht mehr zu ERKLAERVIDEO.
+
+== 4 Versionen und Skripte
+  ok      Studio ab 0.12.0, Schema ab 0.6.0 – 0.12.0 · 0.6.0 · F1-2
+  ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
+  ok      es gibt genau einen Nachtrag, der etwas tut – den neuesten; die älteren verweisen auf ihn – nachtrag_0.6.0.sql
+  ok      db/install.sql: jede der 34 aufgerufenen Dateien ist da – []
+  ok      db/nachtrag_0.6.0.sql: jede der 13 aufgerufenen Dateien ist da – []
+  ok      db/install.sql: der Abgleich kommt nach Lader und MDB_MEDIEN – Sequenzen, Tabellen, Trigger, Paket, Sichten
+  ok      db/nachtrag_0.6.0.sql: der Abgleich kommt nach Lader und MDB_MEDIEN – Sequenzen, Tabellen, Trigger, Paket, Sichten
+  ok      der Nachtrag ordnet jeder Mediatabelle ihre Quellen zu, schließt ab und prüft am Ende die zwölf Objekte des Abgleichs
+  ok      die neuen Skripte sind ASCII mit Unix-Zeilenenden – []
+  ok      das Paket schließt nicht ab und löscht keine Datei; die Tabellen hängen an der Mediatabelle
+  ok      kein Name ist in den Skripten zweimal vergeben – 37 Tabellen, Sichten, Sequenzen und Pakete in einem Namensraum – []
+  ok      wo der Stand F1-1 gelaufen ist, räumt der Nachtrag ihn ab – nur dann, und bevor er anlegt
+  ok      jeden Befund, den das Studio kennt, kennen auch die Tabelle und das Paket – []
+
+71 bestanden, 0 fehlgeschlagen, 2 Hinweise · 3938 ms

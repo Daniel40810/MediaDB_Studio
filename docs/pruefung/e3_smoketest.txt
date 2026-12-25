@@ -1,5 +1,5 @@
 MediaDB_Studio · E3 SmokeTest – Eigenschaften der Fassungen, ohne Datenbank
-Lauf 25.12.2026 07:11:27 · Java 21.0.8 · MediaDB_Studio 0.11.1 (Stufe E3)
+Lauf 25.12.2026 08:13:05 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
 
 == 1 Die Antwort von ORDX lesbar machen
   ok      ein Film in einer Zeile – 1920 × 1080 · 1:03 · MP4
@@ -31,7 +31,7 @@ Lauf 25.12.2026 07:11:27 · Java 21.0.8 · MediaDB_Studio 0.11.1 (Stufe E3)
   ok      eine Adresse, die nicht antwortet: nicht lesbar – und der Grund steht an der Fassung – NICHT_LESBAR · true
   info    Grund: Die Adresse ließ sich nicht abrufen: Die Adresse antwortet mit HTTP 404 Not Found.
   ok      Nachlesen: Die Datenbank hat nichts zu tun, dem Studio bleibt die Adresse, die nicht antwortet – 0 · 0 · 1
-  info    0 Fassungen gelesen (0 von ORDX in der Datenbank, 0 vom Studio), 1 nicht lesbar · 20 ms
+  info    0 Fassungen gelesen (0 von ORDX in der Datenbank, 0 vom Studio), 1 nicht lesbar · 18 ms
   ok      Nachlesen mit „alle“: 120 liest die Datenbank, zwei Adressen das Studio – eine davon nicht lesbar – 120 · 1 · 1
   ok      der Melder hört beim Teil im Studio mit – [0/2 e01_ctx_rundgang.jpg, 1/2 fehlt.png, 2/2 ]
   info    121 Fassungen gelesen (120 von ORDX in der Datenbank, 1 vom Studio), 1 nicht lesbar · 28 ms
@@ -72,7 +72,7 @@ Lauf 25.12.2026 07:11:27 · Java 21.0.8 · MediaDB_Studio 0.11.1 (Stufe E3)
   ok      dazu „ab Full HD“ und „1 bis 5 Minuten“: jede Wahl sucht neu, die Werte in ihrer Reihenfolge – [FILM, 60000, 300000, 1920, 1080, 100]
   info    Bild: docs/pruefung/e3_suche.png
   ok      mit Suchwort und Filter: Volltext und Filter in einer Abfrage; der Treffer hat Bewertung, Stelle und Eigenschaften – VIDEOS_CTX/E05 89 K8000 · 1920 × 1080 · 1:07 · MP4
-  ok      die Unterzeile nennt Wort und Filter – MEDIADB@PDBORCL · 21.3.0.0.0 · „Thesaurus“ · Filter Film · 1 bis 5 Minuten · ab Full HD (1920 × 1080): 1 Medium, 1 Stelle · 5 ms
+  ok      die Unterzeile nennt Wort und Filter – MEDIADB@PDBORCL · 21.3.0.0.0 · „Thesaurus“ · Filter Film · 1 bis 5 Minuten · ab Full HD (1920 × 1080): 1 Medium, 1 Stelle · 7 ms
   ok      „Filter aufheben“ mit Suchwort: sucht neu, jetzt ohne Filter – Art: alle | Dauer: beliebig | Bildgröße: beliebig | Format: alle
   ok      Format „JFIF“ ohne Suchwort: der Filter allein – MEDIADB@PDBORCL · 21.3.0.0.0 · Filter JFIF: 3 Medien · 6 ms
   ok      „Filter aufheben“ ohne Suchwort: die Liste ist leer, gefragt wird nichts – – · 0
@@ -82,17 +82,17 @@ Lauf 25.12.2026 07:11:27 · Java 21.0.8 · MediaDB_Studio 0.11.1 (Stufe E3)
   ok      neu gelesene Eigenschaften sind kein anderer Inhalt: Der Film wird nicht neu geladen – 1 Abspieler · ERKLAERVIDEO · VIDEOS_CTX/E01 · Fassung „Original“ (Hauptfassung) · Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · video/mp4 · 16,1 MB · 1280 × 720 · 1:01 · MP4
 
 == 6 Versionen und Skripte
-  ok      Studio ab 0.11.0, Schema ab 0.5.1 – 0.11.1 · 0.5.1 · E3-1
+  ok      Studio ab 0.11.0, Schema ab 0.5.1 – 0.12.0 · 0.6.0 · F1-2
   ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
-  ok      db/install.sql: jede der 29 aufgerufenen Dateien ist da – []
-  ok      db/nachtrag_0.5.1.sql: jede der 8 aufgerufenen Dateien ist da – []
+  ok      db/install.sql: jede der 34 aufgerufenen Dateien ist da – []
+  ok      db/nachtrag_0.6.0.sql: jede der 13 aufgerufenen Dateien ist da – []
   ok      Installation und Nachtrag übersetzen MDB_EIGENSCHAFTEN vor Generator, Lader und MDB_MEDIEN
   ok      der Nachtrag rüstet erst nach, liest dann nach und schließt je Mediatabelle ab
   ok      MDB_EIGENSCHAFTEN ruft ORDX dynamisch (übersetzt auch ohne ORDX) und liest mit „tiefe=struktur“
   ok      der Generator: drei Spalten, Prüfbedingung IS JSON, Sicht mit den Werten als Spalten, nachruesten
   ok      der Trigger der Fassungen lässt geaendert_am, wenn nur Eigenschaften geschrieben werden
   ok      Lader und MDB_MEDIEN lesen, sobald eine Fassung entsteht oder ihr Inhalt wechselt – 4 · 2
-  ok      die überholten Nachträge verweisen auf 0.5.1 und ändern nichts
+  ok      die überholten Nachträge verweisen auf den neuesten und ändern nichts
   ok      die neuen Skripte sind reines ASCII mit Zeilenenden LF
 
-75 bestanden, 0 fehlgeschlagen, 6 Hinweise · 13590 ms
+75 bestanden, 0 fehlgeschlagen, 6 Hinweise · 13468 ms

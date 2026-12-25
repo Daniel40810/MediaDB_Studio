@@ -1,5 +1,5 @@
 MediaDB_Studio · E2 SmokeTest – Modul Suche, ohne Datenbank
-Lauf 25.12.2026 06:43:26 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
+Lauf 25.12.2026 08:13:26 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
 
 == 1 Das Modul für sich
   ok      gebaut, Stufe E, ohne Sitzung: „Nicht verbunden“, kein Schalter frei – Nicht verbunden – Verbinden … (Strg+Umschalt+C) · 
@@ -13,7 +13,7 @@ Lauf 25.12.2026 06:43:26 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
   ok      „Thesaurus“: zwei Medien, das besser bewertete zuerst, jedes mit seinen Marken – VIDEOS_CTX/E05 89 K8000 T39000 | VIDEOS_GEOTIFF/E05 34 T12000
   ok      gefragt wurde mit der Stufenfolge, ohne Bereich – <query><textquery grammar="CONTEXT"><progression><seq>{Thesaurus}</seq><seq>${Thesaurus}</seq><seq>?{Thesaurus}</seq><seq>%Thesaurus%</seq></progression></textquery><score datatype="INTEGER"/></query>
   ok      die Pillen zählen die Treffer – Alle Mediatabellen 2, Erklärvideos 2 · *
-  ok      die Unterzeile fasst zusammen – MEDIADB@PDBORCL · 21.3.0.0.0 · „Thesaurus“: 2 Medien, 3 Stellen · 24 ms
+  ok      die Unterzeile fasst zusammen – MEDIADB@PDBORCL · 21.3.0.0.0 · „Thesaurus“: 2 Medien, 3 Stellen · 23 ms
   ok      der erste Treffer ist gewählt, „Ansehen“ und „In der Bibliothek zeigen“ sind frei – 0 · Suchen Ansehen Bibliothek Abgleichen Neu Aktualisieren
   ok      beide Treffer haben ihr Vorschaubild – 2
   info    Bild: docs/pruefung/e2_suche.png
@@ -26,14 +26,14 @@ Lauf 25.12.2026 06:43:26 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
   ok      Schalter „Oracle-Text-Ausdruck“: Die Eingabe geht unverändert an die Datenbank – [ERKLAERVIDEO_SX, Hafen NEAR Lübeck, [[, ]],  … , Hafen NEAR Lübeck, 100]
   ok      ein kaputter Ausdruck: die Meldung von Oracle Text, die Treffer davor bleiben stehen – DRG-50901: Syntaxfehler bei Textabfrageparser in Zeile 1, Spalte 10 · 2
   ok      Pflege: ruft das Paket für jede Mediatabelle der Wahl und liest danach den Stand neu – [BEGIN mdb_suche.abgleichen(?); END; [ERKLAERVIDEO], BEGIN mdb_suche.neu_aufbauen(?); END; [ERKLAERVIDEO]] · 2
-  ok      die Meldung nennt, was fertig ist – Neu aufbauen fertig: ERKLAERVIDEO · 15 ms
+  ok      die Meldung nennt, was fertig ist – Neu aufbauen fertig: ERKLAERVIDEO · 10 ms
   ok      ein Index fehlt, einer ist nicht bereit: Der Stand sagt es – [ERKLAERVIDEO,   Marken: nicht bereit (FAILED) · 3 ausstehend · 1 Fehler,     DRG-12604: Fehler]
   ok      ohne bereiten Index der Medien sucht das Modul nicht und sagt warum – Keine Mediatabelle hat einen Index, der bereit ist – siehe rechts.
   ok      Zeit einer Marke – 0:39 · 1:02:03
 
 == 2 Im Hauptfenster
-  ok      Version des Studios: mindestens 0.10.0, Stufe E2 oder später – 0.11.0 · E3
-  ok      die Suche ist gebaut; geplant sind noch Abgleich und Dashboard – false · [abgleich, dashboard]
+  ok      Version des Studios: mindestens 0.10.0, Stufe E2 oder später – 0.12.0 · F1
+  ok      die Suche ist gebaut; geplant ist nur noch, was fehlt – false · [dashboard]
   ok      verbunden, und die Suche hat dabei nichts gefragt – null · 0
   ok      Befehl „Suche“ (Alt+5) öffnet das Modul; es liest Katalog und Stand – suche · [ERKLAERVIDEO,   Medien: bereit,   Marken: bereit]
   info    Bild: docs/pruefung/e2_hauptfenster.png
@@ -43,9 +43,9 @@ Lauf 25.12.2026 06:43:26 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
   ok      beendet: Abspieler frei, keine Verbindung offen – []
 
 == 3 Der Sprung mit VLC
-  ok      Klick auf die Marke bei 0:08: VLC öffnet den Film und spielt ab dort – SPIELT bei 8007 ms nach 141 ms · „Geöffnet bei 0:08 – gelesen wird stückweise über die Datenbank aus VIDEOS_CTX, ohne Zwischendatei.“
-  ok      und die Wiedergabe läuft von dort weiter – 8421 ms
+  ok      Klick auf die Marke bei 0:08: VLC öffnet den Film und spielt ab dort – SPIELT bei 8009 ms nach 125 ms · „Geöffnet bei 0:08 – gelesen wird stückweise über die Datenbank aus VIDEOS_CTX, ohne Zwischendatei.“
+  ok      und die Wiedergabe läuft von dort weiter – 8422 ms
   ok      ein zweiter Sprung, zu 0:02: derselbe Reiter, dieselbe Wiedergabe – SPIELT bei 2000 ms nach 0 ms · „Gesprungen zu 0:02.“
   ok      kein Abspieler ist mehr offen – 0
 
-39 bestanden, 0 fehlgeschlagen, 2 Hinweise · 7102 ms
+39 bestanden, 0 fehlgeschlagen, 2 Hinweise · 7087 ms

@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0 – abgeschlossen, siehe [pruefung/D2.md](pruefung/D2.md); D3 – Sprungmarken, Fassungswechsel, Plakat, Standbild, Studio 0.8.0, ohne Schema-Nachtrag – abgeschlossen, siehe [pruefung/D3.md](pruefung/D3.md); damit ist Stufe D abgeschlossen; Stufe E geplant und entschieden; E0 – die Bausteinprüfung an der Datenbank – abgeschlossen, siehe [pruefung/E0.md](pruefung/E0.md); E1 – die Volltextsuche in der Datenbank, Schema 0.5.0, Studio 0.9.0 – abgeschlossen, siehe [pruefung/E1.md](pruefung/E1.md); E2 – das Modul „Suche“, Studio 0.10.0, ohne Schema-Nachtrag – abgeschlossen, siehe [pruefung/E2.md](pruefung/E2.md); E3 – die Eigenschaften der Fassungen über ORDX und die Filter der Suche, Schema 0.5.1, Studio 0.11.0 – abgeschlossen, siehe [pruefung/E3.md](pruefung/E3.md); nachgezogen mit Studio 0.11.1: das Blatt „Fassungen“ in niedrigen Fenstern; damit ist Stufe E abgeschlossen)
+Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0 – abgeschlossen, siehe [pruefung/D2.md](pruefung/D2.md); D3 – Sprungmarken, Fassungswechsel, Plakat, Standbild, Studio 0.8.0, ohne Schema-Nachtrag – abgeschlossen, siehe [pruefung/D3.md](pruefung/D3.md); damit ist Stufe D abgeschlossen; Stufe E geplant und entschieden; E0 – die Bausteinprüfung an der Datenbank – abgeschlossen, siehe [pruefung/E0.md](pruefung/E0.md); E1 – die Volltextsuche in der Datenbank, Schema 0.5.0, Studio 0.9.0 – abgeschlossen, siehe [pruefung/E1.md](pruefung/E1.md); E2 – das Modul „Suche“, Studio 0.10.0, ohne Schema-Nachtrag – abgeschlossen, siehe [pruefung/E2.md](pruefung/E2.md); E3 – die Eigenschaften der Fassungen über ORDX und die Filter der Suche, Schema 0.5.1, Studio 0.11.0 – abgeschlossen, siehe [pruefung/E3.md](pruefung/E3.md); nachgezogen mit Studio 0.11.1: das Blatt „Fassungen“ in niedrigen Fenstern; damit ist Stufe E abgeschlossen; Stufe F geplant und entschieden; F1 – der Abgleich mit den Ordnern, Schema 0.6.0, Studio 0.12.0 – geliefert, an der Datenbank noch nicht geprüft, siehe [pruefung/F1.md](pruefung/F1.md))
 
 ## Ziel
 
@@ -289,10 +289,45 @@ Was E2 daraus gemacht hat, steht in [pruefung/E2.md](pruefung/E2.md). Festgelegt
 
 Was E3 daraus gemacht hat, steht in [pruefung/E3.md](pruefung/E3.md). Festgelegt dabei: Die Eigenschaften stehen als JSON an der Fassung (`EIGENSCHAFTEN`, `EIG_GELESEN_AM`, `EIG_GELESEN_VON`); die Datenbank liest BLOB und BFILE über ORDX, dynamisch gerufen, das Studio liest Adressen und alles, wenn ORDX fehlt; gelesen heißt Status OK oder WARNUNG; Eigenschaften schreiben ändert weder `geaendert_am` der Fassung noch das Medium; der Filter „Art“ ist die Art des Mediums, Dauer, Bildgröße und Format müssen an einer gelesenen Fassung zusammen stimmen; ein Filter allein zeigt die Medien ohne Suchwort. Neu: ORA-20934, `mdb_tabellen.nachruesten`. Nachgezogen mit Studio 0.11.1: Das Blatt „Fassungen“ der Bibliothek ist ein Stapel in einer Rollfläche wie das Blatt „Kern“ – Schalter, Tabelle und Felder untereinander, und wenn die Höhe nicht reicht, rollt das Blatt als Ganzes; die Schalterzeilen im Kopf des Mediums brechen um. Die Bilder der Prüfklassen entstehen auch in der Größe eines Laptop-Bildschirms (1426 × 640), nicht nur in 1600 × 900.
 
+## Entscheidungen zu Stufe F (25.12.2026)
+
+Alle 22 wie empfohlen („Alle A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Teilstufen | F1 Abgleich, F2 Umlagern, F3 Dashboard; keine Bausteinprüfung vorab – binär schreiben, Dateigröße lesen und Datei entfernen nutzt das Schema schon |
+| 2 | Wer den Ordner auflistet | das Studio, mit dem Pfad aus dem Katalog; vorher prüft es an Probedateien, dass es denselben Ordner sieht wie die Datenbank |
+| 3 | Was geprüft wird | zweierlei: die Verweise ganz in der Datenbank (Datei da, Größe gleich) und der Ordner im Studio (Dateien, die keiner kennt) |
+| 4 | Woran „geändert“ erkannt wird | Mediendateien an der Größe, SHA-256 nur auf Wunsch („Gründlich“); Textdateien immer mit SHA-256 |
+| 5 | Quelle und Mediatabelle | die Zuordnung steht im Katalog; der Nachtrag füllt sie aus dem Bestand |
+| 6 | Neue Textdateien | über den vorhandenen Lader mit Ladeprotokoll, nach Vorschau mit Wahl je Datei |
+| 7 | Neue Mediendateien ohne Textdatei | je Datei ein Medium als Verweis (Kennung Quelle/Dateiname, Titel aus dem Namen, Art aus der Endung), nach Vorschau mit Wahl je Datei |
+| 8 | Geänderte Dateien | auf Knopfdruck: Textdatei neu laden; bei Mediendateien Größe, SHA-256 und Eigenschaften neu lesen |
+| 9 | Fehlende Dateien | nur melden, mit Sprung in die Bibliothek; der Abgleich löscht nichts |
+| 10 | Unterordner | bleibt flach: ein Ordner ist eine Quelle; Unterordner nennt der Abgleich als Hinweis |
+| 11 | Adressen | auf Wunsch prüft das Studio, ob jede Adresse antwortet und die Größe stimmt |
+| 12 | Ergebnis merken | je Abgleich eine Zeile mit den Zahlen, für das Dashboard |
+| 13 | Richtungen des Umlagerns | Verweis → eingelagert, eingelagert → Verweis (in eine Schreib-Quelle), Adresse → eingelagert oder Verweis; nach „Adresse“ nicht |
+| 14 | Was sich beim Umlagern ändert | dieselbe Fassung wechselt die Speicherart; Nummer, Marken und Eigenschaften bleiben. SHA-256 muss vorher und nachher gleich sein, sonst bleibt alles beim Alten |
+| 15 | Was mit dem Alten geschieht | Dateien bleiben immer liegen; der eingelagerte Inhalt wird erst geleert, wenn die geschriebene Datei gelesen und verglichen ist |
+| 16 | Dateiname beim Auslagern | der Dateiname der Fassung; liegt dort schon eine Datei mit gleichem Inhalt, wird nur verwiesen, bei anderem Inhalt abgebrochen. Überschrieben wird nie |
+| 17 | Einzeln oder gesammelt | beides: einzeln im Blatt „Fassungen“, gesammelt im Modul Abgleich als Lauf mit Fortschritt und Protokoll, je Fassung eine eigene Transaktion |
+| 18 | Aufbau des Dashboards | nach dem Dashboard von ORD_Studio, als Kopie: Reiter Übersicht, Bestand, Speicher, Läufe, Zustand; gelesen wird beim Öffnen und mit F5; ein Klick führt in Bibliothek, Suche oder Abgleich |
+| 19 | Woher die Zahlen kommen | ein Paket in der Datenbank rechnet über alle Mediatabellen des Katalogs; das Studio zeigt nur |
+| 20 | Verlauf | kein Schnappschuss: Zuwachs aus „angelegt am“, Läufe aus den Protokollen |
+| 21 | Bericht | „Stand des Bestands“ als Markdown, wie in ORD_Studio |
+| 22 | Startseite | bleibt, wie sie ist |
+
+Teilstufen: **F1** Abgleich (Schema 0.6.0, Studio 0.12.0) · **F2** Umlagern (Schema 0.6.1, Studio 0.13.0) · **F3** Dashboard (Schema 0.6.2, Studio 0.14.0).
+
+Festlegungen: Die Regeln stehen in Paketen der Datenbank, das Studio ruft nur auf. Jede Teilstufe bringt ihren Nachtrag als Skript; die Probedaten bleiben. Die Prüfklassen arbeiten mit eigenen Tabellen und eigenen Dateien in `MEDIEN`; `ERKLAERVIDEO` ändert nur der Nachtrag. Die Prüfbilder entstehen auch in 1426 × 640. ORD_Studio bleibt unberührt.
+
+Was F1 daraus gemacht hat, steht in [pruefung/F1.md](pruefung/F1.md). Festgelegt dabei: Neben den Zahlen jedes Laufs stehen die Befunde des letzten Laufs je Mediatabelle und Quelle in der Datenbank; eine Quelle, die Medien der Tabelle benutzen, gehört immer dazu; Neues und Geändertes ist vorgewählt; Befunde sind Unverändert, Geändert, Fehlt, Neu, Zur Textdatei, Eingelagert und Hinweis; mit der Mediatabelle gehen Zuordnung und Abgleiche.
+
 ## Offene Punkte
 
-1. **Ordner auflisten (Stufe F):** Die Datenbank kann einen Ordner nicht auflisten. Der Lader bekommt die Dateinamen genannt (Entscheidung 1 zu A3); für den Abgleich mit den Ordnern nennt sie das Studio, das auf demselben Rechner läuft.
-2. **Unterordner einer Quelle:** `MDB_DATEI` nimmt vorerst nur Dateinamen ohne Ordneranteil.
+1. **Ordner auflisten (Stufe F):** Die Datenbank kann einen Ordner nicht auflisten. Der Lader bekommt die Dateinamen genannt (Entscheidung 1 zu A3); für den Abgleich mit den Ordnern nennt sie das Studio, das auf demselben Rechner läuft. Erledigt mit Entscheidung 2 zu Stufe F.
+2. **Unterordner einer Quelle:** `MDB_DATEI` nimmt vorerst nur Dateinamen ohne Ordneranteil. Entschieden mit Nummer 10 zu Stufe F: Es bleibt dabei – ein Ordner ist eine Quelle.
 3. **Git:** Repo [Daniel40810/MediaDB_Studio](https://github.com/Daniel40810/MediaDB_Studio), öffentlich, Zweig `main`. Die URL-Probe aus A3 zeigt auf `medien/standbilder` in diesem Repo.
 4. **FMediaPlayer** war für D2 nur lesend eingebunden: Von dort kommen vier Jars und, als Kopie, die Bedienleiste. Für D3 wird er nicht mehr gebraucht.
 5. **`ORDX_FORMATE`:** Dieses eine Recht kann SYSTEM nicht weitergeben (ORA-01720); MEDIADB hat 11 von 12 ORDX-Rechten. Erledigt mit Entscheidung 15 zu Stufe E: Die Sicht wird nicht gebraucht.

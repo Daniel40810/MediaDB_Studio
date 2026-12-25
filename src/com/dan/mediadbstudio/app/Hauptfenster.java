@@ -14,6 +14,7 @@ import com.dan.mediadbstudio.betrachter.BetrachterModul;
 import com.dan.mediadbstudio.betrachter.wiedergabe.Datenbankstrom;
 import com.dan.mediadbstudio.bibliothek.BibliothekModul;
 import com.dan.mediadbstudio.suche.SucheModul;
+import com.dan.mediadbstudio.abgleich.AbgleichModul;
 import com.dan.mediadbstudio.modul.GeplantesModul;
 import com.dan.mediadbstudio.modul.Modul;
 import com.dan.mediadbstudio.modul.Modulkatalog;
@@ -155,6 +156,14 @@ public final class Hauptfenster {
                     bibliothek.zeige(tabelle, mediumId);
                 });
             }
+        }
+        // Ein Befund des Abgleichs zeigt sein Medium in der Bibliothek (seit F1)
+        if (module.get("abgleich") instanceof AbgleichModul abgleich
+                && module.get("bibliothek") instanceof BibliothekModul bibliothek) {
+            abgleich.beiZeigen((tabelle, mediumId) -> {
+                modulOeffnen(bibliothek.kennung());
+                bibliothek.zeige(tabelle, mediumId);
+            });
         }
         start.beiGeladen(this::uebersichtGeladen);
         befehleAnlegen();
@@ -407,6 +416,8 @@ public final class Hauptfenster {
                 return new BetrachterModul();
             case "suche":
                 return new SucheModul();
+            case "abgleich":
+                return new AbgleichModul();
             default:
                 return new GeplantesModul(e);
         }

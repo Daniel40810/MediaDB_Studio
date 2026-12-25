@@ -1,5 +1,5 @@
 MediaDB_Studio · E1 SmokeTest – Volltextsuche, ohne Datenbank
-Lauf 25.12.2026 06:43:20 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
+Lauf 25.12.2026 08:13:42 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
 
 == 1 Suchausdruck
   ok      zwei Worte: fünf Stufen – Wortfolge, alle, Wortstamm, ähnlich, Wortteil – [({Hafen} {Lübeck}), ({Hafen} AND {Lübeck}), (${Hafen} AND ${Lübeck}), (?{Hafen} AND ?{Lübeck}), (%Hafen% AND %Lübeck%)]
@@ -47,16 +47,16 @@ Lauf 25.12.2026 06:43:20 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
   ok      ein Name, der keiner ist, kommt nicht in eine Anweisung
 
 == 4 Versionen und Skripte
-  ok      Studio ab 0.9.0; das Schema steht seit E3 auf 0.5.1 – 0.11.0 · 0.5.1 · E3-1
+  ok      Studio ab 0.9.0; das Schema steht seit E3 mindestens auf 0.5.1 – 0.12.0 · 0.6.0 · F1-2
   ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
-  ok      db/install.sql: jede der 29 aufgerufenen Dateien ist da – []
-  ok      db/nachtrag_0.5.1.sql: jede der 8 aufgerufenen Dateien ist da – []
+  ok      db/install.sql: jede der 34 aufgerufenen Dateien ist da – []
+  ok      db/nachtrag_0.6.0.sql: jede der 13 aufgerufenen Dateien ist da – []
   ok      db/laden.sql: jede der 5 aufgerufenen Dateien ist da – []
   ok      Installation und Nachtrag übersetzen MDB_SUCHE vor MDB_TABELLEN
   ok      der Nachtrag hält an, bevor er etwas ändert, wenn das Recht auf CTX_DDL fehlt
   ok      das Recht steht in der Installation und im Teil für SYSTEM
   ok      MDB_SUCHE: Paket, Prozedur für Oracle Text und Sicht
   ok      der Generator hängt die Anweisungen der Suche an und richtet vorher ein
-  ok      die überholten Nachträge verweisen auf 0.5.1 (seit E3) und ändern nichts
+  ok      die überholten Nachträge verweisen auf den neuesten und ändern nichts
 
-50 bestanden, 0 fehlgeschlagen · 267 ms
+50 bestanden, 0 fehlgeschlagen · 262 ms

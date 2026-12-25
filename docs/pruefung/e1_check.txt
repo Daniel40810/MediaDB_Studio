@@ -1,10 +1,10 @@
 MediaDB_Studio · E1 Check – Volltextsuche gegen PDBORCL
-Lauf 25.12.2026 06:49:13 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
+Lauf 25.12.2026 08:12:16 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema-Nachtrag 0.5.0
-  ok      mdb_info.version – 0.5.1
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – E3-1
+  ok      mdb_info.version – 0.6.0
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F1-2
   ok      EXECUTE auf CTXSYS.CTX_DDL direkt an MEDIADB – 1
   ok      Paket MDB_SUCHE, Prozedur MDB_SUCHDOK und Sicht MDB_SUCHE_V sind da und gültig – MDB_SUCHDOK PROCEDURE VALID, MDB_SUCHE PACKAGE VALID, MDB_SUCHE PACKAGE BODY VALID, MDB_SUCHE_V VIEW VALID
   ok      die vier gemeinsamen Einstellungen der Suche – 4
@@ -17,22 +17,22 @@ Lauf 25.12.2026 06:49:13 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
   ok      ERKLAERVIDEO hat seine beiden Indizes, bereit, nichts ausstehend, kein Fehler – MEDIEN ERKLAERVIDEO_SX INDEXED 0 0 · MARKEN ERKLAERVIDEO_MARKE_SX INDEXED 0 0
   ok      der Trigger der Suche ist da und gültig – VALID
   info    über ihre Kennung gefunden (VIDEOS% im Bereich KENNUNG): 40 von 40 Medien
-  ok      „Thesaurus“ findet Medien, jedes mit Textausschnitt und hervorgehobenem Wort – 4 Treffer in 133 ms
+  ok      „Thesaurus“ findet Medien, jedes mit Textausschnitt und hervorgehobenem Wort – 4 Treffer in 150 ms
   info    bester Treffer: VIDEOS_CTX/E06 „Thesaurus“ · Bewertung 89 · VIDEOS_CTX/E06 [[Thesaurus]] Oracle Text, CTX_THES, [[Thesaurus]], Oberbegriff, Unterbegriff … Studio - Erklärvideos 2 - Arbeiten e06_ctx_[[thesaurus]].mp4 e06_ctx_[[thesaurus]]_ohne_stimme.mp4 1:00 60.1 MP4, H … Das Vid …
   ok      nur im Titel sind es nicht mehr, und jeder Titel nennt das Wort – 1 von 4 · VIDEOS_CTX/E06
-  ok      „Thesaurus“ findet Marken mit ihrer Stelle, und jede gehört zu einem gefundenen Medium – 5 Marken in 9 ms
+  ok      „Thesaurus“ findet Marken mit ihrer Stelle, und jede gehört zu einem gefundenen Medium – 5 Marken in 15 ms
   info    erste Marke: Medium 11 · TEXT bei 39000 ms · „Der Thesaurus kennt verwandte Wörter, hier als Netz.“
   info    Wortteil „analyse“ (steckt in „Textanalyse“): 3 Treffer · VIDEOS_CTX/E09, VIDEOS_CTX/E01, VIDEOS_CTX/E08 · beste Bewertung 10
   ok      das Suchdokument eines Mediums: Kennung, Titel, Kopfzeilen und Abschnitte als Bereiche – 3959 Zeichen · Bereiche: MEDIUM, KENNUNG, TITEL, SCHLAGWORTE, REIHE, STAFFEL, STAND, KOPF, KURZBESCHREIBUNG, KAPITEL, SCHRITTE, TASTEN, GESPROCHENER_TEXT, SIEHE_AUCH, NACHWEISE
 
 == 3 Eine eigene Mediatabelle
   ok      die DDL-Vorschau nennt die beiden Text-Indizes und den Trigger der Suche – 7735 Zeichen
-  info    Mediatabelle angelegt in 638 ms
+  info    Mediatabelle angelegt in 621 ms
   ok      zwei Text-Indizes vom Typ CONTEXT – E1CHECK_MARKE_SX CTXSYS.CONTEXT VALID, E1CHECK_SX CTXSYS.CONTEXT VALID
   ok      Trigger der Suche und alle anderen Objekte der Mediatabelle gültig – 0
   ok      der Stand zeigt beide Indizes als bereit – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
   ok      das DDL-Protokoll führt die drei Anweisungen der Suche – 3
-  info    drei Medien und vier Marken angelegt; der Commit führt den Index nach: 65 ms
+  info    drei Medien und vier Marken angelegt; der Commit führt den Index nach: 63 ms
   ok      kein Fehler beim Indizieren, nichts ausstehend – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
   ok      das Suchdokument zu HAFEN: Spalten, eigene Spalten, Kopfzeile, Abschnitte, Sonderzeichen – 607 Zeichen
             | <MEDIUM>
@@ -113,8 +113,8 @@ Lauf 25.12.2026 06:49:13 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
   ok      kein Fehler beim Indizieren, nichts ausstehend – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
 
 == 6 Pflege
-  ok      Abgleichen (84 ms) und Optimieren (82 ms) über das Paket: weiter gefunden – HAFEN
-  ok      Neu aufbauen (916 ms): beide Indizes wieder bereit – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
+  ok      Abgleichen (73 ms) und Optimieren (91 ms) über das Paket: weiter gefunden – HAFEN
+  ok      Neu aufbauen (894 ms): beide Indizes wieder bereit – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
   ok      … und alles wird wieder gefunden: Medium, Bereich, Marke – HAFEN · MOEWE · TEXT 5000
   ok      … der Trigger ist wieder da: eine Änderung kommt an – HAFEN
   ok      Pflege einer Tabelle, die es nicht gibt: ORA-20910
@@ -123,9 +123,9 @@ Lauf 25.12.2026 06:49:13 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
   ok      von E1CHECK ist nichts übrig – auch kein Index, kein Trigger, keine Tabelle von Oracle Text – 0
   ok      kein Text-Index zu E1CHECK – 0
   ok      die gemeinsamen Einstellungen bleiben – 4
-  ok      Mediatabellen, Spalten und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 109 Objekte, 2 Text-Indizes, 0 im Papierkorb
+  ok      Mediatabellen, Spalten und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 127 Objekte, 2 Text-Indizes, 0 im Papierkorb
   ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
   ok      alle Objekte im Schema sind gültig – 0
   ok      keine offene Transaktion in der Studio-Sitzung
 
-77 bestanden, 0 fehlgeschlagen, 12 Hinweise · 10265 ms
+77 bestanden, 0 fehlgeschlagen, 12 Hinweise · 11784 ms
