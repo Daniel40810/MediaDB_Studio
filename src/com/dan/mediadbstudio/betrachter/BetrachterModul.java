@@ -15,6 +15,12 @@ import com.dan.mediadbstudio.betrachter.bild.Bildleser;
 import com.dan.mediadbstudio.betrachter.dokument.DokumentAnsicht;
 import com.dan.mediadbstudio.betrachter.dokument.Dokumentdaten;
 import com.dan.mediadbstudio.betrachter.dokument.Dokumentleser;
+import com.dan.mediadbstudio.betrachter.wiedergabe.Abspieler;
+import com.dan.mediadbstudio.betrachter.wiedergabe.Datenstrom;
+import com.dan.mediadbstudio.betrachter.wiedergabe.FilmAnsicht;
+import com.dan.mediadbstudio.betrachter.wiedergabe.Medienquelle;
+import com.dan.mediadbstudio.betrachter.wiedergabe.Stromzugang;
+import com.dan.mediadbstudio.betrachter.wiedergabe.Vlc;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Fassung;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Medium;
@@ -47,6 +53,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -54,14 +61,15 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
 /**
- * Das Modul Betrachter, Teilstufe D1 (Entscheidungen 1, 2, 5 bis 8 zu Stufe D): je geöffnetem Medium ein Reiter, der
- * eine seiner Fassungen zeigt – aus allen drei Speicherarten. Bilder und Dokumente stellt der Betrachter selbst dar;
- * für Film und Ton zeigt er bis zur Teilstufe D2 eine Karte mit „Extern öffnen“ und „Speichern unter …“, für alles
- * andere ebenso.
+ * Das Modul Betrachter, Teilstufen D1 und D2 (Entscheidungen 1, 2, 4 bis 9 zu Stufe D): je geöffnetem Medium ein
+ * Reiter, der eine seiner Fassungen zeigt – aus allen drei Speicherarten. Bilder und Dokumente stellt der Betrachter
+ * selbst dar; Film und Ton spielt er über VLC ab (seit D2); für alles andere zeigt er eine Karte mit „Extern öffnen“
+ * und „Speichern unter …“ – ebenso für Film und Ton, wenn VLC fehlt.
  *
- * <p>Der Betrachter liest nur. Eingelagerte und verwiesene Inhalte kommen über die Sitzung (auf ihrem Faden),
- * Adressen ruft das Studio selbst ab; gelesen und dekodiert wird auf eigenen Fäden, gezeigt auf dem EDT. Trennt die
- * Sitzung, schließen alle Reiter.</p>
+ * <p>Der Betrachter liest nur. Eingelagerte und verwiesene Bilder und Dokumente kommen über die Sitzung (auf ihrem
+ * Faden), Adressen ruft das Studio selbst ab; gelesen und dekodiert wird auf eigenen Fäden, gezeigt auf dem EDT. Film
+ * und Ton liest der Abspieler stückweise über eine zweite Verbindung je Reiter (den {@link Stromzugang} hängt das
+ * Hauptfenster an); eine Adresse ruft VLC selbst ab. Trennt die Sitzung, schließen alle Reiter.</p>
  */
 public final class BetrachterModul implements Modul {
 
@@ -85,6 +93,10 @@ public final class BetrachterModul implements Modul {
     });
     private transient Sitzung sitzung;
     private transient Consumer<File> oeffner = BetrachterModul::mitDesktop;
+    /** Woher die Abspieler kommen; {@code null} als Ergebnis heißt: keine Wiedergabe im Studio. */
+    private transient Supplier<Abspieler> abspielerquelle = Vlc::neu;
+    private transient Supplier<String> ohneAbspieler = () -> Vlc.stand().hinweis();
+    private transient Stromzugang stromzugang;
     /** Was gerade geholt, gelesen oder geschrieben wird; geändert auf dem EDT, lesbar von jedem Faden. */
     private final AtomicInteger unterwegs = new AtomicInteger();
     private volatile String rechenfaden;
@@ -146,6 +158,30 @@ public final class BetrachterModul implements Modul {
             sitzung = s;
         }
         leer.repaint();
+    }
+
+    /** Beim Beenden des Studios: Reiter schließen, Abspieler und VLC freigeben. */
+    @Override
+    public void beenden() {
+        schliessenAlle();
+        rechner.shutdown();
+        Vlc.beenden();
+    }
+
+    /** Hängt an, womit Film und Ton aus der Datenbank gelesen werden; ohne geht nur die Wiedergabe von Adressen. */
+    public void stromzugangSetzen(Stromzugang z) {
+        stromzugang = z;
+    }
+
+    /**
+     * Setzt, woher die Abspieler kommen – Prüfklassen setzen einen Stellvertreter oder {@code () -> null} für
+     * „ohne VLC“.
+     *
+     * @param hinweisOhne was auf der Karte steht, wenn die Quelle keinen Abspieler liefert
+     */
+    void abspielerSetzen(Supplier<Abspieler> quelle, String hinweisOhne) {
+        abspielerquelle = quelle == null ? Vlc::neu : quelle;
+        ohneAbspieler = quelle == null ? () -> Vlc.stand().hinweis() : () -> hinweisOhne;
     }
 
     // ------------------------------------------------------------------ Reiter
@@ -309,10 +345,7 @@ public final class BetrachterModul implements Modul {
         Darstellung d = Inhaltsdienst.darstellung(f);
         r.setzeDarstellung(d);
         if (d == Darstellung.FILM || d == Darstellung.TON) {
-            r.zeige(new Kennkarte(Kennkarte.Zustand.HINWEIS, d.text(), Inhaltsdienst.name(f), List.of(
-                    "Die Wiedergabe im Studio kommt mit der Teilstufe D2 (über VLC).",
-                    "Bis dahin: „Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht.",
-                    groesseText(f)), aktionen(r)));
+            spielen(r, lauf, f, d);
             return;
         }
         if (d == Darstellung.SONSTIGES) {
@@ -359,6 +392,93 @@ public final class BetrachterModul implements Modul {
         s.auftrag("Betrachter: " + r.medium().kennung() + " · „" + f.bezeichnung() + "“ holen",
                 a -> Inhaltsdienst.lesen(a, r.tabelle().name(), f, Inhaltsdienst.ANSEHEN_BIS, melder),
                 i -> nachHolen(r, lauf, f, d, i), x -> holenGescheitert(r, lauf, f, d, x));
+    }
+
+    // ------------------------------------------------------------------ Film und Ton (D2)
+
+    /**
+     * Bereitet die Wiedergabe vor: einen Abspieler holen und, für eingelagert und verwiesen, den Strom aus der
+     * Datenbank öffnen – auf einem Rechenfaden, denn beides kann dauern. Gespielt wird erst auf Wunsch.
+     */
+    private void spielen(Reiter r, int lauf, Fassung f, Darstellung d) {
+        boolean adresse = "URL".equals(f.speicherart());
+        Sitzung s = sitzung;
+        Stromzugang zugang = stromzugang;
+        Supplier<Abspieler> quelle = abspielerquelle;
+        Supplier<String> ohne = ohneAbspieler;
+        String tabelle = r.tabelle().name();
+        r.zeige(new Kennkarte(Kennkarte.Zustand.HOLT, d.text(), "Die Wiedergabe wird vorbereitet …", List.of(
+                BibliothekDienst.speicherText(f.speicherart()) + ": " + f.ort()), List.of()));
+        unterwegs.incrementAndGet();
+        rechner.submit(() -> {
+            rechenfaden = Thread.currentThread().getName();
+            Abspieler a = null;
+            Datenstrom strom = null;
+            try {
+                a = quelle.get();
+                if (a == null) {
+                    String warum = ohne.get();
+                    SwingUtilities.invokeLater(() -> ohneWiedergabe(r, lauf, f, d, warum));
+                    return;
+                }
+                Medienquelle q;
+                if (adresse) {
+                    q = new Medienquelle.Adresse(Inhaltsdienst.adresse(f.url()).toString());
+                } else if (s == null || s.geschlossen() || zugang == null) {
+                    throw new IllegalStateException(zugang == null ? "Für die Wiedergabe aus der Datenbank ist kein"
+                            + " Zugang eingerichtet." : "Nicht verbunden.");
+                } else {
+                    strom = zugang.oeffnen(tabelle, f);
+                    q = new Medienquelle.Strom(strom, Inhaltsdienst.name(f));
+                }
+                Abspieler fertig = a;
+                SwingUtilities.invokeLater(() -> zeigeFilm(r, lauf, f, d, fertig, q));
+            } catch (Exception | LinkageError x) {
+                if (a != null) {
+                    a.schliessen();
+                }
+                if (strom != null) {
+                    strom.close();
+                }
+                SwingUtilities.invokeLater(() -> holenGescheitert(r, lauf, f, d, x));
+            }
+        });
+    }
+
+    /** Abspieler und Quelle stehen (auf dem EDT): die Ansicht zeigen und laden – noch ohne zu spielen. */
+    private void zeigeFilm(Reiter r, int lauf, Fassung f, Darstellung d, Abspieler a, Medienquelle q) {
+        unterwegs.decrementAndGet();
+        if (r.lauf() != lauf || !offen.contains(r)) {
+            // inzwischen überholt: freigeben, nicht auf dem EDT
+            rechner.submit(() -> {
+                a.schliessen();
+                if (q instanceof Medienquelle.Strom s) {
+                    s.strom().close();
+                }
+            });
+            return;
+        }
+        FilmAnsicht v = new FilmAnsicht(a, d == Darstellung.TON, r.titel(), Inhaltsdienst.name(f)
+                + (f.bytes() == null ? "" : " · " + MedienDienst.groesse(f.bytes())));
+        v.beiMeldung(r::melde);
+        r.zeige(v);
+        v.lade(q);
+        r.melde(q instanceof Medienquelle.Adresse ? "Wiedergabe über VLC – die Adresse ruft VLC selbst ab."
+                : "Wiedergabe über VLC – gelesen wird stückweise " + herkunft(f) + ", ohne Zwischendatei.");
+        SwingUtilities.invokeLater(() -> v.flaeche().requestFocusInWindow());
+    }
+
+    /** Kein Abspieler: die Karte mit dem Grund – „Extern öffnen“ und „Speichern unter …“ gehen trotzdem. */
+    private void ohneWiedergabe(Reiter r, int lauf, Fassung f, Darstellung d, String warum) {
+        unterwegs.decrementAndGet();
+        if (r.lauf() != lauf || !offen.contains(r)) {
+            return;
+        }
+        r.zeige(new Kennkarte(Kennkarte.Zustand.HINWEIS, d.text(), Inhaltsdienst.name(f), List.of(
+                "Das Studio spielt " + d.text() + " über VLC ab – hier nicht: " + (warum == null || warum.isBlank()
+                        ? "VLC steht nicht bereit" : warum) + ".",
+                "„Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht.",
+                groesseText(f)), aktionen(r)));
     }
 
     private void holenGescheitert(Reiter r, int lauf, Fassung f, Darstellung d, Throwable x) {

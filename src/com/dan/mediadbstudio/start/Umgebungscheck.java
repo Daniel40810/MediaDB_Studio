@@ -39,7 +39,7 @@ public final class Umgebungscheck {
 
     /**
      * Sucht den Ordner von VLC: {@code -Dmediadbstudio.vlc=…}, sonst die üblichen Orte unter Windows.
-     * Gebraucht wird er erst für die Wiedergabe (Stufe D).
+     * Gebraucht wird er für die Wiedergabe von Film und Ton im Betrachter (seit D2).
      */
     static File vlc() {
         List<File> orte = new ArrayList<>();
@@ -72,7 +72,8 @@ public final class Umgebungscheck {
         p.add(new Punkt("Java", l.javaFeature() >= 21 ? Ampel.OK : Ampel.FEHLER,
                 l.javaText() + (l.javaFeature() >= 21 ? "" : " – das Studio braucht Java 21")));
         p.add(new Punkt("VLC", l.vlc() == null ? Ampel.WARNUNG : Ampel.OK, l.vlc() == null
-                ? "nicht gefunden – die Wiedergabe (Stufe D) braucht VLC 64 Bit" : l.vlc().getAbsolutePath()));
+                ? "nicht gefunden – Film und Ton spielt der Betrachter über VLC 64 Bit ab; ohne gehen sie nur extern"
+                : l.vlc().getAbsolutePath()));
 
         // ------------------------------------------------------------ Datenbank
         if (u == null) {

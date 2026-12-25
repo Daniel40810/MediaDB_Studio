@@ -1,6 +1,6 @@
 MediaDB_Studio · C1 SmokeTest – Bibliothek zum Lesen, ohne Datenbank
-Lauf 25.12.2026 02:01:07 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-5131615583310149656
+Lauf 25.12.2026 03:09:05 · Java 21.0.8 · MediaDB_Studio 0.7.0 (Stufe D2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-10595914041703413145
 
 == 1 Datenschicht
   ok      Katalog: ERKLAERVIDEO angelegt, FOTO im Entwurf – 0.4.1
@@ -75,7 +75,7 @@ Lauf 25.12.2026 02:01:07 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
 == 3 Hauptfenster
   ok      Modul Bibliothek ist gebaut, nicht mehr geplant – BibliothekModul
   ok      noch drei Module geplant (seit D1 ist der Betrachter gebaut) – 3
-  ok      Version des Studios: mindestens 0.3.0 – 0.6.0 · D1
+  ok      Version des Studios: mindestens 0.3.0 – 0.7.0 · D2
   ok      verbunden – null
   ok      verbunden, Bibliothek nicht offen: sie hat noch nichts gelesen – 0
   ok      Befehl „Bibliothek“ öffnet das Modul, Statuszeile ohne „geplant“ – Bibliothek
@@ -84,4 +84,4 @@ Lauf 25.12.2026 02:01:07 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
   ok      zurück aus dem Modul Mediatabellen: die Bibliothek liest neu – 2 Seiten gelesen
   ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=35}
 
-71 bestanden, 0 fehlgeschlagen, 6 Hinweise · 7101 ms
+71 bestanden, 0 fehlgeschlagen, 6 Hinweise · 7153 ms

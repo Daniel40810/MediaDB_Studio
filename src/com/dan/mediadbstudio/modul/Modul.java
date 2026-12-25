@@ -46,6 +46,10 @@ public interface Modul {
     default void ausfuehren() {
     }
 
+    /** Das Studio wird beendet: freigeben, was das Modul hält; auf dem EDT. */
+    default void beenden() {
+    }
+
     /** Weitere Ansichten in Randzonen des Docks; sie öffnen und schließen mit dem Modul. */
     default List<Nebenansicht> nebenansichten() {
         return List.of();

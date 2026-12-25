@@ -481,6 +481,7 @@ final class FakeJdbc {
                 case "getBinaryStream":
                     return strom(d);
                 case "getBytes":
+                    lobStuecke.incrementAndGet();
                     return java.util.Arrays.copyOfRange(d, (int) ((Long) aa[0] - 1), (int) Math.min(d.length,
                             (Long) aa[0] - 1 + (Integer) aa[1]));
                 case "free":
@@ -525,6 +526,14 @@ final class FakeJdbc {
                                 "99999", 22289);
                     }
                     return strom(w.daten());
+                case "getBytes":
+                    if (!offen[0]) {
+                        throw new SQLException("ORA-22289: Vorgang für nicht geöffnete Datei oder LOB nicht möglich",
+                                "99999", 22289);
+                    }
+                    lobStuecke.incrementAndGet();
+                    return java.util.Arrays.copyOfRange(w.daten(), (int) ((Long) aa[0] - 1), (int) Math.min(
+                            w.daten().length, (Long) aa[0] - 1 + (Integer) aa[1]));
                 case "toString":
                     return "Bfile(" + (w.daten() == null ? "fehlt" : w.daten().length + " Byte") + ")";
                 case "hashCode":
@@ -539,6 +548,21 @@ final class FakeJdbc {
 
     /** Zählt jeden BFILE, der nach dem Lesen wieder geschlossen wurde. */
     final AtomicInteger bfileGeschlossen = new AtomicInteger();
+    /** Zählt jedes Stück, das mit {@code getBytes} aus einem BLOB oder BFILE geholt wurde (die Wiedergabe, seit D2). */
+    final AtomicInteger lobStuecke = new AtomicInteger();
+
+    /** Die Verbindungen, die noch offen sind, mit ihrem Programmnamen. */
+    List<String> offeneProgramme() {
+        List<String> l = new ArrayList<>();
+        synchronized (verbindungen) {
+            for (Verbindung v : verbindungen) {
+                if (!v.zu) {
+                    l.add(v.eigenschaften.getProperty("v$session.program"));
+                }
+            }
+        }
+        return l;
+    }
 
     /** Die Fassungen eines Mediums: die der Probedaten und die, die über MDB_MEDIEN dazukamen. */
     private List<Object[]> fassungen(Fakemedium m) {

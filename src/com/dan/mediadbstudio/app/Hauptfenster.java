@@ -11,6 +11,7 @@ import com.dan.mediadbstudio.dock.Dock;
 import com.dan.mediadbstudio.dock.DockBeobachter;
 import com.dan.mediadbstudio.dock.Zone;
 import com.dan.mediadbstudio.betrachter.BetrachterModul;
+import com.dan.mediadbstudio.betrachter.wiedergabe.Datenbankstrom;
 import com.dan.mediadbstudio.bibliothek.BibliothekModul;
 import com.dan.mediadbstudio.modul.GeplantesModul;
 import com.dan.mediadbstudio.modul.Modul;
@@ -130,6 +131,9 @@ public final class Hauptfenster {
                 modulOeffnen(betrachter.kennung());
                 betrachter.oeffnen(tabelle, medium, fassung);
             });
+            // Film und Ton liest der Abspieler über eine zweite Verbindung je Reiter (seit D2)
+            betrachter.stromzugangSetzen((tabelle, fassung) -> Datenbankstrom.oeffnen(verbindungen.nebenverbindung(
+                    Verbindungen.PROGRAMM_WIEDERGABE, "die Wiedergabe"), tabelle, fassung));
         }
         start.beiGeladen(this::uebersichtGeladen);
         befehleAnlegen();
@@ -652,6 +656,13 @@ public final class Hauptfenster {
             einstellungen.speichern();
         } catch (IOException | RuntimeException x) {
             System.err.println("Einstellungen nicht gespeichert: " + x.getMessage());
+        }
+        for (Modul m : module.values()) {
+            try {
+                m.beenden();
+            } catch (RuntimeException | LinkageError x) {
+                System.err.println("Modul " + m.kennung() + " nicht sauber beendet: " + x.getMessage());
+            }
         }
         if (sitzung != null) {
             sitzung.nichtMehrBeobachten(fadenBeobachter);

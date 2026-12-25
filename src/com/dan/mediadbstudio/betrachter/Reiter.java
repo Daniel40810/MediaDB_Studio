@@ -8,6 +8,7 @@ import com.dan.mediadbstudio.betrachter.Inhaltsdienst.Darstellung;
 import com.dan.mediadbstudio.betrachter.Inhaltsdienst.Inhalt;
 import com.dan.mediadbstudio.betrachter.bild.BildAnsicht;
 import com.dan.mediadbstudio.betrachter.dokument.DokumentAnsicht;
+import com.dan.mediadbstudio.betrachter.wiedergabe.FilmAnsicht;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Fassung;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Medium;
@@ -31,7 +32,7 @@ import javax.swing.JPanel;
 /**
  * Ein Reiter des Betrachters: ein Medium mit der Fassung, die gerade zu sehen ist. Oben Titel und eine Zeile zur
  * Fassung, rechts die Wahl der Fassung und die Schalter „Neu holen“, „Extern öffnen“ und „Speichern unter …“, in der
- * Mitte die Ansicht – Bild, Dokument oder eine {@link Kennkarte} –, unten die Meldezeile. Geholt und gelesen wird im
+ * Mitte die Ansicht – Bild, Dokument, Film und Ton oder eine {@link Kennkarte} –, unten die Meldezeile. Geholt und gelesen wird im
  * {@link BetrachterModul}; der Reiter zeigt nur.
  */
 public final class Reiter extends JPanel {
@@ -264,9 +265,12 @@ public final class Reiter extends JPanel {
         return lauf;
     }
 
-    /** Der Reiter wird geschlossen: Was noch unterwegs ist, gilt nicht mehr. */
+    /** Der Reiter wird geschlossen: Was noch unterwegs ist, gilt nicht mehr, und was spielt, hört auf. */
     void zu() {
         lauf++;
+        if (ansicht instanceof FilmAnsicht f) {
+            f.schliessen();
+        }
     }
 
     void setzeDarstellung(Darstellung d) {
@@ -278,6 +282,10 @@ public final class Reiter extends JPanel {
     }
 
     void zeige(JComponent c) {
+        if (ansicht instanceof FilmAnsicht f && f != c) {
+            // die Wiedergabe davor gibt ihren Abspieler frei – und die Verbindung, aus der er liest
+            f.schliessen();
+        }
         ansicht = c;
         mitte.removeAll();
         mitte.add(c, BorderLayout.CENTER);
@@ -332,6 +340,11 @@ public final class Reiter extends JPanel {
 
     public DokumentAnsicht dokument() {
         return ansicht instanceof DokumentAnsicht d ? d : null;
+    }
+
+    /** Film oder Ton, wenn der Reiter gerade einen zeigt; sonst {@code null}. */
+    public FilmAnsicht film() {
+        return ansicht instanceof FilmAnsicht f ? f : null;
     }
 
     public Kennkarte karte() {

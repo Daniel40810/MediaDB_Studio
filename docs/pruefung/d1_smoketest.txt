@@ -1,6 +1,6 @@
 MediaDB_Studio · D1 SmokeTest – Betrachter für Bild und Dokument, ohne Datenbank
-Lauf 25.12.2026 01:57:04 · Java 21.0.8 · MediaDB_Studio 0.6.0 (Stufe D1)
-  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047
+Lauf 25.12.2026 03:08:02 · Java 21.0.8 · MediaDB_Studio 0.7.0 (Stufe D2)
+  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-199758246100275996
 
 == 1 Inhalt holen: BLOB, BFILE, Adresse
   ok      Darstellung nach dem MIME-Typ – BILD FILM TON DOKUMENT DOKUMENT DOKUMENT DOKUMENT SONSTIGES
@@ -50,13 +50,13 @@ Das System kann die angegebene Datei nicht finden.
   ok      gebaut, Stufe D, ohne Sitzung: „Nicht verbunden“ – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
   ok      mit Sitzung: Hinweis auf die Bibliothek – Noch nichts geöffnet – in der Bibliothek (Alt+3) ein Medium wählen und „Ansehen“ drücken
   ok      eine Folge geöffnet: ein Reiter mit der Hauptfassung „Original“ – ERKLAERVIDEO · VIDEOS_CTX/E01 · Fassung „Original“ (Hauptfassung) · Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · video/mp4 · 16,1 MB
-  ok      Film: eine Karte statt der Wiedergabe (die kommt mit D2), mit „Extern öffnen“ und „Speichern unter …“ – geholt wird nichts – Film | e01_ctx_rundgang.mp4 | Die Wiedergabe im Studio kommt mit der Teilstufe D2 (über VLC). | Bis dahin: „Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht. | Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · 16,1 MB
+  ok      Film ohne VLC: eine Karte statt der Wiedergabe, mit „Extern öffnen“ und „Speichern unter …“ – geholt wird nichts – Film | e01_ctx_rundgang.mp4 | Das Studio spielt Film über VLC ab – hier nicht: in dieser Prüfung ist die Wiedergabe abgeschaltet. | „Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht. | Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · 16,1 MB
   ok      die Wahl der Fassung nennt alle vier – [Original · Verweis, Ohne Stimme · Verweis, Standbild · eingelagert, Standbild im Netz · Adresse]
   info    Bild: docs/pruefung/d1_film.png
   ok      Fassung „Standbild“ gewählt: das Bild aus der Datenbank, 640 × 360, eingepasst – JPEG · 640 × 360 · RGB, 8 Bit je Kanal · 26,5 KB
-  ok      Meldezeile: Größe, Dauer, Herkunft, Prüfsumme – 26,5 KB in 0 ms geholt (aus der Datenbank) · SHA-256 wie im Katalog
+  ok      Meldezeile: Größe, Dauer, Herkunft, Prüfsumme – 26,5 KB in 1 ms geholt (aus der Datenbank) · SHA-256 wie im Katalog
   ok      eine Anweisung, auf dem Faden der Sitzung – 1 · true
-  ok      gelesen und dekodiert wird auf einem Faden des Betrachters – mediadbstudio-betrachter-1
+  ok      gelesen und dekodiert wird auf einem Faden des Betrachters – mediadbstudio-betrachter-2
   ok      Strg+1, Strg+Plus, Strg+0 wirken auf das Bild – 1.7638888888888888 · 1.0 · 1.189207115002721 · 176 % · eingepasst
   info    Bild: docs/pruefung/d1_bild.png
   ok      „Neu holen“ nach einem getauschten Inhalt: das neue Bild, die Prüfsumme weicht ab – 30,3 KB in 0 ms geholt (aus der Datenbank) · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
@@ -75,23 +75,23 @@ Das System kann die angegebene Datei nicht finden.
   ok      Verweis: das Bild kommt über die Datenbank aus der Quelle, die Prüfsumme stimmt – 58,8 KB in 0 ms geholt (über die Datenbank aus MEDIEN) · SHA-256 wie im Katalog
   ok      Verweis auf eine Datei, die fehlt: Karte mit der Meldung der Datenbank und dem Hinweis auf den Datenbankdienst – Bild | Der Inhalt lässt sich nicht holen | ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich | Verweis: MEDIEN / weg.png | Bei einem Verweis liest der Datenbankdienst die Datei: Sie muss im Ordner der Quelle liegen und für ihn lesbar sein.
   info    Bild: docs/pruefung/d1_fehlt.png
-  ok      Adresse: das Bild von der Adresse, ohne Prüfsumme im Katalog, keine Anweisung an die Datenbank – 26,5 KB in 2 ms geholt (von der Adresse) · ohne Prüfsumme im Katalog
-  ok      Adresse, die es nicht gibt: Karte mit HTTP 404 – Bild | Der Inhalt lässt sich nicht holen | Die Adresse antwortet mit HTTP 404 Not Found. | Adresse: http://127.0.0.1:59726/fehlt.png
+  ok      Adresse: das Bild von der Adresse, ohne Prüfsumme im Katalog, keine Anweisung an die Datenbank – 26,5 KB in 1 ms geholt (von der Adresse) · ohne Prüfsumme im Katalog
+  ok      Adresse, die es nicht gibt: Karte mit HTTP 404 – Bild | Der Inhalt lässt sich nicht holen | Die Adresse antwortet mit HTTP 404 Not Found. | Adresse: http://127.0.0.1:58670/fehlt.png
   ok      80 MB sind zu groß zum Ansehen: Karte, nichts geholt – Bild | plakat.tif | Mit 80,0 MB ist die Fassung zu groß zum Ansehen im Studio (bis 64,0 MB). | „Extern öffnen“ und „Speichern unter …“ gehen trotzdem.
   ok      ein Typ ohne Ansicht: Karte „Sonstiges“, nichts geholt – Sonstiges | archiv.zip | Für diesen Typ (application/octet-stream) hat das Studio keine Ansicht. | eingelagert: in der Datenbank · archiv.zip · 4,9 KB
-  ok      Ton: Karte bis D2 – Ton | ton.mp3 | Die Wiedergabe im Studio kommt mit der Teilstufe D2 (über VLC). | Bis dahin: „Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht. | eingelagert: in der Datenbank · ton.mp3 · 39,1 KB
+  ok      Ton ohne VLC: eine Karte – Ton | ton.mp3 | Das Studio spielt Ton über VLC ab – hier nicht: in dieser Prüfung ist die Wiedergabe abgeschaltet. | „Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht. | eingelagert: in der Datenbank · ton.mp3 · 39,1 KB
   ok      ein Bild, das keines ist: Karte mit dem Grund – der geholte Inhalt bleibt zum Speichern – Bild | kaputt.png | Der Inhalt ist geholt (9 Byte), aber das Studio kann ihn nicht als Bild lesen: | weder ImageIO noch die ORDX-Engine liefern Pixel
-  ok      „Speichern unter …“ schlägt den Namen der Fassung vor und schreibt, was schon geholt ist – ohne neue Anweisung – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\ausgabe\gespeichert_kaputt.png · 9 Byte · SHA-256 wie im Katalog
-  ok      der Film wird für „Speichern unter …“ über BFILE geholt und in die Datei geschrieben (Strg+S); die Prüfsumme weicht ab, weil der Stellvertreter einen anderen Inhalt liefert – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\ausgabe\gespeichert_film.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
+  ok      „Speichern unter …“ schlägt den Namen der Fassung vor und schreibt, was schon geholt ist – ohne neue Anweisung – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-199758246100275996\ausgabe\gespeichert_kaputt.png · 9 Byte · SHA-256 wie im Katalog
+  ok      der Film wird für „Speichern unter …“ über BFILE geholt und in die Datei geschrieben (Strg+S); die Prüfsumme weicht ab, weil der Stellvertreter einen anderen Inhalt liefert – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-199758246100275996\ausgabe\gespeichert_film.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
   ok      im Dialog abgebrochen: nichts geholt – []
-  ok      „Extern öffnen“ legt die Fassung in die Zwischenablage des Studios und übergibt sie dem System – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\zwischenablage\erklaervideo_11\e01_ctx_rundgang.mp4 · Zum Öffnen bereitgelegt: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\zwischenablage\erklaervideo_11\e01_ctx_rundgang.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
+  ok      „Extern öffnen“ legt die Fassung in die Zwischenablage des Studios und übergibt sie dem System – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-199758246100275996\zwischenablage\erklaervideo_11\e01_ctx_rundgang.mp4 · Zum Öffnen bereitgelegt: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-199758246100275996\zwischenablage\erklaervideo_11\e01_ctx_rundgang.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
   ok      lässt sich der Inhalt nicht holen, öffnet nichts: die Meldung steht in der Zeile – ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich
   ok      drei Medien, drei Reiter; der zuletzt geöffnete ist vorn – 3 · VIDEOS_CTX/E03
   ok      Strg+W schließt den vorderen Reiter – 2
   ok      höchstens zwölf Reiter: die ältesten schließen – 12 Reiter
   ok      alle Anweisungen des Betrachters liefen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=50}
   ok      getrennt: alle Reiter zu, wieder „Nicht verbunden“ – 0 · Nicht verbunden – Verbinden … (Strg+Umschalt+C)
-  ok      die Zwischenablage liegt in der Ablage des Studios und wird beim nächsten Start geleert – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-14993979065135196047\zwischenablage
+  ok      die Zwischenablage liegt in der Ablage des Studios und wird beim nächsten Start geleert – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d1-199758246100275996\zwischenablage
 
 == 4 Bibliothek: Ansehen und Vorschaubild
   ok      die Fassung für das Vorschaubild: das erste Bild, das eingelagert oder verwiesen ist – keine Adresse, nichts über 16 MB – Bild B · null · null
@@ -112,7 +112,7 @@ Das System kann die angegebene Datei nicht finden.
 == 5 Hauptfenster
   ok      Modul Betrachter ist gebaut, nicht mehr geplant – BetrachterModul
   ok      noch drei Module geplant: Suche, Abgleich, Dashboard – [suche, abgleich, dashboard]
-  ok      Version des Studios: mindestens 0.6.0, Stufe D1 oder später – 0.6.0 · D1
+  ok      Version des Studios: mindestens 0.6.0, Stufe D1 oder später – 0.7.0 · D2
   ok      verbunden – null
   ok      Alt+4 öffnet den Betrachter: noch leer, mit dem Hinweis auf die Bibliothek – Betrachter
   ok      „Ansehen“ in der Bibliothek holt den Betrachter nach vorn und öffnet dort das Medium – betrachter · 1 Reiter
@@ -120,4 +120,4 @@ Das System kann die angegebene Datei nicht finden.
   ok      getrennt: der Betrachter schließt seine Reiter – 0 Reiter
   ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=21}
 
-98 bestanden, 0 fehlgeschlagen, 9 Hinweise · 9838 ms
+98 bestanden, 0 fehlgeschlagen, 9 Hinweise · 8467 ms

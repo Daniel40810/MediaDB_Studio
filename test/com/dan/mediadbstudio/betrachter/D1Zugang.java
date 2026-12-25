@@ -85,6 +85,8 @@ public final class D1Zugang {
     }
 
     private static final String T = "ERKLAERVIDEO";
+    /** Der Grund auf der Karte, wenn eine Prüfung die Wiedergabe abschaltet. */
+    static final String OHNE_VLC = "in dieser Prüfung ist die Wiedergabe abgeschaltet";
 
     private D1Zugang() {
     }
@@ -372,6 +374,8 @@ public final class D1Zugang {
         SwingUtilities.invokeAndWait(() -> {
             m[0] = new BetrachterModul();
             m[0].oeffnerSetzen(geoeffnet::add);
+            // Film und Ton prüft D2SmokeTest; hier gilt „ohne VLC“
+            m[0].abspielerSetzen(() -> null, OHNE_VLC);
             fenster[0] = rahmen(m[0].ansicht(), 1500, 900);
         });
         p.pruefe("gebaut, Stufe D, ohne Sitzung: „Nicht verbunden“", !m[0].geplant() && "D".equals(m[0].stufe())
@@ -387,9 +391,9 @@ public final class D1Zugang {
                 && r1.fassung().haupt() && r1.titel().equals("Rundgang") && r1.zeile().startsWith("ERKLAERVIDEO ·"
                 + " VIDEOS_CTX/E01 · Fassung „Original“ (Hauptfassung) · Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4"),
                 r1.zeile());
-        p.pruefe("Film: eine Karte statt der Wiedergabe (die kommt mit D2), mit „Extern öffnen“ und „Speichern"
-                + " unter …“ – geholt wird nichts", r1.karte() != null && r1.karte().zustand() == Kennkarte.Zustand.HINWEIS
-                && r1.darstellung() == Darstellung.FILM && r1.karte().text().contains("Teilstufe D2")
+        p.pruefe("Film ohne VLC: eine Karte statt der Wiedergabe, mit „Extern öffnen“ und „Speichern unter …“ –"
+                + " geholt wird nichts", r1.karte() != null && r1.karte().zustand() == Kennkarte.Zustand.HINWEIS
+                && r1.darstellung() == Darstellung.FILM && r1.karte().text().contains("über VLC ab – hier nicht")
                 && r1.karte().schalter().equals(List.of("Extern öffnen", "Speichern unter …")) && f.anweisungen().isEmpty(),
                 r1.karte() == null ? "keine Karte" : r1.karte().text());
         p.gleich("die Wahl der Fassung nennt alle vier", "[Original · Verweis, Ohne Stimme · Verweis, Standbild ·"
@@ -529,7 +533,7 @@ public final class D1Zugang {
                 == Darstellung.SONSTIGES && r2.karte().text().contains("keine Ansicht") && f.anweisungen().isEmpty(),
                 r2.karte() == null ? "keine Karte" : r2.karte().text());
         waehle(m[0], r2, fassung(zwei, id.get("ton")));
-        p.pruefe("Ton: Karte bis D2", r2.karte() != null && r2.darstellung() == Darstellung.TON && r2.karte().art().equals(
+        p.pruefe("Ton ohne VLC: eine Karte", r2.karte() != null && r2.darstellung() == Darstellung.TON && r2.karte().art().equals(
                 "Ton"), r2.karte() == null ? "keine Karte" : r2.karte().text());
         waehle(m[0], r2, fassung(zwei, id.get("kaputt")));
         p.pruefe("ein Bild, das keines ist: Karte mit dem Grund – der geholte Inhalt bleibt zum Speichern", r2.karte() != null
@@ -628,6 +632,8 @@ public final class D1Zugang {
         SwingUtilities.invokeAndWait(() -> {
             b[0] = new BetrachterModul();
             b[0].oeffnerSetzen(x -> { });
+            // die Wiedergabe prüft D2Check; hier gilt „ohne VLC“
+            b[0].abspielerSetzen(() -> null, OHNE_VLC);
             fenster[0] = rahmen(b[0].ansicht(), 1500, 900);
             b[0].sitzungGeaendert(s);
             b[0].oeffnen(tab, m, f);
@@ -803,31 +809,31 @@ public final class D1Zugang {
         throw new IllegalStateException("keine Fassung " + id + " an " + m.kennung());
     }
 
-    private static List<String> texte(Reiter r) {
+    static List<String> texte(Reiter r) {
         List<String> l = new ArrayList<>();
         r.fassungswahl.werte().forEach(w -> l.add(w.text()));
         return l;
     }
 
     /** Wartet, bis eine Ansicht ihre Größe hat – vorher gibt es nichts einzupassen. */
-    private static void ausgelegt(JComponent c) throws Exception {
+    static void ausgelegt(JComponent c) throws Exception {
         warte(() -> c.getWidth() > 0 && c.getHeight() > 0, 3000);
         SwingUtilities.invokeAndWait(() -> {
         });
     }
 
-    private static void oeffne(BetrachterModul m, Mediatabelle tab, Medium x, Fassung f) throws Exception {
+    static void oeffne(BetrachterModul m, Mediatabelle tab, Medium x, Fassung f) throws Exception {
         SwingUtilities.invokeAndWait(() -> m.oeffnen(tab, x, f));
         warte(() -> !m.laedt(), 8000);
     }
 
     /** Wählt eine Fassung, wie die Pille es tut, und wartet auf die Ansicht. */
-    private static void waehle(BetrachterModul m, Reiter r, Fassung f) throws Exception {
+    static void waehle(BetrachterModul m, Reiter r, Fassung f) throws Exception {
         SwingUtilities.invokeAndWait(() -> r.fassungswahl.waehle(String.valueOf(f.id())));
         warte(() -> !m.laedt(), 8000);
     }
 
-    private static void klick(BetrachterModul m, javax.swing.AbstractButton b) throws Exception {
+    static void klick(BetrachterModul m, javax.swing.AbstractButton b) throws Exception {
         SwingUtilities.invokeAndWait(b::doClick);
         warte(() -> !m.laedt(), 8000);
     }
@@ -860,7 +866,7 @@ public final class D1Zugang {
         }
     }
 
-    private static JFrame rahmen(JComponent inhalt, int b, int h) {
+    static JFrame rahmen(JComponent inhalt, int b, int h) {
         JFrame f = new JFrame("D1");
         f.setContentPane(inhalt);
         f.setPreferredSize(new Dimension(b, h));
@@ -869,7 +875,7 @@ public final class D1Zugang {
         return f;
     }
 
-    private static void bild(JFrame f, String datei, Melder p) throws Exception {
+    static void bild(JFrame f, String datei, Melder p) throws Exception {
         Thread.sleep(300);
         BufferedImage b = new BufferedImage(f.getContentPane().getWidth(), f.getContentPane().getHeight(),
                 BufferedImage.TYPE_INT_RGB);
@@ -885,7 +891,7 @@ public final class D1Zugang {
         }
     }
 
-    private static void warte(BooleanSupplier bedingung, long ms) throws Exception {
+    static void warte(BooleanSupplier bedingung, long ms) throws Exception {
         long ende = System.currentTimeMillis() + ms;
         while (!bedingung.getAsBoolean() && System.currentTimeMillis() < ende) {
             Thread.sleep(25);

@@ -1,0 +1,48 @@
+MediaDB_Studio · D2 Check – Wiedergabe gegen PDBORCL
+Lauf 25.12.2026 03:06:32 · Java 21.0.8 · MediaDB_Studio 0.7.0 (Stufe D2)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema und VLC
+  ok      mdb_info.version (D2 braucht keinen Nachtrag) – 0.4.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C3-1
+  ok      VLC steht bereit – VLC 3.0.23 Vetinari aus C:\Program Files\VideoLAN\VLC
+  ok      der Ordner der Quelle MEDIEN ist von hier aus zu erreichen (Studio und Datenbank auf einem Rechner) – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+
+== 2 Lesen in Stücken: BLOB und BFILE
+  info    Probefilm: AVI mit 100 JPEG-Bildern, 640 × 360, 25 Bilder je Sekunde, 1,3 MB; Probeton: WAV, 3 Sekunden, 258,4 KB – hier erzeugt.
+  ok      angelegt: ein Film mit zwei Fassungen (BLOB, BFILE), ein Ton (BLOB), ein Verweis – BLOB/BFILE · FILM FILM · BLOB · TON
+  ok      BLOB: der Strom öffnet auf einer zweiten Verbindung und liest an jeder Stelle – Anfang, Mitte, die letzten 100 Byte, dahinter nichts – geöffnet in 54 ms · 2 Stücke · 1 Sprünge
+  ok      BLOB von vorn bis hinten in Stücken von 1 MB: SHA-256 wie im Katalog – 1,3 MB in 4 ms, 2 Stücke
+  ok      geschlossen
+  ok      BFILE: die Datei aus dem Ordner der Quelle kommt stückweise über die Datenbank, auch mitten heraus; SHA-256 wie im Katalog – 1,3 MB in 7 ms, 2 Stücke
+  ok      24-mal geöffnet, gelesen und geschlossen: Verbindung und Datei werden jedes Mal frei – 24 von 24
+  ok      die Datei fehlt: Die Datenbank meldet ORA-22288 schon beim Öffnen des Stroms – ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich
+
+== 3 Wiedergabe im Modul Betrachter
+  info    Bild: docs/pruefung/d2_check_film.png
+  ok      der Probefilm aus dem BLOB: VLC spielt ihn – Dauer 4 Sekunden, Bild 640 × 360 – FILM · 4000 ms · java.awt.Dimension[width=640,height=360] · Wiedergabe über VLC – gelesen wird stückweise aus der Datenbank, ohne Zwischendatei.
+  ok      VLC liefert die Bilder, das Studio malt sie – 37 Bilder, 24,6 je Sekunde · 37-mal gemalt · Zeit 1503 ms
+  ok      was zu sehen ist, ist das Bild der Stelle: Das Feld im Probefilm zeigt dieselbe Stelle wie die Uhr – im Bild 0,37 · nach der Uhr 0,38
+  ok      in der Pause steht die Zeit; ein Sprung in der Pause holt das Bild der neuen Stelle – Zeit 3000 ms · im Bild 0,76
+  ok      bis zum Ende gespielt; gelesen wurde in Stücken über die zweite Verbindung, auf einem Faden des Betrachters – ENDE · 6 Stücke · 3,6 MB · 3 Sprünge
+  ok      derselbe Film als Verweis: über die Datenbank aus MEDIEN, mit Bild und bis zum Ende – Wiedergabe über VLC – gelesen wird stückweise über die Datenbank aus MEDIEN, ohne Zwischendatei. · 37 Bilder · ENDE
+  info    Bild: docs/pruefung/d2_check_ton.png
+  ok      der Probeton aus dem BLOB: Dauer 3 Sekunden, die Zeit läuft, kein Bild, bis zum Ende – TON · 3000 ms · Zeit 1511 ms · ENDE
+  ok      die Datei fehlt: statt der Wiedergabe eine Karte mit der Meldung der Datenbank – KARTE FEHLER · Film | Der Inhalt lässt sich nicht holen | ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich | Verweis: MEDIEN / d2check_weg.avi | Bei einem Verweis liest der Datenbankdienst die Datei: Sie muss im Ordner der Quelle liegen und für ihn lesbar sein.
+
+== 4 Die Probedaten: Folge E01 in 1920 × 1080
+  info    Bild: docs/pruefung/d2_check_e01.png
+  ok      die Folge E01 über BFILE: VLC spielt sie – Bild 1920 × 1080, die Dauer wie im Katalog (auf eine Sekunde) – java.awt.Dimension[width=1920,height=1080] · 72267 ms · Katalog 72300 ms
+  ok      die Probe zu Entscheidung 4: In 1920 × 1080 kommen die Bilder schnell genug an und werden gemalt (mindestens 24 je Sekunde geliefert, 20 gemalt – der Film hat 30) – 30,0 Bilder je Sekunde geliefert · in 1,5 Sekunden 45-mal gemalt
+  ok      Pause, Sprung auf drei Viertel, Sprung kurz vor das Ende, bis zum Ende gespielt – Zeit nach dem Sprung 54200 ms · ENDE
+  info    gelesen aus VIDEOS_CTX / e01_ctx_rundgang.mp4 (21,8 MB): 21,6 MB in 22 Stücken, 1 Sprünge – VLC liest voraus, auch über die gespielte Stelle hinaus.
+
+== 5 Nichts geblieben
+  ok      kein Abspieler ist mehr offen – 0
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 70 Objekte
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
+  ok      die Dateien des Laufs sind aus dem Ordner der Quelle MEDIEN gelöscht – 0
+  ok      keine offene Transaktion in der Studio-Sitzung – der Betrachter liest nur
+  info    V$SESSION ist für MEDIADB nicht lesbar – ob eine zweite Verbindung offen blieb, ist hier nicht geprüft (ORA-00942: Tabelle oder View nicht vorhanden).
+
+27 bestanden, 0 fehlgeschlagen, 7 Hinweise · 24410 ms

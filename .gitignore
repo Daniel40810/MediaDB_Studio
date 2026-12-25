@@ -6,16 +6,20 @@ dist/
 # Paketierung
 exe/
 
+# vlcj (GPL v3) bleibt ausserhalb des Repos - siehe README.md, Abschnitt Bibliotheken
+lib/vlcj-*.jar
+
 # Lokale NetBeans-Einstellungen
 nbproject/private/
 
 # Schreibprobe der Quelle MEDIEN
 medien/mdb_probe_*.tmp
 
-# Pruefdateien von A3Check, C3Check und D1Check
+# Pruefdateien von A3Check, C3Check, D1Check und D2Check
 medien/a3check_*
 medien/c3check_*
 medien/d1check_*
+medien/d2check_*
 
 # Backups und temporaere Dateien
 *.bak

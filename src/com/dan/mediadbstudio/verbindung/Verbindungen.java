@@ -76,6 +76,8 @@ public final class Verbindungen {
     /** JDBC-Eigenschaften eines Profils; öffentlich, damit sie prüfbar bleiben. */
     /** {@code v$session.program} der zweiten Verbindung für einen Ladelauf (Stufe D1). */
     public static final String PROGRAMM_LAUF = "MediaDB_Studio-Lauf";
+    /** Programmname der zweiten Verbindungen, aus denen der Betrachter Film und Ton liest (D2). */
+    public static final String PROGRAMM_WIEDERGABE = "MediaDB_Studio-Wiedergabe";
     /** Programmnamen der zweiten Verbindungen des Prüfstands (E2). */
     public static final String PROGRAMM_SELBSTTEST = "MediaDB_Studio-Selbsttest";
     public static final String PROGRAMM_KONSOLE = "MediaDB_Studio-Konsole";

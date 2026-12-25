@@ -373,7 +373,7 @@ public final class D1Check {
             if (id != null) {
                 Medium folge = lies(e, Long.parseLong(id));
                 D1Zugang.Befund k = D1Zugang.amSchema(s, e, folge, null, null, C1SmokeTest.melder(p));
-                p.pruefe("die Folge E01: ihre Hauptfassung ist ein Film – eine Karte, bis D2 die Wiedergabe bringt",
+                p.pruefe("die Folge E01: ihre Hauptfassung ist ein Film – ohne VLC eine Karte (die Wiedergabe prüft D2Check)",
                         "KARTE HINWEIS".equals(k.ansicht()) && k.text().startsWith("Film |"), k.ansicht() + " · "
                                 + k.zeile());
                 Fassung standbild = fassung(folge, "BLOB");

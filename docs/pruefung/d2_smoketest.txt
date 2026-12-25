@@ -1,0 +1,104 @@
+MediaDB_Studio · D2 SmokeTest – Wiedergabe von Film und Ton, ohne Datenbank
+Lauf 25.12.2026 03:04:22 · Java 21.0.8 · MediaDB_Studio 0.7.0 (Stufe D2)
+  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d2-2290185863606848668
+
+== 1 Lesen aus der Datenbank in Stücken
+  ok      eingelagert: eine Anweisung holt den Zeiger auf den BLOB – auf einer zweiten Verbindung mit eigenem Programmnamen und auf dem Faden, der öffnet; gelesen ist noch nichts – [SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? [9001]] · [main] · [MediaDB_Studio, MediaDB_Studio-Wiedergabe]
+  ok      das erste Stück: 16 KB gewünscht, 16 KB bekommen, der Inhalt stimmt – geholt hat der Strom dafür ein Fenster von 1 MB – 16384 Byte · 1 Holung · 1048576 Byte
+  ok      der Reihe nach weiter bis 1 MB: 64 Fragen des Abspielers, eine an die Datenbank – 64 Fragen · 1 Holung · 0 Sprünge
+  ok      über das Fenster hinaus: das nächste Stück, kein Sprung – 2 Holungen · 0 Sprünge
+  ok      zurück an eine frühere Stelle: ein Sprung, ein neues Stück, der Inhalt von dort – 3 Holungen · 1 Sprung
+  ok      kurz vor dem Ende gibt es nur den Rest, am Ende und davor nichts – 100 · 0
+  ok      von vorn bis hinten gelesen: 2,5 MB in drei Stücken, SHA-256 wie der Inhalt – 2600000 Byte · 3 Holungen
+  ok      die Sitzung des Studios blieb dabei frei: keine Anweisung auf ihrem Faden – {main=1}
+  ok      schließen gibt die zweite Verbindung frei; danach liest der Strom nicht mehr – [MediaDB_Studio] · Der Strom ist geschlossen.
+  ok      verwiesen: der Zeiger kommt aus der View, die Datei öffnet der Datenbankdienst; gelesen wird mitten aus der Datei – [SELECT zeiger FROM erklaervideo_fassung_v WHERE fassung_id = ? [11]] · 16384
+  ok      schließen schließt auch die Datei auf dem Server – 1 geschlossen · [MediaDB_Studio]
+  ok      die Datei fehlt: ORA-22288 schon beim Öffnen, und die zweite Verbindung ist wieder zu – ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich
+Das System kann die angegebene Datei nicht finden.
+  ok      die Fassung gibt es nicht mehr: eine klare Meldung, keine offene Verbindung – Die Fassung „Weg“ gibt es nicht mehr.
+  ok      eine Adresse ist kein Fall für den Strom: Die ruft der Abspieler selbst ab – Eine Adresse ruft der Abspieler selbst ab.
+
+== 2 Bedienleiste und Ansicht
+  ok      Zeit als Text – 0:00 · 1:01 · 1:02:05
+  ok      die Tempi zur Wahl – 0,5× 0,75× 1× 1,25× 1,5× 2×
+  ok      die Ansicht gibt dem Abspieler Lautstärke und Ton mit, dann lädt er – [lautstaerke 80, stumm false, lade http://127.0.0.1/e01.mp4]
+  ok      geladen heißt bereit, nicht gespielt: noch ohne Bild und ohne Dauer – Wiedergabe geht, die Leiste für die Stelle und die Kapitelknöpfe noch nicht – Film · bereit · 0:00 / –:––
+  info    Bild: docs/pruefung/d2_bereit.png
+  ok      Leertaste: spielt – die Dauer steht da, der Knopf zeigt Pause, die Leiste für die Stelle ist frei – Film · spielt · 0:00 / 1:12 · [spielen]
+  ok      das Bild liegt eingepasst in der Fläche, 16 : 9 – java.awt.Rectangle[x=45,y=0,width=1396,height=785]
+  ok      die Zeit läuft mit: 0:10, die Leiste steht bei 10 von 72 Sekunden – 0:10 · 0.1388888888888889
+  ok      ein neues Bild des Abspielers malt die Fläche neu – 2 → 3
+  info    Bild: docs/pruefung/d2_spielt.png
+  ok      → und ← springen 5 Sekunden – [springe 15040, springe 10040, springe 5040]
+  ok      ein Klick in die Leiste springt dorthin – [springe 36000] · 0:36
+  ok      beim Ziehen läuft nur die Zeit mit; gesprungen wird einmal, beim Loslassen – [] · 0:54 → [springe 54486]
+  ok      der Hinweis unter dem Mauszeiger nennt die Zeit an dieser Stelle (Mitte: 0:35 oder 0:36) – 0:36
+  ok      ↑ stellt lauter, M schaltet den Ton aus – Regler und Knopf zeigen es – [lautstaerke 85, stumm true] · 0.85 · STUMM
+  ok      am Regler gezogen: 40 %, und der Ton ist wieder an – [lautstaerke 40, stumm false]
+  ok      Tempo 1,5×: in 2 Sekunden läuft der Film 3 weiter – [springe 20000, tempo 1.5] · 23000
+  ok      Sprungmarken: Striche auf der Leiste, die Kapitelknöpfe gehen – [0.1111111111111111, 0.2777777777777778, 0.5972222222222222]
+  ok      Bild ↓ springt zur nächsten Marke, „Kapitel zurück“ zweimal zu den beiden davor – [springe 43000, springe 20000, springe 8000]
+  ok      der große Knopf hält an – Film · Pause · 0:08 / 1:12
+  ok      ein Klick auf das Bild spielt weiter – Film · spielt · 0:08 / 1:12
+  ok      ein Doppelklick schaltet das Vollbild und hält dabei nicht an: Bild und Leiste ziehen in ein Fenster über den ganzen Bildschirm, die Leiste liegt über dem Bild – java.awt.Rectangle[x=0,y=0,width=1536,height=864] · []
+  info    Bild: docs/pruefung/d2_vollbild.png
+  ok      ruht die Maus beim Spielen, verschwindet die Leiste – nach 2500 ms
+  ok      in der Pause ist sie wieder da – sichtbar: true
+  ok      Esc verlässt das Vollbild: Bild und Leiste sind zurück im Reiter – Vollbild: false
+  ok      die Ansicht ist nicht mehr zu sehen: Die Wiedergabe hält an, das Vollbild schließt – PAUSE · [pause]
+  ok      am Ende: „zu Ende“, die Zeit steht auf der Dauer – Film · zu Ende · 1:12 / 1:12
+  ok      K (oder Leertaste) spielt von vorn – SPIELT · 0
+  ok      scheitert die Wiedergabe: Die Fläche sagt es, die Meldung geht an den Reiter, die Knöpfe ruhen – [FEHLER Wiedergabe gescheitert: VLC kann das Medium nicht abspielen.]
+  ok      schließen gibt den Abspieler frei – einmal – [pause, spielen, spielen, schliessen]
+  ok      Ton: dieselbe Leiste ohne Vollbild; Lautstärke und Ton aus gelten vom Film davor weiter – Ton · spielt · 0:01 / 0:03 · [lautstaerke 40, stumm false, lade http://127.0.0.1/ton.wav, spielen]
+  info    Bild: docs/pruefung/d2_ton.png
+
+== 3 Modul Betrachter: Film und Ton
+  ok      eine Folge geöffnet: die Hauptfassung ist ein Film – der Reiter zeigt die Wiedergabe, bereit und noch nicht gestartet – Film · bereit · 0:00 / –:––
+  ok      der Abspieler bekommt einen Strom, keine Datei: geöffnet mit einer Anweisung auf einem Faden des Betrachters, über eine zweite Verbindung – die Sitzung bleibt frei – [SELECT zeiger FROM erklaervideo_fassung_v WHERE fassung_id = ? [11]] · [mediadbstudio-betrachter-1] · [MediaDB_Studio, MediaDB_Studio-Wiedergabe]
+  ok      Meldezeile: woher gelesen wird, ohne Zwischendatei – Wiedergabe über VLC – gelesen wird stückweise über die Datenbank aus VIDEOS_CTX, ohne Zwischendatei.
+  ok      vor dem Start ist nichts gelesen – 0 Holungen
+  ok      Wiedergabe: Der Abspieler liest der Reihe nach – nach 12 von 72 Sekunden ein Stück aus der Datenbank, kein Sprung – Film · spielt · 0:12 / 1:12 · 1 Holung · 498869 Byte gelesen
+  ok      Sprung auf drei Viertel: ein neues Stück von dort, ein Sprung – 2 Holungen · 1 Sprung · 55000
+  info    Bild: docs/pruefung/d2_film.png
+  ok      „Speichern unter …“ schreibt den Film wie in D1 – über die Sitzung, die Wiedergabe läuft weiter – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d2-2290185863606848668\ausgabe\gespeichert_film.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
+  ok      Fassung „Standbild“ gewählt: Die Wiedergabe schließt – Abspieler frei, Strom zu, zweite Verbindung zu – und das Bild steht da – BildAnsicht · [MediaDB_Studio]
+  ok      Fassung „Hörfassung“: Ton mit derselben Leiste, gelesen aus dem BLOB – Ton · bereit · 0:00 / –:–– · Wiedergabe über VLC – gelesen wird stückweise aus der Datenbank, ohne Zwischendatei.
+  ok      Fassung „Film im Netz“: Die Adresse bekommt der Abspieler, die Datenbank wird nicht gefragt; der Ton davor ist freigegeben – Adresse[url=https://medien.example/e01.mp4] · Wiedergabe über VLC – die Adresse ruft VLC selbst ab.
+  ok      Fassung „Ohne Stimme“, ihre Datei fehlt: eine Karte mit der Meldung der Datenbank, kein Abspieler bleibt offen – Film | Der Inhalt lässt sich nicht holen | ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich | Verweis: VIDEOS_CTX / e01_ctx_rundgang_ohne_stimme.mp4 | Bei einem Verweis liest der Datenbankdienst die Datei: Sie muss im Ordner der Quelle liegen und für ihn lesbar sein.
+  ok      ohne VLC: eine Karte mit dem Grund, „Extern öffnen“ und „Speichern unter …“ – und keine Verbindung – Film | e01_ctx_rundgang.mp4 | Das Studio spielt Film über VLC ab – hier nicht: VLC nicht gefunden oder nicht zu laden: Probe. | „Extern öffnen“ spielt die Fassung mit dem Programm ab, das Windows dafür vorsieht. | Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · 16,1 MB
+  info    Bild: docs/pruefung/d2_ohne_vlc.png
+  ok      ohne Zugang zur Datenbank für die Wiedergabe: eine Karte sagt es, der Abspieler ist wieder frei – Film | Der Inhalt lässt sich nicht holen | Für die Wiedergabe aus der Datenbank ist kein Zugang eingerichtet. | Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 | Bei einem Verweis liest der Datenbankdienst die Datei: Sie muss im Ordner der Quelle liegen und für ihn lesbar sein.
+  ok      zwei Filme in zwei Reitern: zwei Abspieler, zwei zweite Verbindungen; der vordere spielt – 2 Verbindungen · 2 Reiter
+  ok      der andere Reiter kommt nach vorn: Der Film dahinter hält an – PAUSE · vorn VIDEOS_CTX/E01
+  ok      Strg+W schließt den Reiter und gibt seine Wiedergabe frei – [MediaDB_Studio, MediaDB_Studio-Wiedergabe] · 1 Reiter
+  ok      die Sitzung endet: alle Reiter zu, alle Abspieler frei, keine zweite Verbindung mehr – [MediaDB_Studio] · 7 Abspieler
+  ok      das Studio endet: Das Modul gibt frei, was es hält – [MediaDB_Studio] · [lautstaerke 80, stumm false, lade Strom e01_ctx_rundgang.mp4, schliessen]
+
+== 4 VLC selbst – wenn es auf diesem Rechner da ist
+  info    VLC 3.0.23 Vetinari aus C:\Program Files\VideoLAN\VLC; Ton aus: true
+  info    Probefilm: AVI mit 100 JPEG-Bildern, 640 × 360, 25 Bilder je Sekunde, 1267850 Byte – als Verweis; Probeton: WAV, 3 Sekunden, 264644 Byte – eingelagert. Beides hier erzeugt.
+  info    Bild: docs/pruefung/d2_vlc_film.png
+  ok      VLC spielt den Film aus dem Strom: Dauer 4 Sekunden, Bild 640 × 360, Punkt für Punkt – FILM · 4000 ms · java.awt.Dimension[width=640,height=360]
+  ok      VLC liefert die Bilder, das Studio malt sie: in der Messzeit kamen Bilder an und wurden gemalt – 37 Bilder, 24,7 je Sekunde · 39-mal gemalt · Zeit 1512 ms
+  ok      was zu sehen ist, ist das Bild der Stelle: Das Feld im Probefilm zeigt dieselbe Stelle wie die Uhr – im Bild 0,37 · nach der Uhr 0,38
+  ok      in der Pause steht die Zeit; ein Sprung in der Pause holt das Bild der neuen Stelle – Zeit 3000 ms · im Bild 0,76
+  ok      und bis zum Ende gespielt – ENDE
+  ok      gelesen wurde stückweise über die zweite Verbindung: eine Anweisung auf einem Faden des Betrachters, Stücke aus dem BFILE, die Sitzung blieb frei – 6 Stücke · 3585652 Byte · 3 Sprünge · [mediadbstudio-betrachter-4]
+  ok      nach dem Schließen: kein Abspieler mehr offen, die Datei auf dem Server zu, die zweite Verbindung zu – 0 Abspieler · [MediaDB_Studio]
+  ok      VLC spielt den Ton aus dem BLOB: Dauer 3 Sekunden, die Zeit läuft, kein Bild – TON · 3000 ms · Zeit 1515 ms
+  ok      und bis zum Ende gespielt – eine Anweisung, eingelagert – ENDE · [SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? [9004]]
+
+== 5 Hauptfenster
+  ok      Version des Studios: mindestens 0.7.0, Stufe D2 oder später – 0.7.0 · D2
+  ok      Umgebungscheck ohne VLC: Warnung, die sagt, wofür es fehlt – WARNUNG · nicht gefunden – Film und Ton spielt der Betrachter über VLC 64 Bit ab; ohne gehen sie nur extern
+  ok      weiter drei Module geplant: Suche, Abgleich, Dashboard – [suche, abgleich, dashboard]
+  ok      verbunden – null
+  ok      „Ansehen“ in der Bibliothek öffnet den Film im Betrachter: bereit zur Wiedergabe – gelesen wird über eine zweite Verbindung mit dem Programmnamen MediaDB_Studio-Wiedergabe – betrachter · [MediaDB_Studio, MediaDB_Studio-Wiedergabe]
+  info    Bild: docs/pruefung/d2_hauptfenster.png
+  ok      ein anderes Modul kommt nach vorn: Der Film hält an – PAUSE
+  ok      getrennt: Der Betrachter schließt seine Reiter, der Abspieler ist frei, keine Verbindung bleibt offen – []
+  ok      mit offenem Film beendet: Das Studio gibt Abspieler und Verbindungen frei – vorher offen: true · danach: []
+
+78 bestanden, 0 fehlgeschlagen, 11 Hinweise · 17639 ms

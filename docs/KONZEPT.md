@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0, ohne Schema-Nachtrag – geliefert, siehe [pruefung/D1.md](pruefung/D1.md); als Nächstes D2, die Wiedergabe über VLC)
+Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0, ohne Schema-Nachtrag – geliefert, siehe [pruefung/D2.md](pruefung/D2.md); als Nächstes D3)
 
 ## Ziel
 
@@ -245,11 +245,19 @@ Was FMediaPlayer mitbringt (gelesen am 25.12.2026): vlcj 4.7.3, vlcj-natives 4.7
 
 Was D1 daraus gemacht hat – der Betrachter für Bild und Dokument, „Speichern unter …“, „Extern öffnen“, das Vorschaubild, und warum `ORDX_Engine.jar` dazugekommen ist –, steht in [pruefung/D1.md](pruefung/D1.md).
 
+Was D2 daraus gemacht hat, steht in [pruefung/D2.md](pruefung/D2.md). Drei Dinge weichen vom Plan ab oder kamen dazu:
+
+- **Vier Jars statt sechs** (zu Entscheidung 13): vlcj 4.7.3 braucht die beiden slf4j-Jars nicht.
+- **vlcj bleibt außerhalb des Repos** (Festlegung vom 25.12.2026): `.gitignore` schließt `lib/vlcj-*.jar` aus, die `README.md` nennt die Bezugsquelle. Ein Klon baut ohne die beiden Jars nicht; ein gebautes Studio läuft ohne sie und zeigt für Film und Ton die Karte.
+- **Der Zerleger `avformat`** (zu Entscheidung 5): Ströme aus der Datenbank öffnet das Studio mit `:demux=avformat,any`, weil VLCs eigene Zerleger an einem solchen Strom bei manchen Dateien keine brauchbare Zeit melden (MP4 mit nur einer Spur, AVI, MPEG-TS, OGG).
+
+Die Probe zu Entscheidung 4 trägt in der Arbeitsumgebung (29,3 von 30 Bildern je Sekunde bei 1920 × 1080); es bleibt bei der leichtgewichtigen Fläche. `D2Check` misst es am Rechner des Studios nach.
+
 ## Offene Punkte
 
 1. **Ordner auflisten (Stufe F):** Die Datenbank kann einen Ordner nicht auflisten. Der Lader bekommt die Dateinamen genannt (Entscheidung 1 zu A3); für den Abgleich mit den Ordnern nennt sie das Studio, das auf demselben Rechner läuft.
 2. **Unterordner einer Quelle:** `MDB_DATEI` nimmt vorerst nur Dateinamen ohne Ordneranteil.
 3. **Git:** Repo [Daniel40810/MediaDB_Studio](https://github.com/Daniel40810/MediaDB_Studio), öffentlich, Zweig `main`. Die URL-Probe aus A3 zeigt auf `medien/standbilder` in diesem Repo.
-4. **FMediaPlayer** ist für den Plan zu Stufe D gelesen worden (nur lesend eingebunden). Für D2 muss der Ordner wieder eingebunden sein: Von dort kommen die sechs Jars und die Bedienleiste.
+4. **FMediaPlayer** war für D2 nur lesend eingebunden: Von dort kommen vier Jars und, als Kopie, die Bedienleiste. Für D3 wird er nicht mehr gebraucht.
 5. **`ORDX_FORMATE`:** Dieses eine Recht kann SYSTEM nicht weitergeben (ORA-01720); MEDIADB hat 11 von 12 ORDX-Rechten. Gehört in den Plan zu Stufe E.
-6. **Lizenz von vlcj (vor D2 klären):** vlcj steht unter der GPL, Version 3. Mit Entscheidung 13 lägen seine Jars im öffentlichen Repo und in der `.exe`. Soll das Studio je anders als unter der GPL weitergegeben werden, braucht es eine kommerzielle Lizenz von Caprica Software oder einen anderen Weg der Wiedergabe. D1 kommt ohne vlcj aus.
+6. **Lizenz von vlcj:** vlcj steht unter der GPL, Version 3. Festgelegt am 25.12.2026: Die beiden Jars von vlcj liegen nicht im Repo (`.gitignore`), die `README.md` weist darauf hin. Offen bleibt die `.exe`: Das Ziel `exe` packt vlcj ein, wenn es in `lib/` liegt – wer sie weitergibt, gibt vlcj mit weiter. Soll das Studio je anders als unter der GPL weitergegeben werden, braucht es eine kommerzielle Lizenz von Caprica Software oder einen anderen Weg der Wiedergabe.

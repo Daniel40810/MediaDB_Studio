@@ -54,6 +54,8 @@ public final class D1SmokeTest {
         File ordner = new File(heim, "ausgabe");
         Files.createDirectories(ordner.toPath());
         System.setProperty(Ablage.PROP_ORDNER, heim.getAbsolutePath());
+        // Film und Ton prüft D2SmokeTest; hier bleibt die Wiedergabe aus, ob VLC da ist oder nicht
+        System.setProperty("mediadbstudio.wiedergabe", "aus");
         Pruefer p = new Pruefer("MediaDB_Studio · D1 SmokeTest – Betrachter für Bild und Dokument, ohne Datenbank");
         p.info("Ablage und Ausgaben dieses Laufs: " + heim.getAbsolutePath());
         try {
@@ -75,7 +77,7 @@ public final class D1SmokeTest {
         System.exit(p.ende("d1_smoketest.txt"));
     }
 
-    private static D1Zugang.Stellvertreter stellvertreter(FakeJdbc fake) {
+    static D1Zugang.Stellvertreter stellvertreter(FakeJdbc fake) {
         return new D1Zugang.Stellvertreter() {
             @Override
             public void vergessen() {
