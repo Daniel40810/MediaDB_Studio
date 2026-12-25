@@ -1,0 +1,65 @@
+KENNUNG: E06
+TITEL: Die Textdatei
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 2 - Arbeiten
+DATEI: e06_mediadb_textdatei.mp4
+DATEI_OHNE_STIMME: e06_mediadb_textdatei_ohne_stimme.mp4
+DAUER: 1:04
+DAUER_S: 63.9
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.5
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Textdatei, Editor, Formular, Rohtext, Kopfzeile, Schlagworte, Kurzbeschreibung, Kapitel, Gesprochener Text, Sprungmarken, Quelle, MEDIEN, Kopie, UTL_FILE
+
+== KURZBESCHREIBUNG ==
+Das Video gibt einem Foto eine Textdatei: aus dem Vorschlag des Studios, mit Schlagworten und einer Kurzbeschreibung.
+Danach zeigt ein Film, wie aus der Textdatei Sprungmarken werden, und was bei einer Quelle zum Lesen anders ist.
+
+== KAPITEL ==
+0:00  Vorspann
+0:06  Vorschlag
+0:24  Anlegen
+0:38  Filme
+0:48  Nur lesen
+0:54  Kurz gemerkt
+
+== SCHRITTE ==
+1. In der Bibliothek das Medium wählen und auf „Textdatei anlegen …“ klicken. Hat es schon eine, heißt der Knopf „Textdatei …“.
+2. Der Vorschlag enthält Titel, Art und die eigenen Spalten. MEDIUM nennt die Kennung und liegt fest.
+3. „Kopfzeile hinzufügen“: links den Namen, rechts den Wert eintragen, etwa SCHLAGWORTE, getrennt durch Komma.
+4. „Kapitel hinzufügen“ trägt für einen Film Zeit (0:42) und Titel ein. Darunter stehen die Abschnitte wie die Kurzbeschreibung.
+5. „Rohtext“ zeigt den Text der Datei und lässt sich ebenso bearbeiten.
+6. „Anlegen“ schreibt die Datei in den Ordner der Quelle MEDIEN und lädt das Medium daraus neu. Später heißt der Knopf „Speichern“.
+7. Danach kommen Kern und eigene Spalten aus der Datei. „Ändern …“ öffnet deshalb den Editor.
+8. Bei Filmen werden aus den Abschnitten KAPITEL und GESPROCHENER TEXT die Sprungmarken. Jede Zeile beginnt mit der Zeit.
+9. Liegt die Textdatei in einer Quelle, die nur gelesen wird, ist der Editor gesperrt. „Kopie nach MEDIEN“ legt eine Kopie an und hängt das Medium an sie.
+
+== TASTEN ==
+Alt+3  Bibliothek öffnen
+
+== GESPROCHENER TEXT ==
+0:01  Eine Textdatei beschreibt ein Medium. Hier bekommt ein Foto seine erste.
+0:08  Dieses Foto hat noch keine. „Textdatei anlegen“ macht einen Vorschlag.
+0:12  Titel, Art und die eigenen Spalten stehen schon drin.
+0:16  Dazu kommen Schlagworte und eine kurze Beschreibung.
+0:24  Der Rohtext zeigt, was in der Datei stehen wird.
+0:27  „Anlegen“ schreibt die Datei und lädt das Medium daraus neu.
+0:32  Ab jetzt gilt, was in der Datei steht. Auch „Ändern“ öffnet diesen Editor.
+0:38  Bei Filmen macht das Studio daraus auch die Sprungmarken.
+0:42  Sie stehen als Kapitel und als gesprochener Text in der Datei, mit der Zeit davor.
+0:48  Diese Quelle wird nur gelesen. Zum Bearbeiten legst du eine Kopie an.
+0:55  Viel Freude beim Beschreiben! Im nächsten Video geht es um Bilder und Dokumente.
+
+== SIEHE AUCH ==
+E03 Suchen
+E05 Medien anlegen
+E08 Abgleich
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.5; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Das Anlegen ist nachgespielt: Der Mitschnitt liest nur. In der Datenbank und im Ordner der Quelle MEDIEN ist beim Dreh nichts
+entstanden. Das Foto ist für den Film gemalt.

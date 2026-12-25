@@ -15,6 +15,7 @@ import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.text.DefaultCaret;
 
 /**
  * Das mehrzeilige Gegenstück zu {@link Kurzfeld} (Stufe H3): bricht um und wächst mit dem Text, mindestens so hoch wie
@@ -90,11 +91,23 @@ public class Langfeld extends JTextArea implements Breitenhoehe {
         if (neu.equals(getText())) {
             return;
         }
+        // Die Schreibmarke bleibt dabei stehen: Rückte sie mit, rollte sie danach ihr Feld ins Bild – eine Rollfläche mit
+        // mehreren Feldern stand dann beim letzten statt am Anfang (seit 0.14.5)
+        DefaultCaret marke = getCaret() instanceof DefaultCaret c ? c : null;
+        int wie = marke == null ? 0 : marke.getUpdatePolicy();
         still = true;
         try {
+            if (marke != null) {
+                marke.setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
+            }
             setText(neu);
-            setCaretPosition(0);
+            if (getCaretPosition() != 0) {
+                setCaretPosition(0);
+            }
         } finally {
+            if (marke != null) {
+                marke.setUpdatePolicy(wie);
+            }
             still = false;
         }
         schriftSetzen();

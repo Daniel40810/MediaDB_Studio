@@ -366,6 +366,79 @@
         "bytes": 13364945,
         "sha256": "f6d903bd59c11a51270ee522cf08c9df22a2dfbe5f7de1540c7030e520ad0ef6"
       }
+    },
+    {
+      "id": "E06",
+      "titel": "Die Textdatei",
+      "staffel": "2 - Arbeiten",
+      "dauer_ms": 63933,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.5",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Textdatei",
+        "Editor",
+        "Formular",
+        "Rohtext",
+        "Kopfzeile",
+        "Schlagworte",
+        "Kurzbeschreibung",
+        "Kapitel",
+        "Gesprochener Text",
+        "Sprungmarken",
+        "Quelle",
+        "MEDIEN",
+        "Kopie",
+        "UTL_FILE"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 6881,
+          "titel": "Vorschlag"
+        },
+        {
+          "ab_ms": 24295,
+          "titel": "Anlegen"
+        },
+        {
+          "ab_ms": 38375,
+          "titel": "Filme"
+        },
+        {
+          "ab_ms": 48999,
+          "titel": "Nur lesen"
+        },
+        {
+          "ab_ms": 54043,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e06_mediadb_textdatei.mp4",
+        "mime": "video/mp4",
+        "bytes": 14888577,
+        "sha256": "dc8fa7ed11549c1a1c975a194a6463129e36821cbcaf5ff88517372568431b69"
+      },
+      "beschreibung": {
+        "datei": "e06_mediadb_textdatei.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3519,
+        "sha256": "060f3c2d36e43e77739db48cbbbd6d39938ff51d2b050db0eaa8abb0270ffc65"
+      },
+      "ohne_stimme": {
+        "datei": "e06_mediadb_textdatei_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 14818062,
+        "sha256": "432eec26b2e5520daf91e42048ec6ea3ef49add0c94fea5b5cc558bf04526ba3"
+      }
     }
   ]
 }

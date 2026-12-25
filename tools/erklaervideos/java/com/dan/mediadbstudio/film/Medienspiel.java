@@ -34,6 +34,8 @@ final class Medienspiel {
         final Map<String, String> werte = new LinkedHashMap<>();
         final List<Fassung> fassungen = new ArrayList<>();
         String geaendert;
+        String textdatei;
+        String text;
     }
 
     private static final class Fassung {
@@ -61,6 +63,7 @@ final class Medienspiel {
     private final String klein;
     private final List<String> spalten;
     private final String zeit;
+    private String spaeter;
     private final Map<String, String> vorgemerkt = new LinkedHashMap<>();
     private final List<Medium> medien = new ArrayList<>();
     private java.util.function.LongConsumer zahl = n -> { };
@@ -78,13 +81,40 @@ final class Medienspiel {
         this.klein = tabelle.toLowerCase(Locale.ROOT);
         this.spalten = spalten;
         this.zeit = zeit;
+        this.spaeter = zeit;
         datenbank.ergaenze(this::antworte);
         inhalte.ergaenze((t, id) -> tabelle.equals(t) ? alleFassungen().filter(f -> f.id == id).map(f -> f.inhalt).findFirst().orElse(null) : null);
+    }
+
+    /** Wann geschieht, was im Film geschieht. */
+    void jetzt(String t) {
+        spaeter = t;
     }
 
     /** Hört mit, wie viele Medien es gibt – für den Katalog. */
     void beiAnzahl(java.util.function.LongConsumer c) {
         zahl = c;
+    }
+
+    /** Stellt ein Medium hin, das es schon gibt – etwa das aus dem Film davor; seine Fassungen folgen mit {@link #eingelagert} und den anderen. */
+    long vorhanden(String kennung, String titel, String art, Map<String, String> werte) {
+        vorgemerkt.putAll(werte);
+        return anlegen(liste(tabelle, kennung, titel, art, null, null, null));
+    }
+
+    void eingelagert(long medium, String bezeichnung, String datei, byte[] inhalt) throws java.io.IOException {
+        Fassung f = neu(medium, bezeichnung, "BLOB");
+        f.name = datei;
+        f.inhalt = inhalt;
+        lies(f.id);
+    }
+
+    void verwiesen(long medium, String bezeichnung, String quelle, String datei) throws java.io.IOException {
+        fassung(liste(tabelle, medium, bezeichnung), "BFILE", quelle, datei, null);
+    }
+
+    void adresse(long medium, String bezeichnung, String url) throws java.io.IOException {
+        lies(fassung(liste(tabelle, medium, bezeichnung), "URL", null, null, url));
     }
 
     private java.util.stream.Stream<Fassung> alleFassungen() {
@@ -109,6 +139,8 @@ final class Medienspiel {
                 case "BEGIN ? := mdb_medien.fassung_inhalt(?, ?, ?, ?, ?); END;" -> aus(fassung(p, "BLOB", null, (String) p.get(3), null));
                 case "BEGIN ? := mdb_medien.fassung_verweis(?, ?, ?, ?, ?); END;" -> aus(fassung(p, "BFILE", (String) p.get(3), (String) p.get(4), null));
                 case "BEGIN ? := mdb_medien.fassung_adresse(?, ?, ?, ?); END;" -> aus(fassung(p, "URL", null, null, (String) p.get(3)));
+                case "SELECT mdb_medien.text_vorschlag(?, ?) FROM dual" -> tafel(1, List.of(liste(vorschlag(medium(p.get(1))))));
+                case "BEGIN ? := mdb_medien.text_anlegen(?, ?, ?); END;" -> aus(textAnlegen(medium(p.get(1)), (String) p.get(2)));
                 case "BEGIN ? := mdb_eigenschaften.lies(?, ?); END;" -> tabelle.equals(p.get(0)) ? aus(lies(zahl(p.get(1)))) : null;
                 case "COMMIT", "ROLLBACK" -> getan();
                 default -> lesen(sql.replaceAll("\\s+", " ").trim(), p);
@@ -139,8 +171,10 @@ final class Medienspiel {
         if (s.startsWith("SELECT medium_id, kennung") && s.contains(" FROM " + klein + "_v ")) {
             List<List<Object>> l = new ArrayList<>();
             if (x != null) {
-                List<Object> z = liste(BigDecimal.valueOf(x.id), x.kennung, x.titel, x.art, x.schlagworte, x.sprache, x.dauer, null, null, null, null,
-                        null, zeit, x.geaendert);
+                boolean mit = x.textdatei != null;
+                List<Object> z = liste(BigDecimal.valueOf(x.id), x.kennung, x.titel, x.art, x.schlagworte, x.sprache, x.dauer, mit ? "MEDIEN" : null, x.textdatei,
+                        mit ? sha256(x.text.getBytes(java.nio.charset.StandardCharsets.UTF_8)) : null, x.geaendert, mit ? BigDecimal.valueOf(x.text.length()) : null,
+                        zeit, x.geaendert);
                 spalten.forEach(k -> z.add(x.werte.get(k)));
                 l.add(z);
             }
@@ -161,7 +195,7 @@ final class Medienspiel {
             return tafel(3, List.of());
         }
         if (s.equals("SELECT text FROM " + klein + " WHERE medium_id = ?")) {
-            return tafel(1, List.of(liste((Object) null)));
+            return tafel(1, List.of(liste((Object) (x == null ? null : x.text))));
         }
         if (s.startsWith("SELECT fassung_id FROM " + klein + "_fassung WHERE medium_id = ? AND (eigenschaften IS NULL")) {
             List<List<Object>> l = new ArrayList<>();
@@ -192,12 +226,7 @@ final class Medienspiel {
     }
 
     private long fassung(List<Object> p, String speicherart, String quelle, String datei, String url) throws java.io.IOException {
-        Medium m = medien.stream().filter(y -> y.id == zahl(p.get(1))).findFirst().orElseThrow();
-        Fassung f = new Fassung();
-        f.id = ++naechsteFassung;
-        f.bezeichnung = (String) p.get(2);
-        f.haupt = m.fassungen.isEmpty();
-        f.speicherart = speicherart;
+        Fassung f = neu(zahl(p.get(1)), (String) p.get(2), speicherart);
         f.quelle = quelle;
         f.url = url;
         f.name = url == null ? datei : url.substring(url.lastIndexOf('/') + 1);
@@ -210,8 +239,55 @@ final class Medienspiel {
             f.eigenschaften = EigenschaftenDienst.analysiere(f.inhalt, f.name);
             f.gelesenVon = "ORDX";
         }
-        m.fassungen.add(f);
         return f.id;
+    }
+
+    private Fassung neu(long medium, String bezeichnung, String speicherart) {
+        Medium m = medium(medium);
+        Fassung f = new Fassung();
+        f.id = ++naechsteFassung;
+        f.bezeichnung = bezeichnung;
+        f.haupt = m.fassungen.isEmpty();
+        f.speicherart = speicherart;
+        m.fassungen.add(f);
+        return f;
+    }
+
+    private Medium medium(Object id) {
+        return medien.stream().filter(y -> y.id == zahl(id)).findFirst().orElseThrow();
+    }
+
+    // ------------------------------------------------------------------ Textdatei
+
+    /** Wie {@code mdb_medien.text_vorschlag}: Kopfzeilen aus Kern und eigenen Spalten, dazu ein leerer Abschnitt. */
+    private String vorschlag(Medium m) {
+        StringBuilder b = new StringBuilder("MEDIUM: " + m.kennung + "\nTITEL: " + m.titel + "\nART: " + m.art + "\n");
+        if (m.sprache != null) {
+            b.append("SPRACHE: ").append(m.sprache).append('\n');
+        }
+        if (m.schlagworte != null) {
+            b.append("SCHLAGWORTE: ").append(m.schlagworte).append('\n');
+        }
+        for (String s : spalten) {
+            if (m.werte.get(s) != null) {
+                b.append(s).append(": ").append(m.werte.get(s)).append('\n');
+            }
+        }
+        return b + "\n== KURZBESCHREIBUNG ==\n";
+    }
+
+    /** Wie {@code mdb_medien.text_anlegen}: schreibt die Datei nach MEDIEN und lädt das Medium daraus; nennt ihren Namen. */
+    private String textAnlegen(Medium m, String text) {
+        com.dan.mediadbstudio.bibliothek.Textdatei t = com.dan.mediadbstudio.bibliothek.Textdatei.lesen(text);
+        m.textdatei = m.kennung.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "_") + ".txt";
+        m.text = text;
+        m.titel = t.kopf("TITEL");
+        m.art = t.kopf("ART") == null ? m.art : t.kopf("ART");
+        m.schlagworte = t.kopf("SCHLAGWORTE");
+        m.sprache = t.kopf("SPRACHE");
+        spalten.forEach(s -> m.werte.put(s, t.kopf(s)));
+        m.geaendert = spaeter;
+        return m.textdatei;
     }
 
     /** Eine Adresse liest nicht die Datenbank, sondern das Studio; im Film kommt der Inhalt aus der Datei. */

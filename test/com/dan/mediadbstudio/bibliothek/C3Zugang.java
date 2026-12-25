@@ -189,6 +189,28 @@ public final class C3Zugang {
             e[0].schliesse();
             aus[1] = e[0].geschlossen() + " " + gefragt[0];
         });
+        int[] oben = new int[2];
+        SwingUtilities.invokeAndWait(() -> {
+            e[0] = new Texteditor(s, T, kopie, Texteditor.Modus.BEARBEITEN, kopie.text() + "\n== NACHWEISE ==\n" + "Zeile\n".repeat(40),
+                    x -> fertig[0] = x);
+            fenster[0].getContentPane().removeAll();
+            fenster[0].getContentPane().add(e[0]);
+            fenster[0].validate();
+        });
+        for (int i = 0; i < 2; i++) {
+            Thread.sleep(250); // die Schreibmarken der Felder rücken ihr Feld erst danach ins Bild
+            int nr = i;
+            SwingUtilities.invokeAndWait(() -> {
+                javax.swing.JScrollPane r = (javax.swing.JScrollPane) SwingUtilities.getAncestorOfClass(javax.swing.JScrollPane.class,
+                        e[0].kopf("TITEL"));
+                oben[nr] = r.getVerticalScrollBar().getValue() + (r.getVerticalScrollBar().getMaximum() > 2 * r.getHeight() ? 0 : 10_000);
+                if (nr == 0) {
+                    e[0].kopfHinzufuegen();
+                }
+            });
+        }
+        p.gleich("eine lange Textdatei öffnet der Editor am Anfang; eine neue Kopfzeile verschiebt das Formular nicht (seit"
+                + " 0.14.5)", "0 · 0", oben[0] + " · " + oben[1]);
         p.gleich("Quelle zum Schreiben: „Speichern“, Felder frei – nur MEDIUM und KENNUNG liegen fest", "Speichern · true ·"
                 + " false · false · VIDEOS_CTX/e01_ctx_rundgang.mp4 · false", aus[0]);
         p.gleich("unverändert schließt der Editor ohne Frage", "true false", aus[1]);

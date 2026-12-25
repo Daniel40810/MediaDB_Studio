@@ -1,0 +1,13 @@
+[
+ ["s00", "Eine Textdatei beschreibt ein Medium. Hier bekommt ein Foto seine erste.", "Eine Textdatei beschreibt ein Medium. Hier bekommt ein Foto seine erste."],
+ ["s10", "Dieses Foto hat noch keine. Textdatei anlegen macht einen Vorschlag.", "Dieses Foto hat noch keine. „Textdatei anlegen“ macht einen Vorschlag."],
+ ["s11", "Titel, Art und die eigenen Spalten stehen schon drin.", "Titel, Art und die eigenen Spalten stehen schon drin."],
+ ["s12", "Dazu kommen Schlagworte und eine kurze Beschreibung.", "Dazu kommen Schlagworte und eine kurze Beschreibung."],
+ ["s13", "Der Rohtext zeigt, was in der Datei stehen wird.", "Der Rohtext zeigt, was in der Datei stehen wird."],
+ ["s14", "Anlegen schreibt die Datei und lädt das Medium daraus neu.", "„Anlegen“ schreibt die Datei und lädt das Medium daraus neu."],
+ ["s15", "Ab jetzt gilt, was in der Datei steht. Auch Ändern öffnet diesen Editor.", "Ab jetzt gilt, was in der Datei steht. Auch „Ändern“ öffnet diesen Editor."],
+ ["s20", "Bei Filmen macht das Studio daraus auch die Sprungmarken.", "Bei Filmen macht das Studio daraus auch die Sprungmarken."],
+ ["s21", "Sie stehen als Kapitel und als gesprochener Text in der Datei, mit der Zeit davor.", "Sie stehen als Kapitel und als gesprochener Text in der Datei, mit der Zeit davor."],
+ ["s30", "Diese Quelle wird nur gelesen. Zum Bearbeiten legst du eine Kopie an.", "Diese Quelle wird nur gelesen. Zum Bearbeiten legst du eine Kopie an."],
+ ["s90", "Viel Freude beim Beschreiben! Im nächsten Video geht es um Bilder und Dokumente.", "Viel Freude beim Beschreiben! Im nächsten Video geht es um Bilder und Dokumente."]
+]

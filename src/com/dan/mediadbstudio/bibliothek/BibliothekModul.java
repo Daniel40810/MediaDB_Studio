@@ -900,6 +900,7 @@ public final class BibliothekModul implements Modul {
         }
         markenTabelle.setData(KOPF_MARKEN, mz);
         breiten(markenTabelle, 60, 70, 760);
+        Spaltenbreite.festhalten(markenTabelle, 0, 1); // „Ab“ und „Art“ ganz, der Text nimmt den Rest (seit 0.14.5)
         long kapitel = m.kapitel();
         markenZeile.setText(mz.length == 0 ? "Keine Marken – sie kommen aus der Textdatei." : kapitel + " Kapitel · "
                 + (mz.length - kapitel) + " Stellen gesprochener Text · aus der Textdatei");

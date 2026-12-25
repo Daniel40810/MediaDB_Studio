@@ -277,6 +277,32 @@ public final class C1Zugang {
         p.gleich("Blatt Marken", "9 · 7 Kapitel · 2 Stellen gesprochener Text · aus der Textdatei · 0:08 | Kapitel |"
                 + " Verbinden", m[0].markenTabelle.getRowCount() + " · " + m[0].markenZeile() + " · "
                 + zeile(m[0].markenTabelle, 2));
+        List<String> kurz = new ArrayList<>();
+        java.awt.Dimension gross = fenster[0].getSize();
+        SwingUtilities.invokeAndWait(() -> {
+            fenster[0].setSize(1240, gross.height);
+            fenster[0].validate();
+        });
+        Thread.sleep(200);
+        SwingUtilities.invokeAndWait(() -> {
+            javax.swing.JTable t = m[0].markenTabelle;
+            for (int i = 0; i < 2; i++) {
+                int braucht = t.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(t, t.getColumnName(i),
+                        false, false, -1, i).getPreferredSize().width;
+                for (int z = 0; z < t.getRowCount(); z++) {
+                    braucht = Math.max(braucht, t.prepareRenderer(t.getCellRenderer(z, i), z, i).getPreferredSize().width);
+                }
+                if (t.getColumnModel().getColumn(i).getWidth() < braucht) {
+                    kurz.add(t.getColumnName(i) + " " + t.getColumnModel().getColumn(i).getWidth() + " statt " + braucht);
+                }
+            }
+        });
+        p.pruefe("Blatt Marken: „Ab“ und „Art“ sind ganz zu lesen, der Text nimmt den Rest (seit 0.14.5)", kurz.isEmpty(),
+                m[0].markenTabelle.getWidth() + " Punkte breit " + kurz);
+        SwingUtilities.invokeAndWait(() -> {
+            fenster[0].setSize(gross);
+            fenster[0].validate();
+        });
         bild(fenster[0], "c1_marken.png", p);
         SwingUtilities.invokeAndWait(() -> m[0].reiter("Text"));
         p.pruefe("Blatt Text: die Beschreibung, nur zum Lesen, Anfang oben", "Text".equals(m[0].blattVorn())
