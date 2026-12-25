@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0 – abgeschlossen, siehe [pruefung/D2.md](pruefung/D2.md); D3 – Sprungmarken, Fassungswechsel, Plakat, Standbild, Studio 0.8.0, ohne Schema-Nachtrag – geliefert, siehe [pruefung/D3.md](pruefung/D3.md); damit ist Stufe D gebaut, als Nächstes Stufe E)
+Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0 – abgeschlossen, siehe [pruefung/D2.md](pruefung/D2.md); D3 – Sprungmarken, Fassungswechsel, Plakat, Standbild, Studio 0.8.0, ohne Schema-Nachtrag – abgeschlossen, siehe [pruefung/D3.md](pruefung/D3.md); damit ist Stufe D abgeschlossen; Stufe E geplant und entschieden; E0 – die Bausteinprüfung an der Datenbank – geliefert, siehe [pruefung/E0.md](pruefung/E0.md))
 
 ## Ziel
 
@@ -255,11 +255,39 @@ Die Probe zu Entscheidung 4 trägt: 30,0 von 30 Bildern je Sekunde bei 1920 × 1
 
 Was D3 daraus gemacht hat, steht in [pruefung/D3.md](pruefung/D3.md). Festgelegt dabei: Die „Auswahl in der Leiste“ aus Entscheidung 11 ist die Wahl der Fassung oben im Reiter; eine Untertitelzeile steht bis zur nächsten, höchstens zehn Sekunden; das Plakat ist die Fassung, die auch die Bibliothek als Vorschaubild nimmt; ein eingelagertes Standbild heißt „Standbild“ und die Stelle. Beim Wechsel aus der Pause startet der Abspieler stumm, bis das Bild der Stelle da ist, und hält dann an.
 
+## Entscheidungen zu Stufe E (25.12.2026)
+
+Alle fünfzehn wie empfohlen („Alle A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Ablauf | erst E0, eine Bausteinprüfung an der Datenbank (nur die Prüfklasse `E0Check`), dann E1 bis E3 |
+| 2 | Was durchsucht wird | je Medium ein Suchdokument aus Kennung, Titel, Schlagworten, den textartigen eigenen Spalten und allen Abschnitten der Textdatei; jeder Teil ist ein eigener Bereich |
+| 3 | Wie das Suchdokument entsteht | eine Prozedur baut es beim Indizieren (`USER_DATASTORE`); ein Trigger meldet Änderungen an Titel, Schlagworten und eigenen Spalten |
+| 4 | Stelle im Film | ein zweiter Index auf dem Text der Marken; ein Treffer dort hat seine Sekunde |
+| 5 | Sprache | eine auf Deutsch eingestellte Zerlegung für alle Mediatabellen: Groß und klein egal, Umlaut gleich ae, Wortstamm, zusammengesetzte Wörter |
+| 6 | Nachführen | beim Commit (`SYNC (ON COMMIT)`); Fehler zeigt das Studio aus der Fehlersicht von Oracle Text |
+| 7 | Wer den Index anlegt | der Generator, für jede Mediatabelle; dafür gibt SYSTEM `EXECUTE` auf `CTXSYS.CTX_DDL` direkt an MEDIADB – der Nachtrag hat einen SYSTEM-Teil |
+| 8 | Suchzeile | eine Zeile ohne Syntax, das Studio baut die Stufenfolge (Wortfolge, alle Worte, Wortstamm, ähnlich); Anführungszeichen, Minus, Pillen für den Bereich; dazu der Schalter „Oracle-Text-Ausdruck“ |
+| 9 | Umfang | alle Mediatabellen in einer Liste nach Bewertung, mit einer Pille je Tabelle |
+| 10 | Treffer | Vorschaubild, Titel, Bewertung, Textausschnitt mit hervorgehobenen Worten; darunter die passenden Marken mit Zeit – ein Klick öffnet den Betrachter an dieser Sekunde; „In der Bibliothek zeigen“ |
+| 11 | Indexpflege | eine Standanzeige im Modul Suche (Dokumente, ausstehend, Fehler) mit „Abgleichen“, „Optimieren“, „Neu aufbauen“; alles Tiefere bleibt in CTX Studio |
+| 12 | Eigenschaften ablegen | je Fassung die ganze Antwort von ORDX als JSON, dazu wann und von wem gelesen; die Sicht `x_fassung_v` zeigt die wichtigen Werte als Spalten |
+| 13 | Wann gelesen wird | selbsttätig in der Datenbank beim Anlegen oder Ändern einer Fassung (BLOB, BFILE), wenn ORDX erreichbar ist; bei Adressen und ohne ORDX liest das Studio mit derselben Engine; „Nachlesen“ für den Bestand |
+| 14 | Wo die Eigenschaften wirken | Anzeige je Fassung in Bibliothek und Betrachter; in der Suche Filter nach Art, Dauer, Bildgröße und Format, mit oder ohne Suchwort |
+| 15 | `ORDX_FORMATE` | verzichtet – die Sicht wird nicht gebraucht |
+
+Teilstufen: **E0** Bausteinprüfung (Schema 0.4.1, Studio 0.8.0) · **E1** Paket `MDB_SUCHE`, Indizes, Generator, Nachtrag, Dienst im Studio (Schema 0.5.0, Studio 0.9.0) · **E2** Modul Suche (Alt+5) und der Sprung in den Betrachter (Studio 0.10.0) · **E3** Eigenschaften über ORDX und die Filter (Schema 0.5.1, Studio 0.11.0).
+
+Festlegungen: Die Filterzeile der Bibliothek bleibt, wie sie ist. Die Suche liest nur. Der Betrachter bekommt „Öffnen an einer Stelle“. Wird eine Mediatabelle gelöscht, verschwinden Index, Einstellungen und Prozedur mit; „Nichts geblieben“ prüft das. Prüfklassen arbeiten an eigenen Tabellen; `ERKLAERVIDEO` bekommt Index und neue Spalten nur durch den Nachtrag, Inhalt und letzte Änderung bleiben. Eigenschaften überschreiben nichts Eingegebenes, und ein Lesefehler verhindert nie das Speichern.
+
+Was E0 an der Datenbank ausprobiert und wie sein Protokoll zu lesen ist, steht in [pruefung/E0.md](pruefung/E0.md). Die Entscheidungen 3, 5 und 7 stehen unter dem Vorbehalt dessen, was E0 findet.
+
 ## Offene Punkte
 
 1. **Ordner auflisten (Stufe F):** Die Datenbank kann einen Ordner nicht auflisten. Der Lader bekommt die Dateinamen genannt (Entscheidung 1 zu A3); für den Abgleich mit den Ordnern nennt sie das Studio, das auf demselben Rechner läuft.
 2. **Unterordner einer Quelle:** `MDB_DATEI` nimmt vorerst nur Dateinamen ohne Ordneranteil.
 3. **Git:** Repo [Daniel40810/MediaDB_Studio](https://github.com/Daniel40810/MediaDB_Studio), öffentlich, Zweig `main`. Die URL-Probe aus A3 zeigt auf `medien/standbilder` in diesem Repo.
 4. **FMediaPlayer** war für D2 nur lesend eingebunden: Von dort kommen vier Jars und, als Kopie, die Bedienleiste. Für D3 wird er nicht mehr gebraucht.
-5. **`ORDX_FORMATE`:** Dieses eine Recht kann SYSTEM nicht weitergeben (ORA-01720); MEDIADB hat 11 von 12 ORDX-Rechten. Gehört in den Plan zu Stufe E.
+5. **`ORDX_FORMATE`:** Dieses eine Recht kann SYSTEM nicht weitergeben (ORA-01720); MEDIADB hat 11 von 12 ORDX-Rechten. Erledigt mit Entscheidung 15 zu Stufe E: Die Sicht wird nicht gebraucht.
 6. **Lizenz von vlcj:** vlcj steht unter der GPL, Version 3. Festgelegt am 25.12.2026: Die beiden Jars von vlcj liegen nicht im Repo (`.gitignore`), die `README.md` weist darauf hin. Offen bleibt die `.exe`: Das Ziel `exe` packt vlcj ein, wenn es in `lib/` liegt – wer sie weitergibt, gibt vlcj mit weiter. Soll das Studio je anders als unter der GPL weitergegeben werden, braucht es eine kommerzielle Lizenz von Caprica Software oder einen anderen Weg der Wiedergabe.
