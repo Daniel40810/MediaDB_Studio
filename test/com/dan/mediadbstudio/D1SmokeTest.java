@@ -157,9 +157,9 @@ public final class D1SmokeTest {
         Hauptfenster h = hf[0];
         p.pruefe("Modul Betrachter ist gebaut, nicht mehr geplant", !h.modul("betrachter").geplant()
                 && h.modul("betrachter") instanceof BetrachterModul, h.modul("betrachter").getClass().getSimpleName());
-        p.gleich("noch drei Module geplant: Suche, Abgleich, Dashboard", "[suche, abgleich, dashboard]", h.module().stream()
+        p.gleich("noch zwei Module geplant: Abgleich, Dashboard (seit E2 ist die Suche gebaut)", "[abgleich, dashboard]", h.module().stream()
                 .filter(Modul::geplant).map(Modul::kennung).toList().toString());
-        p.pruefe("Version des Studios: mindestens 0.6.0, Stufe D1 oder später", Version.STUDIO.compareTo("0.6.0") >= 0,
+        p.pruefe("Version des Studios: mindestens 0.6.0, Stufe D1 oder später", Version.mindestens("0.6.0"),
                 Version.STUDIO + " · " + Version.STUFE);
 
         SQLException[] fehler = new SQLException[1];

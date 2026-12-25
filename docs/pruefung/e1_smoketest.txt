@@ -1,5 +1,5 @@
 MediaDB_Studio · E1 SmokeTest – Volltextsuche, ohne Datenbank
-Lauf 25.12.2026 05:04:41 · Java 21.0.8 · MediaDB_Studio 0.9.0 (Stufe E1)
+Lauf 25.12.2026 05:39:44 · Java 21.0.8 · MediaDB_Studio 0.10.0 (Stufe E2)
 
 == 1 Suchausdruck
   ok      zwei Worte: fünf Stufen – Wortfolge, alle, Wortstamm, ähnlich, Wortteil – [({Hafen} {Lübeck}), ({Hafen} AND {Lübeck}), (${Hafen} AND ${Lübeck}), (?{Hafen} AND ?{Lübeck}), (%Hafen% AND %Lübeck%)]
@@ -47,7 +47,7 @@ Lauf 25.12.2026 05:04:41 · Java 21.0.8 · MediaDB_Studio 0.9.0 (Stufe E1)
   ok      ein Name, der keiner ist, kommt nicht in eine Anweisung
 
 == 4 Versionen und Skripte
-  ok      Studio und Schema – 0.9.0 · E1 · 0.5.0 · E1-1
+  ok      Studio ab 0.9.0, Schema – true · 0.5.0 · E1-1
   ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
   ok      db/install.sql: jede der 28 aufgerufenen Dateien ist da – []
   ok      db/nachtrag_0.5.0.sql: jede der 7 aufgerufenen Dateien ist da – []
@@ -59,4 +59,4 @@ Lauf 25.12.2026 05:04:41 · Java 21.0.8 · MediaDB_Studio 0.9.0 (Stufe E1)
   ok      der Generator hängt die Anweisungen der Suche an und richtet vorher ein
   ok      die überholten Nachträge verweisen auf 0.5.0 und ändern nichts
 
-50 bestanden, 0 fehlgeschlagen · 256 ms
+50 bestanden, 0 fehlgeschlagen · 253 ms

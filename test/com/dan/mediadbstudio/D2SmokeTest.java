@@ -110,7 +110,7 @@ public final class D2SmokeTest {
 
     private static void hauptfenster(Pruefer p, File heim) throws Exception {
         p.abschnitt("5 Hauptfenster");
-        p.pruefe("Version des Studios: mindestens 0.7.0, Stufe D2 oder später", Version.STUDIO.compareTo("0.7.0") >= 0,
+        p.pruefe("Version des Studios: mindestens 0.7.0, Stufe D2 oder später", Version.mindestens("0.7.0"),
                 Version.STUDIO + " · " + Version.STUFE);
         Ampelliste.Punkt vlc = Umgebungscheck.pruefen(new Umgebungscheck.Lokal(21, "21", null), null).stream()
                 .filter(x -> x.name().equals("VLC")).findFirst().orElse(null);
@@ -135,7 +135,7 @@ public final class D2SmokeTest {
         });
         Hauptfenster h = hf[0];
         Modul b = h.modul("betrachter");
-        p.gleich("weiter drei Module geplant: Suche, Abgleich, Dashboard", "[suche, abgleich, dashboard]",
+        p.gleich("weiter zwei Module geplant: Abgleich, Dashboard (seit E2 ist die Suche gebaut)", "[abgleich, dashboard]",
                 h.module().stream().filter(Modul::geplant).map(Modul::kennung).toList().toString());
 
         SQLException[] fehler = new SQLException[1];

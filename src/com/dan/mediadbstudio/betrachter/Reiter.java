@@ -48,6 +48,7 @@ public final class Reiter extends JPanel {
     private transient Fassung inhaltVon;
     private Darstellung darstellung = Darstellung.SONSTIGES;
     private volatile int lauf;
+    private Long stelle;
     private boolean beschaeftigt;
     private boolean still;
     private JComponent ansicht;
@@ -265,6 +266,18 @@ public final class Reiter extends JPanel {
     /** Die Nummer des laufenden Holens; von jedem Faden lesbar. */
     int lauf() {
         return lauf;
+    }
+
+    /** Merkt die Stelle, an der die Wiedergabe beginnen soll, sobald sie steht (seit E2); {@code null} vergisst sie. */
+    void merkeStelle(Long abMs) {
+        stelle = abMs;
+    }
+
+    /** Die gemerkte Stelle – einmal; danach ist sie vergessen. */
+    Long nimmStelle() {
+        Long s = stelle;
+        stelle = null;
+        return s;
     }
 
     /** Der Reiter wird geschlossen: Was noch unterwegs ist, gilt nicht mehr, und was spielt, hört auf. */

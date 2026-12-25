@@ -1,0 +1,79 @@
+MediaDB_Studio · E2 Check – Modul Suche gegen PDBORCL
+Lauf 25.12.2026 05:37:52 · Java 21.0.8 · MediaDB_Studio 0.10.0 (Stufe E2)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema, Indizes, VLC
+  ok      mdb_info.version (E2 braucht keinen Nachtrag) – 0.5.0
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – E1-1
+  ok      die vier gemeinsamen Einstellungen der Suche – 4
+  info    Indizes vor dem Lauf: ERKLAERVIDEO MEDIEN INDEXED · ERKLAERVIDEO MARKEN INDEXED
+  ok      VLC steht bereit – VLC 3.0.23 Vetinari aus C:\Program Files\VideoLAN\VLC
+  ok      der Ordner der Quelle MEDIEN ist von hier aus zu erreichen (Studio und Datenbank auf einem Rechner) – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+
+== 2 Eigene Mediatabelle: Film mit Marken, Bild, Spalte „Ort“
+  info    Mediatabelle mit ihren beiden Text-Indizes angelegt in 604 ms
+  ok      angelegt: ein Film (3349 KB, zehn Sekunden) mit Plakat und der Textdatei e2check_film.txt – drei Kapitel, zwei Zeilen gesprochener Text – und ein Bild – 2 Fassungen · 3 Kapitel · 2 Zeilen Text
+  ok      beide Indizes sind bereit, nichts ausstehend, kein Fehler – MARKEN INDEXED 0 0 · MEDIEN INDEXED 0 0
+
+== 3 Das Modul an der Datenbank
+  ok      beim Verbinden stellt das Modul keine Anweisung – 0
+  ok      der Stand führt E2CHECK mit beiden Indizes als bereit – ERKLAERVIDEO |   Medien: bereit |   Marken: bereit | E2CHECK |   Medien: bereit |   Marken: bereit
+  ok      eine Pille je angelegter Mediatabelle – Alle Mediatabellen, Erklärvideos, E2 Check · *
+  info    MEDIADB@PDBORCL · 21.3.0.0.0 · 2 Mediatabellen durchsuchbar
+  ok      „Hafen“ über alle Mediatabellen: in E2CHECK beide Medien, der Film mit dem Kapitel bei 0:04 und dem Satz bei 0:06 – [e2check_bild, e2check_film K4000 T6000]
+  ok      die Pille von E2CHECK zählt zwei Treffer – Alle Mediatabellen 12, Erklärvideos 10, E2 Check 2 · *
+  info    MEDIADB@PDBORCL · 21.3.0.0.0 · „Hafen“: 12 Medien, 11 Stellen · 439 ms
+            | VIDEOS_CTX/E04 · Dokumente · 78 · 2 Stellen · stehen ganz und in Teilen darin: HAFENORDNUNG, HAFEN, ORDNUNG. 4. Oben ein Suchwort … zeigt die Wörter im Inde …
+            | e2check_film · Rundfahrt durch den Hafen von Lübeck · 78 · 2 Stellen · e2check_film Rundfahrt durch den Hafen von Lübeck Hafen, Schiff, Trave Lübeck e2check_film … Lübeck 0:00 Ableg …
+            | VIDEOS_CTX/E02 · Suchen im Query-Labor · 78 · 1 Stellen · leuchtturm AND (insel OR hafen). 3. Mit Strg+Eingabe ausführen … und dazu eine Insel oder ein Hafen. 0:17 Strg …
+            | VIDEOS_CTX/E05 · Preferences · 77 · 0 Stellen · Stoppliste). Die Kopie und die Bausteine mit HAFEN_ wurden für das Video nicht
+  ok      die Treffer bekommen ihr Vorschaubild: der Film sein Plakat, das Bild sich selbst – 12 Bilder
+  info    Bild: docs/pruefung/e2_check_suche.png
+  ok      Pille E2CHECK: nur ihre Treffer, und bei den Bereichen kommt die eigene Spalte „Ort“ dazu – 2 Treffer · Alles, Titel, Schlagworte, Kurzbeschreibung, Kapitel, Gesprochener Text, Schritte, Kopfzeilen, Ort · *
+  ok      Bereich „Ort“ sucht sofort neu: „Hafen“ steht in keinem Ort – []
+  ok      „Kiel“ im Bereich „Ort“: das Bild – [e2check_bild]
+  ok      „Speicher“ im Bereich „Gesprochener Text“: der Film, mit dem Satz bei 0:06 – [e2check_film T6000]
+  ok      „Speicher“ im Bereich „Titel“: nichts – und die Liste sagt es – [] · Nichts gefunden.
+  info    „Moewe luebeck“ (ein Wort je Medium, ohne Umlaute getippt): [] · MEDIADB@PDBORCL · 21.3.0.0.0 · „Moewe luebeck“: 0 Medien, 0 Stellen · 29 ms
+  ok      „Moewe“ findet das Schlagwort „Möwe“ – [e2check_bild]
+  ok      der Wortteil „Rundfahr“ findet „Rundfahrt“ – [e2check_film]
+  ok      „Hafen -Möwen“: der Hafen ohne die Möwen – [e2check_film K4000 T6000]
+  ok      Schalter „Oracle-Text-Ausdruck“, „Hafen NEAR Lübeck“: der Film – [e2check_film]
+  ok      ein kaputter Ausdruck: die Meldung von Oracle Text, die Treffer davor bleiben stehen – DRG-50901: Syntaxfehler bei Textabfrageparser in Zeile 1, Spalte 10 · [e2check_film]
+  ok      „Abgleichen“ mit der Pille E2CHECK: nur diese Mediatabelle – Abgleichen fertig: E2CHECK · 70 ms
+  ok      „Optimieren“ mit der Pille E2CHECK: nur diese Mediatabelle – Optimieren fertig: E2CHECK · 73 ms
+  ok      „Neu aufbauen“ mit der Pille E2CHECK: nur diese Mediatabelle – Neu aufbauen fertig: E2CHECK · 880 ms
+  ok      danach sind beide Indizes bereit, nichts ausstehend, kein Fehler – MARKEN INDEXED 0 0 · MEDIEN INDEXED 0 0
+  ok      und die Suche findet wie zuvor – [e2check_bild, e2check_film K4000 T6000]
+
+== 4 Der Sprung in den Betrachter und in die Bibliothek
+  ok      „In der Bibliothek zeigen“ nennt Mediatabelle und Medium – [zeigen E2CHECK 2]
+  ok      das Modul Bibliothek wechselt dorthin und wählt das Medium – E2CHECK · e2check_bild
+  ok      der Film steht in der Liste, mit beiden Marken – 0 · 1 · 0
+  ok      Klick auf den Satz bei 0:06: Das Modul liest das Medium und öffnet es an dieser Stelle – [öffnen E2CHECK e2check_film 6000]
+  ok      der Betrachter öffnet den Film und spielt ab 0:06 – SPIELT bei 6004 ms nach 204 ms · „Geöffnet bei 0:06 – gelesen wird stückweise aus der Datenbank, ohne Zwischendatei.“
+  ok      und die Wiedergabe läuft von dort weiter – 6413 ms
+  ok      Klick auf das Kapitel bei 0:04: derselbe Reiter springt dorthin und spielt weiter – SPIELT bei 4023 ms nach 0 ms · „Gesprungen zu 0:04.“
+
+== 5 Die Probedaten: ERKLAERVIDEO
+  ok      „Thesaurus“ über alle Mediatabellen findet Erklärvideos – 4 Medien · 179 ms · MEDIADB@PDBORCL · 21.3.0.0.0 · „Thesaurus“: 4 Medien, 5 Stellen · 137 ms
+  info    Pillen: Alle Mediatabellen 4, Erklärvideos 4, E2 Check 0 · *
+            | VIDEOS_CTX/E06 · Thesaurus · 89 · 2 Stellen · VIDEOS_CTX/E06 Thesaurus Oracle Text, CTX_THES, Thesaurus, Oberbegriff, Unterbegriff … Studio - Erklärvideos 2 …
+            | VIDEOS_CTX/E01 · Rundgang · 80 · 1 Stellen · Query-Labor, Dokumente, Thesaurus, Klassifikation, Textanalyse … in einem Dokument gefunden hat. „Thesaurus“:  …
+            | VIDEOS_CTX/E02 · Suchen im Query-Labor · 78 · 1 Stellen · stehen, oder fragen den Thesaurus. 0:46 Explain zeigt als Baum, wie Oracle … Index anlegen E04 Dokumente E06 T …
+            | VIDEOS_CTX/E05 · Preferences · 77 · 1 Stellen · Bausteinen! Im nächsten Video geht es um den Thesaurus. E03 Index anlegen E04
+  info    Vorschaubilder: 4 von 4 Treffern (geholt werden höchstens 20)
+  ok      Klick auf die erste Marke des ersten Treffers mit Marke öffnet das Medium an ihrer Stelle – [öffnen ERKLAERVIDEO VIDEOS_CTX/E06 1000]
+  ok      der Film der Probedaten (BFILE) spielt ab 0:01 – SPIELT bei 1010 ms nach 96 ms · „Geöffnet bei 0:01 – gelesen wird stückweise über die Datenbank aus VIDEOS_CTX, ohne Zwischendatei.“
+  ok      und die Wiedergabe läuft von dort weiter – 1414 ms
+
+== 6 Nichts geblieben
+  ok      kein Abspieler ist mehr offen – 0
+  ok      von E2CHECK ist nichts übrig – auch kein Index und keine Tabelle von Oracle Text – 0
+  ok      Mediatabellen, Spalten, Objekte und Text-Indizes vorher = nachher – 1 Mediatabellen, 4 Spalten, 105 Objekte, 2 Text-Indizes, 0 im Papierkorb
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
+  ok      die Indizes von ERKLAERVIDEO hat die Pflege des Laufs nicht angefasst – MARKEN INDEXED 0 0 · MEDIEN INDEXED 0 0
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+46 bestanden, 0 fehlgeschlagen, 9 Hinweise · 18386 ms

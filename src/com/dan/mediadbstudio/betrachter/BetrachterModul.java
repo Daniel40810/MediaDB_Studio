@@ -212,6 +212,7 @@ public final class BetrachterModul implements Modul {
         for (Reiter r : offen) {
             if (r.zeigt(tabelle.name(), m.id())) {
                 leiste.setSelectedComponent(r);
+                r.merkeStelle(null);
                 boolean anders = r.setzeMedium(m);
                 if (r.film() != null) {
                     // die Marken können sich geändert haben, auch wenn die Fassung dieselbe ist
@@ -250,6 +251,32 @@ public final class BetrachterModul implements Modul {
         leiste.setSelectedIndex(i);
         karten.show(mitte, REITERKARTE);
         laden(r);
+    }
+
+    /**
+     * Öffnet ein Medium an einer Stelle (seit E2, für die Treffer der Suche): Film und Ton beginnen dort zu spielen.
+     * Ist das Medium schon offen und geladen, springt die Wiedergabe hin; sonst merkt sich der Reiter die Stelle, bis
+     * die Wiedergabe steht. Bei Bild und Dokument bleibt die Stelle ohne Wirkung.
+     *
+     * @param abMs die Stelle in Millisekunden
+     */
+    public void oeffnen(Mediatabelle tabelle, Medium m, Fassung fassung, long abMs) {
+        oeffnen(tabelle, m, fassung);
+        if (tabelle == null || m == null) {
+            return;
+        }
+        for (Reiter r : offen) {
+            if (r.zeigt(tabelle.name(), m.id())) {
+                FilmAnsicht v = r.film();
+                if (v != null && !v.geschlossen()) {
+                    v.zurStelle(Math.max(0, abMs));
+                    r.melde("Gesprungen zu " + Transportleiste.zeittext(Math.max(0, abMs)) + ".", false);
+                } else {
+                    r.merkeStelle(Math.max(0, abMs));
+                }
+                return;
+            }
+        }
     }
 
     /** Schließt den vorderen Reiter (Strg+W). */
@@ -466,7 +493,7 @@ public final class BetrachterModul implements Modul {
 
     /** Abspieler und Quelle stehen (auf dem EDT): die Ansicht zeigen und laden – noch ohne zu spielen. */
     private void zeigeFilm(Reiter r, int lauf, Fassung f, Darstellung d, Abspieler a, Medienquelle q,
-            FilmAnsicht.Uebernahme u) {
+            FilmAnsicht.Uebernahme wechsel) {
         if (r.lauf() != lauf || !offen.contains(r)) {
             unterwegs.decrementAndGet();
             // inzwischen überholt: freigeben, nicht auf dem EDT
@@ -478,6 +505,9 @@ public final class BetrachterModul implements Modul {
             });
             return;
         }
+        // eine gemerkte Stelle (Treffer der Suche) geht vor: dort beginnt die Wiedergabe
+        Long hin = r.nimmStelle();
+        FilmAnsicht.Uebernahme u = hin == null ? wechsel : new FilmAnsicht.Uebernahme(hin, true, 1f);
         FilmAnsicht v = new FilmAnsicht(a, d == Darstellung.TON, r.titel(), Inhaltsdienst.name(f)
                 + (f.bytes() == null ? "" : " · " + MedienDienst.groesse(f.bytes())));
         v.beiMeldung(r::melde);
@@ -486,7 +516,8 @@ public final class BetrachterModul implements Modul {
         r.zeige(v);
         plakat(r, v);
         v.lade(q, u);
-        r.melde((u == null ? "Wiedergabe über VLC" : "Fassung gewechselt bei " + Transportleiste.zeittext(u.zeitMs()))
+        r.melde((u == null ? "Wiedergabe über VLC" : (hin != null ? "Geöffnet bei " : "Fassung gewechselt bei ")
+                + Transportleiste.zeittext(u.zeitMs()))
                 + (q instanceof Medienquelle.Adresse ? " – die Adresse ruft VLC selbst ab." : " – gelesen wird stückweise "
                 + herkunft(f) + ", ohne Zwischendatei."));
         // erst jetzt: Das Holen des Plakats ist schon unterwegs

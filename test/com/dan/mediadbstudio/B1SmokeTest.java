@@ -612,7 +612,7 @@ public final class B1SmokeTest {
         p.gleich("Abschnitte der Modulleiste", Arrays.asList(Hauptfenster.ABSCHNITT_STUDIO),
                 h.modulleiste().abschnitte());
         long geplant = h.module().stream().filter(Modul::geplant).count();
-        p.pruefe("Start, Mediatabellen, Bibliothek und Betrachter gebaut, drei geplant", geplant == 3
+        p.pruefe("Start, Mediatabellen, Bibliothek, Betrachter und Suche gebaut, zwei geplant", geplant == 2
                 && !h.modul("tabellen").geplant() && !h.modul("bibliothek").geplant() && !h.modul("betrachter").geplant()
                 && !h.modul("start").geplant(), geplant + " geplant");
 
@@ -627,8 +627,8 @@ public final class B1SmokeTest {
         p.gleich("Karte Medien ohne Verbindung", "–", start.karte("Medien").angezeigt());
         p.gleich("Umgebungscheck: Datenbank offen", Ampel.OFFEN, punkt(start.ampeln().punkte(), "Datenbank"));
         p.pruefe("Unterzeile: nicht verbunden", start.unterzeile().startsWith("Nicht verbunden"), start.unterzeile());
-        p.pruefe("sechs Kacheln, drei geplant", start.kacheln().size() == 6
-                && start.kacheln().stream().filter(Kachel::geplant).count() == 3, null);
+        p.pruefe("sechs Kacheln, zwei geplant", start.kacheln().size() == 6
+                && start.kacheln().stream().filter(Kachel::geplant).count() == 2, null);
         p.pruefe("Statuszeile: erwartetes Schema, nicht verbunden", h.statuszeile().schema().contains(Version.SCHEMA_ERWARTET + " erwartet")
                 && h.statuszeile().sitzung().isEmpty(), h.statuszeile().schema());
 

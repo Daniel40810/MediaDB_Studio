@@ -311,8 +311,11 @@ public final class FilmAnsicht extends JPanel {
         }
     }
 
-    /** Ein Klick in die Liste der Sprungmarken: dorthin springen – und vor dem Start gleich spielen. */
-    private void zurStelle(long ms) {
+    /**
+     * Ein Klick in die Liste der Sprungmarken oder auf einen Treffer der Suche: dorthin springen – und vor dem
+     * Start gleich spielen.
+     */
+    public void zurStelle(long ms) {
         Zustand z = abspieler.zustand();
         springe(ms);
         if (z == Zustand.BEREIT || z == Zustand.GESTOPPT || z == Zustand.ENDE) {

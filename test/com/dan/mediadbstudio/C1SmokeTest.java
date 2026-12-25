@@ -145,8 +145,8 @@ public final class C1SmokeTest {
         Hauptfenster h = hf[0];
         p.pruefe("Modul Bibliothek ist gebaut, nicht mehr geplant", !h.modul("bibliothek").geplant(),
                 h.modul("bibliothek").getClass().getSimpleName());
-        p.gleich("noch drei Module geplant (seit D1 ist der Betrachter gebaut)", 3L, h.module().stream().filter(Modul::geplant).count());
-        p.pruefe("Version des Studios: mindestens 0.3.0", Version.STUDIO.compareTo("0.3.0") >= 0, Version.STUDIO + " · "
+        p.gleich("noch zwei Module geplant (seit E2 ist die Suche gebaut)", 2L, h.module().stream().filter(Modul::geplant).count());
+        p.pruefe("Version des Studios: mindestens 0.3.0", Version.mindestens("0.3.0"), Version.STUDIO + " · "
                 + Version.STUFE);
 
         SQLException[] fehler = new SQLException[1];

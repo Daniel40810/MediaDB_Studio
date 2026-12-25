@@ -38,6 +38,12 @@ public final class D1Bibliothek {
         ((BibliothekModul) bibliothek).ansehen();
     }
 
+    /** Die Kennung des Mediums, das die Bibliothek gerade zeigt (seit E2), oder {@code null}. */
+    public static String gewaehlt(Modul bibliothek) {
+        Medium m = ((BibliothekModul) bibliothek).medium();
+        return m == null ? null : m.kennung();
+    }
+
     /** Hat das Modul Bibliothek alles gelesen, auch das Vorschaubild? */
     public static boolean fertig(Modul bibliothek) {
         BibliothekModul m = (BibliothekModul) bibliothek;
@@ -71,6 +77,35 @@ public final class D1Bibliothek {
         String aus = m[0].medium() == null ? "kein Medium" : m[0].medium().kennung() + " · " + (v == null
                 ? String.valueOf(m[0].vorschau.hinweis()) : v.getWidth() + " × " + v.getHeight() + " · "
                 + m[0].vorschau.fassung().bezeichnung());
+        SwingUtilities.invokeAndWait(() -> {
+            m[0].sitzungGeaendert(null);
+            fenster[0].dispose();
+        });
+        return aus;
+    }
+
+    /**
+     * „In der Bibliothek zeigen“ an der echten Datenbank (seit E2): Das Modul Bibliothek wechselt zur Mediatabelle
+     * und wählt das Medium; genannt wird dessen Kennung, {@code null} ohne Bildschirm.
+     */
+    public static String zeigeAmSchema(Sitzung s, String tabelle, long mediumId) throws Exception {
+        if (GraphicsEnvironment.isHeadless()) {
+            return null;
+        }
+        BibliothekModul[] m = new BibliothekModul[1];
+        JFrame[] fenster = new JFrame[1];
+        SwingUtilities.invokeAndWait(() -> {
+            m[0] = new BibliothekModul();
+            m[0].sitzungGeaendert(s);
+            fenster[0] = rahmen(m[0].ansicht(), 1600, 860);
+        });
+        warte(() -> m[0].ladungen() > 0 && !m[0].laedt(), 30000);
+        int l = m[0].ladungen();
+        SwingUtilities.invokeAndWait(() -> m[0].zeige(tabelle, mediumId));
+        warte(() -> m[0].ladungen() > l && m[0].medium() != null && m[0].medium().id() == mediumId && !m[0].laedt(),
+                30000);
+        String aus = (m[0].tabelle() == null ? "–" : m[0].tabelle()) + " · " + (m[0].medium() == null ? "kein Medium"
+                : m[0].medium().kennung());
         SwingUtilities.invokeAndWait(() -> {
             m[0].sitzungGeaendert(null);
             fenster[0].dispose();

@@ -261,7 +261,7 @@ public final class E1SmokeTest {
 
     private static void skripte(Pruefer p) throws Exception {
         p.abschnitt("4 Versionen und Skripte");
-        p.gleich("Studio und Schema", "0.9.0 · E1 · 0.5.0 · E1-1", Version.STUDIO + " · " + Version.STUFE + " · "
+        p.gleich("Studio ab 0.9.0, Schema", "true · 0.5.0 · E1-1", Version.mindestens("0.9.0") + " · "
                 + Version.SCHEMA_ERWARTET + " · " + Version.SCHEMA_STAND);
         File db = new File("db");
         if (!db.isDirectory()) {

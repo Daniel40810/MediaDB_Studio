@@ -13,6 +13,7 @@ import com.dan.mediadbstudio.dock.Zone;
 import com.dan.mediadbstudio.betrachter.BetrachterModul;
 import com.dan.mediadbstudio.betrachter.wiedergabe.Datenbankstrom;
 import com.dan.mediadbstudio.bibliothek.BibliothekModul;
+import com.dan.mediadbstudio.suche.SucheModul;
 import com.dan.mediadbstudio.modul.GeplantesModul;
 import com.dan.mediadbstudio.modul.Modul;
 import com.dan.mediadbstudio.modul.Modulkatalog;
@@ -134,6 +135,26 @@ public final class Hauptfenster {
             // Film und Ton liest der Abspieler über eine zweite Verbindung je Reiter (seit D2)
             betrachter.stromzugangSetzen((tabelle, fassung) -> Datenbankstrom.oeffnen(verbindungen.nebenverbindung(
                     Verbindungen.PROGRAMM_WIEDERGABE, "die Wiedergabe"), tabelle, fassung));
+        }
+        // Ein Treffer der Suche öffnet das Medium im Betrachter, auf Wunsch an einer Stelle, oder zeigt es in der
+        // Bibliothek (seit E2)
+        if (module.get("suche") instanceof SucheModul suche) {
+            if (module.get("betrachter") instanceof BetrachterModul betrachter) {
+                suche.beiOeffnen((tabelle, medium, abMs) -> {
+                    modulOeffnen(betrachter.kennung());
+                    if (abMs == null) {
+                        betrachter.oeffnen(tabelle, medium, null);
+                    } else {
+                        betrachter.oeffnen(tabelle, medium, null, abMs);
+                    }
+                });
+            }
+            if (module.get("bibliothek") instanceof BibliothekModul bibliothek) {
+                suche.beiZeigen((tabelle, mediumId) -> {
+                    modulOeffnen(bibliothek.kennung());
+                    bibliothek.zeige(tabelle, mediumId);
+                });
+            }
         }
         start.beiGeladen(this::uebersichtGeladen);
         befehleAnlegen();
@@ -384,6 +405,8 @@ public final class Hauptfenster {
                 return new BibliothekModul();
             case "betrachter":
                 return new BetrachterModul();
+            case "suche":
+                return new SucheModul();
             default:
                 return new GeplantesModul(e);
         }

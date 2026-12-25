@@ -325,6 +325,48 @@ public final class BibliothekModul implements Modul {
         return null;
     }
 
+    /**
+     * Das kleine Vorschaubild eines Mediums (seit E2 auch für die Treffer der Suche); auf dem Faden der Sitzung.
+     *
+     * @return {@code null}, wenn das Medium keine Fassung hat, die sich als Bild zeigen lässt
+     */
+    public static BufferedImage vorschauBild(com.dan.mediadbstudio.verbindung.Abfrage a, Mediatabelle tabelle,
+            Medium m) throws java.sql.SQLException, java.io.IOException {
+        Fassung f = vorschauFassung(m);
+        if (f == null || tabelle == null) {
+            return null;
+        }
+        Inhaltsdienst.Inhalt i = Inhaltsdienst.lesen(a, tabelle.name(), f, VORSCHAU_BIS, null);
+        if (i == null || i.daten() == null) {
+            return null;
+        }
+        Bildleser.Ergebnis e = Bildleser.lesen(i.daten(), Inhaltsdienst.name(f));
+        return e.daten() == null ? null : Vorschaubild.klein(e.daten().erstes().anzeige());
+    }
+
+    /**
+     * Zeigt ein Medium in seiner Mediatabelle (seit E2, „In der Bibliothek zeigen“): wechselt die Mediatabelle,
+     * leert die Suche und blättert auf die Seite, auf der das Medium steht.
+     */
+    public void zeige(String tabellenname, long mediumId) {
+        if (tabellenname == null || sitzung == null) {
+            return;
+        }
+        tabelle = tabellenname.toUpperCase(java.util.Locale.ROOT);
+        suche = "";
+        stelltEin = true;
+        try {
+            suchfeld.setText("");
+        } finally {
+            stelltEin = false;
+        }
+        seitenNummer = 0;
+        gewaehlt = mediumId;
+        medium = null;
+        zeige = mediumId;
+        aktualisieren();
+    }
+
     private void ladeVorschau() {
         Medium m = medium;
         Fassung f = vorschauFassung(m);
