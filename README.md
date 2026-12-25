@@ -11,6 +11,7 @@ Plan, Entscheidungen und Stand: [docs/KONZEPT.md](docs/KONZEPT.md). Was jede Stu
 | Java 21 | das Studio und die Prüfklassen |
 | NetBeans mit Ant | Bauen, Starten, „Run File“ für die Prüfklassen |
 | Oracle 21c, Schema MEDIADB | angelegt mit den Skripten unter `db/` (`einmalig_als_sys.sql`, `install.sql`, `laden.sql`) |
+| ORDX in der Datenbank | liest Format, Maße und Dauer eingelagerter und verwiesener Fassungen; fehlt es, liest das Studio selbst |
 | VLC, 64 Bit | Wiedergabe von Film und Ton im Betrachter; das Studio nutzt das installierte VLC und bringt keines mit |
 
 ## Bibliotheken
@@ -21,7 +22,7 @@ Alle Bibliotheken liegen in `lib/` und stehen in `nbproject/project.properties` 
 |---|---|---|
 | `FStyle.jar`, `Steuerhaus.jar` | ja | Oberfläche |
 | `ojdbc11.jar` | ja | Verbindung zu Oracle |
-| `ORDX_Engine.jar` | ja | Leser für Dokumente und PDF im Betrachter |
+| `ORDX_Engine.jar` | ja | Leser für Dokumente und PDF im Betrachter; liest die Eigenschaften von Fassungen, die die Datenbank nicht lesen kann (Adressen) |
 | `jna-5.15.0.jar`, `jna-platform-5.12.0.jar` | ja | Zugang zu VLC (von vlcj gebraucht) |
 | `vlcj-4.7.3.jar`, `vlcj-natives-4.7.0.jar` | **nein** | Wiedergabe über VLC |
 

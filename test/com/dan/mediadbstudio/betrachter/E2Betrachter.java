@@ -117,6 +117,12 @@ public final class E2Betrachter {
         return zeit;
     }
 
+    /** Die Zeile unter dem Titel des vorderen Reiters – seit E3 mit den Eigenschaften der Fassung. */
+    public static String kopfzeile(Modul b) {
+        Reiter r = ((BetrachterModul) b).vorn();
+        return r == null ? null : r.kopfzeile();
+    }
+
     /** Das Medium im vorderen Reiter, oder {@code null}. */
     public static Medium medium(Modul b) {
         Reiter r = ((BetrachterModul) b).vorn();

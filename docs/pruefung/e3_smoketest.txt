@@ -1,0 +1,93 @@
+MediaDB_Studio · E3 SmokeTest – Eigenschaften der Fassungen, ohne Datenbank
+Lauf 25.12.2026 06:30:47 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
+
+== 1 Die Antwort von ORDX lesbar machen
+  ok      ein Film in einer Zeile – 1920 × 1080 · 1:03 · MP4
+  ok      ein Film als Zeilen für das Detailblatt – Format: Film · MP4 · video/mp4 | Bild: 1920 × 1080 Punkte · 30 Bilder/s · avc1 · 24 Bit | Dauer: 1:03 · 1.239 kbit/s | Ton: MP4A · 48 kHz · 2 Kanäle · 16 Bit | Metadaten: MP4-ILST
+  ok      Werte einzeln: ok, Art, Breite, Höhe, Dauer – true · VIDEO · 1920 · 1080 · 63034
+  ok      ein Film ohne Ton sagt es – Format: Film · MP4 · video/mp4 | Bild: 1920 × 1080 Punkte · 30 Bilder/s · avc1 · 24 Bit | Dauer: 1:03 · 1.239 kbit/s | Ton: ohne Ton | Metadaten: MP4-ILST
+  ok      ein Bild – 640 × 360 · JFIF || Format: Bild · JFIF · image/jpeg | Bild: 640 × 360 Punkte · JPEG · 24BITRGB
+  ok      ein Ton – 0:03 · WAVE || Format: Ton · WAVE · audio/x-wav | Dauer: 0:03 | Ton: MS_PCM · 44,1 kHz · 1 Kanal · 16 Bit
+  ok      was ORDX nicht lesen kann: „nicht lesbar“ mit dem Grund – false · nicht lesbar · Nicht lesbar: ORDX-0103: Format MP3 erkannt, wird von ORDX nicht unterstuetzt | Erkannt als: MP3
+  ok      nichts gelesen: leer, kein Hinweis, keine Zeilen – true · „“ · null · 0
+  ok      kein JSON: wirft nicht und sagt es – Die Eigenschaften sind kein JSON: Name erwartet an Stelle 16
+  ok      Sonderzeichen im Text – Pfad C:\medien\"a" ä
+
+  ok      Dauer lesbar, gerundet wie in der Bibliothek – 0:59 · 1:00 · 1:02:03
+  ok      eine Warnung ist gelesen: Die Werte gelten, der Befund steht dabei – true · WARNUNG · 640 × 360 · PNGF · Befunde: Dateiendung .jpg passt nicht zum Inhalt (PNGF)
+  ok      die Engine im Studio liest ein PNG – true · BILD · 640 × 360 · PNGF
+  ok      und einen Film (AVI, zwei Sekunden) – true · VIDEO · 320 × 180 · 0:02 · AVI
+  ok      Bytes ohne erkennbares Format: nicht lesbar, mit Grund – ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein Text
+
+== 2 Der Dienst gegen den Stellvertreter
+  ok      ORDX in der Datenbank – 1.0.0
+  ok      ein Medium kommt mit den Eigenschaften seiner Fassungen; die Adresse hat noch keine – Original: 1920 × 1080 · 1:01 · MP4 | Ohne Stimme: 1920 × 1080 · 1:01 · MP4 | Standbild: 640 × 360 · JFIF | Standbild im Netz: –
+  ok      wer gelesen hat und wann – 25.12.2026 06:30 · ORDX in der Datenbank
+  ok      eine einzelne Fassung nach ihrer Nummer – Standbild im Netz · URL
+  ok      eine verwiesene Fassung liest die Datenbank – GELESEN
+  ok      über mdb_eigenschaften.lies, abgeschlossen mit COMMIT, ohne die Datei ins Studio zu holen – 2 Anweisungen
+  ok      eine Adresse liest das Studio: abrufen, mit der Engine lesen, ablegen – GELESEN
+  ok      abgelegt ist die Antwort der Engine, als vom Studio gelesen – 640 × 360 · PNGF · STUDIO
+  ok      eine Adresse, die nicht antwortet: nicht lesbar – und der Grund steht an der Fassung – NICHT_LESBAR · true
+  info    Grund: Die Adresse ließ sich nicht abrufen: Die Adresse antwortet mit HTTP 404 Not Found.
+  ok      Nachlesen: Die Datenbank hat nichts zu tun, dem Studio bleibt die Adresse, die nicht antwortet – 0 · 0 · 1
+  info    0 Fassungen gelesen (0 von ORDX in der Datenbank, 0 vom Studio), 1 nicht lesbar · 18 ms
+  ok      Nachlesen mit „alle“: 120 liest die Datenbank, zwei Adressen das Studio – eine davon nicht lesbar – 120 · 1 · 1
+  ok      der Melder hört beim Teil im Studio mit – [0/2 e01_ctx_rundgang.jpg, 1/2 fehlt.png, 2/2 ]
+  info    121 Fassungen gelesen (120 von ORDX in der Datenbank, 1 vom Studio), 1 nicht lesbar · 26 ms
+  ok      was einem Medium noch fehlt: Der Stellvertreter nennt von sich aus nichts – 0
+  ok      nennt er es, liest der Dienst genau das – 1
+  ok      Suche mit Filter: die Art am Medium, Dauer, Bildgröße und Format an einer gelesenen Fassung – FROM (SELECT m.medium_id, m.kennung, m.titel, m.art, SCORE(1) AS bewertung FROM ERKLAERVIDEO m WHERE CONTAINS(m.kennung, ?, 1) > 0 AND m.art = ? AND EXISTS (SELECT 1 FROM erklaervideo_fassung f WHERE f.medium_id = m.medium_id AND JSON_VALUE(f.eigenschaften, '$.status') IN ('OK', 'WARNUNG') AND JSON_VALUE(f.eigenschaften, '$.dauer_ms' RETURNING NUMBER) >= ? AND JSON_VALUE(f.eigenschaften, '$.dauer_ms' RETURNING NUMBER) < ? AND GREATEST(JSON_VALUE(f.eigenschaften, '$.breite' RETURNING NUMBER), JSON_VALUE(f.eigenschaften, '$.hoehe' RETURNING NUMBER)) >= ? AND LEAST(JSON_VALUE(f.eigenschaften, '$.breite' RETURNING NUMBER), JSON_VALUE(f.eigenschaften, '$.hoehe' RETURNING NUMBER)) >= ? AND JSON_VALUE(f.eigenschaften, '$.format') = ?) ORDER BY SCORE(1) DESC, m.kennung) t WHERE ROWNUM <= ?
+  ok      die Werte in der Reihenfolge der Fragezeichen – [ERKLAERVIDEO_SX, ${Hafen} OR %Hafen%, [[, ]],  … , <query><textquery grammar="CONTEXT"><progression><seq>{Hafen}</seq><seq>${Hafen}</seq><seq>?{Hafen}</seq><seq>%Hafen%</seq></progression></textquery><score datatype="INTEGER"/></query>, FILM, 60000, 300000, 1920, 1080, MP4, 100]
+  ok      ohne Filter ist die Abfrage die von E1 – 7
+  ok      ohne Suchwort: die Medien, die der Filter durchlässt, nach Titel – Bewertung 0, kein Ausschnitt – [720, 100]
+  ok      die Eigenschaften der Hauptfassungen zu einer Liste von Medien – 2 · 1920 × 1080 · 1:07 · MP4
+  ok      die Formate für den Filter – [JFIF, MP4]
+  ok      ein leerer Filter filtert nicht
+
+== 3 Bibliothek: Blatt „Fassungen“
+  ok      das erste Medium ist gewählt – VIDEOS_CTX/E01
+  ok      Fassung „Original“: Format, Bild, Dauer, Ton, Metadaten – und wer gelesen hat – [Format: Film · MP4 · video/mp4, Bild: 1920 × 1080 Punkte · 30 Bilder/s · avc1 · 24 Bit, Dauer: 1:01 · 2.934 kbit/s, Ton: MP4A · 48 kHz · 2 Kanäle · 16 Bit, Metadaten: MP4-ILST, Gelesen: 25.12.2026 06:30 · ORDX in der Datenbank]
+  ok      Fassung „Ohne Stimme“: ohne Ton – [Format: Film · MP4 · video/mp4, Bild: 1920 × 1080 Punkte · 30 Bilder/s · avc1 · 24 Bit, Dauer: 1:01 · 2.934 kbit/s, Ton: ohne Ton, Metadaten: MP4-ILST, Gelesen: 25.12.2026 06:30 · ORDX in der Datenbank]
+  ok      die Adresse: noch nicht gelesen; beide Schalter sind frei – [Eigenschaften: noch nicht gelesen – „Eigenschaften lesen“ holt sie] · lesen alle
+  ok      „Eigenschaften lesen“: Das Studio ruft die Adresse ab, und das Blatt zeigt, was es fand – [Format: Bild · PNGF · image/png, Bild: 640 × 360 Punkte · DEFLATE · 32BITRGBA, Befunde: Dateiendung .jpg passt nicht zum Inhalt (PNGF), Gelesen: 25.12.2026 07:01 · das Studio, mit der Engine von ORDX]
+  ok      die Meldung sagt es; abgelegt wurde für diese Fassung – Eigenschaften der Fassung „Standbild im Netz“ gelesen.
+  info    Bild: docs/pruefung/e3_bibliothek.png
+  ok      „Eigenschaften lesen“ an einer eingelagerten Fassung: Das liest die Datenbank – Eigenschaften der Fassung „Standbild“ gelesen.
+  ok      „Alle nachlesen“: ruft mdb_eigenschaften.nachlesen für die Mediatabelle und meldet das Ergebnis – ERKLAERVIDEO: Es gab nichts nachzulesen: Jede Fassung hat ihre Eigenschaften.
+
+== 4 Suche: Filter nach Art, Dauer, Bildgröße und Format
+  ok      vier Pillen, keine filtert; „Filter aufheben“ ist nicht zu sehen – Art: alle | Dauer: beliebig | Bildgröße: beliebig | Format: alle · false
+  ok      das Format bietet an, was in den Fassungen vorkommt – [alle, JFIF, MP4]
+  ok      Art, Dauer und Bildgröße – [alle, Film, Bild, Ton, Dokument, Sonstiges] · [beliebig, unter 1 Minute, 1 bis 5 Minuten, ab 5 Minuten] · [beliebig, kleiner als HD, ab HD (1280 × 720), ab Full HD (1920 × 1080), ab 4K (3840 × 2160)]
+  ok      „Art: Film“ ohne Suchwort: sucht sofort, zeigt die Medien nach Titel, ohne Bewertung – VIDEOS_GEOTIFF/E05 0 | VIDEOS_CTX/E01 0 | VIDEOS_CTX/E05 0
+  ok      gefragt wurde ohne Text-Index, mit der Art als einziger Bedingung – [FILM, 100]
+  ok      am Treffer steht, was ORDX über die Hauptfassung weiß – 1920 × 1080 · 1:20 · MP4
+  ok      die Unterzeile nennt den Filter; „Filter aufheben“ ist da – MEDIADB@PDBORCL · 21.3.0.0.0 · Filter Film: 3 Medien · 15 ms
+  ok      dazu „ab Full HD“ und „1 bis 5 Minuten“: jede Wahl sucht neu, die Werte in ihrer Reihenfolge – [FILM, 60000, 300000, 1920, 1080, 100]
+  info    Bild: docs/pruefung/e3_suche.png
+  ok      mit Suchwort und Filter: Volltext und Filter in einer Abfrage; der Treffer hat Bewertung, Stelle und Eigenschaften – VIDEOS_CTX/E05 89 K8000 · 1920 × 1080 · 1:07 · MP4
+  ok      die Unterzeile nennt Wort und Filter – MEDIADB@PDBORCL · 21.3.0.0.0 · „Thesaurus“ · Filter Film · 1 bis 5 Minuten · ab Full HD (1920 × 1080): 1 Medium, 1 Stelle · 6 ms
+  ok      „Filter aufheben“ mit Suchwort: sucht neu, jetzt ohne Filter – Art: alle | Dauer: beliebig | Bildgröße: beliebig | Format: alle
+  ok      Format „JFIF“ ohne Suchwort: der Filter allein – MEDIADB@PDBORCL · 21.3.0.0.0 · Filter JFIF: 3 Medien · 6 ms
+  ok      „Filter aufheben“ ohne Suchwort: die Liste ist leer, gefragt wird nichts – – · 0
+
+== 5 Betrachter: die Kopfzeile
+  ok      die Zeile unter dem Titel nennt Maße, Dauer und Format der Fassung – ERKLAERVIDEO · VIDEOS_CTX/E01 · Fassung „Original“ (Hauptfassung) · Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · video/mp4 · 16,1 MB · 1920 × 1080 · 1:01 · MP4
+  ok      neu gelesene Eigenschaften sind kein anderer Inhalt: Der Film wird nicht neu geladen – 1 Abspieler · ERKLAERVIDEO · VIDEOS_CTX/E01 · Fassung „Original“ (Hauptfassung) · Verweis: VIDEOS_CTX / e01_ctx_rundgang.mp4 · video/mp4 · 16,1 MB · 1280 × 720 · 1:01 · MP4
+
+== 6 Versionen und Skripte
+  ok      Studio ab 0.11.0, Schema ab 0.5.1 – 0.11.0 · 0.5.1 · E3-1
+  ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
+  ok      db/install.sql: jede der 29 aufgerufenen Dateien ist da – []
+  ok      db/nachtrag_0.5.1.sql: jede der 8 aufgerufenen Dateien ist da – []
+  ok      Installation und Nachtrag übersetzen MDB_EIGENSCHAFTEN vor Generator, Lader und MDB_MEDIEN
+  ok      der Nachtrag rüstet erst nach, liest dann nach und schließt je Mediatabelle ab
+  ok      MDB_EIGENSCHAFTEN ruft ORDX dynamisch (übersetzt auch ohne ORDX) und liest mit „tiefe=struktur“
+  ok      der Generator: drei Spalten, Prüfbedingung IS JSON, Sicht mit den Werten als Spalten, nachruesten
+  ok      der Trigger der Fassungen lässt geaendert_am, wenn nur Eigenschaften geschrieben werden
+  ok      Lader und MDB_MEDIEN lesen, sobald eine Fassung entsteht oder ihr Inhalt wechselt – 4 · 2
+  ok      die überholten Nachträge verweisen auf 0.5.1 und ändern nichts
+  ok      die neuen Skripte sind reines ASCII mit Zeilenenden LF
+
+71 bestanden, 0 fehlgeschlagen, 5 Hinweise · 11823 ms

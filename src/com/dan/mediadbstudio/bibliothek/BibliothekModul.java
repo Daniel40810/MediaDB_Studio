@@ -8,6 +8,8 @@ import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ftable.FTable;
+import com.dan.mediadbstudio.eigenschaften.Eigenschaften;
+import com.dan.mediadbstudio.eigenschaften.EigenschaftenDienst;
 import com.dan.mediadbstudio.Version;
 import com.dan.mediadbstudio.betrachter.Inhaltsdienst;
 import com.dan.mediadbstudio.betrachter.bild.Bildleser;
@@ -30,6 +32,7 @@ import com.dan.mediadbstudio.oberflaeche.Rueckfrage;
 import com.dan.mediadbstudio.oberflaeche.Schalterleiste;
 import com.dan.mediadbstudio.oberflaeche.Stapel;
 import com.dan.mediadbstudio.oberflaeche.Suchfeld;
+import com.dan.mediadbstudio.oberflaeche.Umbruchleiste;
 import com.dan.mediadbstudio.oberflaeche.Textblatt;
 import com.dan.mediadbstudio.oberflaeche.Wahlknopf;
 import com.dan.mediadbstudio.protokoll.Protokoll;
@@ -104,6 +107,8 @@ public final class BibliothekModul implements Modul {
     final FButton fassungName = new FButton("Umbenennen …");
     final FButton fassungHaupt = new FButton("Zur Hauptfassung");
     final FButton fassungWeg = new FButton("Entfernen");
+    final FButton eigLesen = new FButton("Eigenschaften lesen");
+    final FButton eigAlle = new FButton("Alle nachlesen …");
     final Auswahlpille tabellenwahl = new Auswahlpille("Mediatabelle");
     final Suchfeld suchfeld = new Suchfeld("Kennung, Titel oder Schlagwort");
     private final JLabel bereich = new JLabel(" ");
@@ -915,6 +920,16 @@ public final class BibliothekModul implements Modul {
         l.add(Feld.mono("SHA-256", strich(f.sha256())));
         l.add(Feld.text("Angelegt am", strich(f.angelegt()) + (f.geaendert() == null ? "" : "  ·  geändert am "
                 + f.geaendert())));
+        // Eigenschaften (seit E3): was ORDX über die Datei herausgefunden hat
+        Eigenschaften e = f.eig();
+        if (e.leer()) {
+            l.add(Feld.text("Eigenschaften", "noch nicht gelesen – „Eigenschaften lesen“ holt sie"));
+        } else {
+            for (String[] z : e.zeilen()) {
+                l.add(Feld.text(z[0], strich(z[1])));
+            }
+            l.add(Feld.text("Gelesen", strich(f.gelesen())));
+        }
         fassungFelder.setzen(l);
     }
 
@@ -950,6 +965,8 @@ public final class BibliothekModul implements Modul {
         fassungName.setEnabled(frei && f != null && !verweisAusDatei);
         fassungHaupt.setEnabled(frei && f != null && !f.haupt() && !ausDatei);
         fassungWeg.setEnabled(frei && f != null && !verweisAusDatei && !(f.haupt() && m.fassungen().size() > 1));
+        eigLesen.setEnabled(frei && f != null);
+        eigAlle.setEnabled(frei && tabelle != null);
     }
 
     Fassung gewaehlteFassung() {
@@ -1019,7 +1036,55 @@ public final class BibliothekModul implements Modul {
         }
     }
 
+    /** Liest die Eigenschaften der gewählten Fassung neu: die Datenbank über ORDX, eine Adresse das Studio. */
+    void eigenschaftenLesen() {
+        Fassung f = gewaehlteFassung();
+        String t = tabelle;
+        if (f != null && t != null) {
+            tue("Eigenschaften der Fassung „" + f.bezeichnung() + "“ lesen", a -> EigenschaftenDienst.lies(a, t, f.id()),
+                    e -> EigenschaftenDienst.GELESEN.equals(e) ? "Eigenschaften der Fassung „" + f.bezeichnung()
+                            + "“ gelesen." : e == null ? "Die Fassung gibt es nicht mehr." : "Die Fassung „"
+                            + f.bezeichnung() + "“ ließ sich nicht lesen – der Grund steht bei ihren Eigenschaften.");
+        }
+    }
+
+    /** Holt für die ganze Mediatabelle nach, was fehlt oder nicht lesbar war. */
+    void eigenschaftenNachlesen() {
+        String t = tabelle;
+        if (t != null) {
+            tue("Eigenschaften der Mediatabelle " + t + " nachlesen", a -> EigenschaftenDienst.nachlesen(a, t, false,
+                    null), e -> t + ": " + ((EigenschaftenDienst.Lauf) e).text());
+        }
+    }
+
+    private void frageNachlesen() {
+        String t = tabelle;
+        if (t != null && Rueckfrage.ja(fenster(), "Für alle Fassungen der Mediatabelle " + t + " die Eigenschaften"
+                + " nachlesen, die fehlen oder nicht lesbar waren?\n\nEingelagertes und Verwiesenes liest die"
+                + " Datenbank über ORDX. Adressen ruft das Studio dafür ab.", "Eigenschaften nachlesen")) {
+            eigenschaftenNachlesen();
+        }
+    }
+
+    /** Nach dem Anlegen einer Fassung: Was die Datenbank nicht lesen konnte (eine Adresse), liest das Studio. */
+    private void eigenschaftenErgaenzen(Long mediumId) {
+        Sitzung s = sitzung;
+        String t = tabelle;
+        if (s == null || s.geschlossen() || t == null || mediumId == null || gesperrt()) {
+            return;
+        }
+        s.auftrag("Bibliothek: Eigenschaften ergänzen", a -> EigenschaftenDienst.ergaenze(a, t, mediumId), n -> {
+            if (n != null && n > 0 && s == sitzung && !beschaeftigt) {
+                aktualisieren();
+            }
+        }, x -> Protokoll.info("Bibliothek: Eigenschaften nicht ergänzt – " + Protokoll.kurz(x)));
+    }
+
     private void tue(String auftrag, Sitzung.Arbeit<Object> arbeit, String danach) {
+        tue(auftrag, arbeit, o -> danach);
+    }
+
+    private void tue(String auftrag, Sitzung.Arbeit<Object> arbeit, java.util.function.Function<Object, String> danach) {
         Sitzung s = sitzung;
         if (beschaeftigt || s == null || s.geschlossen()) {
             return;
@@ -1033,7 +1098,7 @@ public final class BibliothekModul implements Modul {
         schalter();
         s.auftrag(auftrag, arbeit, o -> {
             beschaeftigt = false;
-            nachricht = danach;
+            nachricht = danach.apply(o);
             aktualisieren();
         }, x -> {
             beschaeftigt = false;
@@ -1098,9 +1163,14 @@ public final class BibliothekModul implements Modul {
         }
         Sitzung s = sitzung;
         mitQuellen(q -> Medienmaske.zeigen(fenster(), s, t, modus, modus == Medienmaske.Modus.NEU ? null : m, q,
-                id -> nachAenderung(id, modus == Medienmaske.Modus.NEU ? "Medium angelegt." : modus
-                        == Medienmaske.Modus.AENDERN ? "Medium gespeichert." : "Fassung hinzugefügt.",
-                        modus == Medienmaske.Modus.NEU)));
+                id -> {
+                    nachAenderung(id, modus == Medienmaske.Modus.NEU ? "Medium angelegt." : modus
+                            == Medienmaske.Modus.AENDERN ? "Medium gespeichert." : "Fassung hinzugefügt.",
+                            modus == Medienmaske.Modus.NEU);
+                    if (modus != Medienmaske.Modus.AENDERN) {
+                        eigenschaftenErgaenzen(id);
+                    }
+                }));
     }
 
     /** Wie der Editor die Textdatei des Mediums öffnet: zum Bearbeiten, nur zum Lesen oder zum Anlegen. */
@@ -1291,10 +1361,13 @@ public final class BibliothekModul implements Modul {
 
         JPanel fassungenBlatt = new JPanel(new BorderLayout(0, 10));
         fassungenBlatt.setOpaque(false);
-        JPanel fassungKnoepfe = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        fassungKnoepfe.setOpaque(false);
+        Umbruchleiste fassungKnoepfe = new Umbruchleiste(8, 6, new Insets(0, 0, 0, 0));
         fassungAnsehen.setToolTipText("Diese Fassung im Betrachter öffnen (Doppelklick in der Tabelle)");
-        for (FButton b : new FButton[] {fassungAnsehen, fassungDazu, fassungName, fassungHaupt, fassungWeg}) {
+        eigLesen.setToolTipText("Format, Maße, Dauer und Ton dieser Fassung neu lesen – die Datenbank über ORDX, eine"
+                + " Adresse das Studio");
+        eigAlle.setToolTipText("Für alle Fassungen dieser Mediatabelle nachholen, was fehlt oder nicht lesbar war");
+        for (FButton b : new FButton[] {fassungAnsehen, fassungDazu, fassungName, fassungHaupt, fassungWeg, eigLesen,
+            eigAlle}) {
             b.setVariant(FButtonVariant.GHOST);
             fassungKnoepfe.add(b);
         }
@@ -1362,6 +1435,8 @@ public final class BibliothekModul implements Modul {
         fassungName.addActionListener(e -> frageFassungName());
         fassungHaupt.addActionListener(e -> fassungZurHaupt());
         fassungWeg.addActionListener(e -> frageFassungWeg());
+        eigLesen.addActionListener(e -> eigenschaftenLesen());
+        eigAlle.addActionListener(e -> frageNachlesen());
         zurueck.addActionListener(e -> blaettern(-1));
         weiter.addActionListener(e -> blaettern(1));
         tabellenwahl.beobachten(() -> {

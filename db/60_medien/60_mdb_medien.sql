@@ -634,6 +634,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
     l_sha       VARCHAR2(64);
     l_position  NUMBER;
     l_haupt     VARCHAR2(1);
+    l_id        NUMBER;
     e_fehlt     EXCEPTION;
     PRAGMA EXCEPTION_INIT(e_fehlt, -20904);
   BEGIN
@@ -657,7 +658,10 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
       ' VALUES (:1, :2, :3, ''BFILE'', :4, :5, :6, :7, :8, :9, :10)'
       USING p_medium_id, l_bez, l_haupt, l_quelle_id, l_datei, l_datei, mdb_laden.mime(l_datei), l_bytes, l_sha,
             l_position;
-    RETURN fassung_id(n, p_medium_id, l_bez);
+    l_id := fassung_id(n, p_medium_id, l_bez);
+    -- Eigenschaften ueber ORDX (seit E3); ein Lesefehler verhindert die Fassung nicht
+    mdb_eigenschaften.inhalt_neu(t.name, l_id);
+    RETURN l_id;
   END fassung_verweis;
 
   FUNCTION fassung_adresse(p_tabelle     VARCHAR2,
@@ -709,6 +713,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
     l_sha       VARCHAR2(64);
     l_position  NUMBER;
     l_haupt     VARCHAR2(1);
+    l_id        NUMBER;
   BEGIN
     lies_medium(t, p_medium_id, l_kennung, l_textdatei);
     IF l_name IS NULL OR LENGTH(l_name) > 255 OR INSTR(l_name, '/') > 0 OR INSTR(l_name, '\') > 0 THEN
@@ -726,7 +731,9 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
       'INSERT INTO ' || n || ' (medium_id, bezeichnung, hauptfassung, speicherart, inhalt, dateiname, mime, bytes,' ||
       ' sha256, position) VALUES (:1, :2, :3, ''BLOB'', :4, :5, :6, :7, :8, :9)'
       USING p_medium_id, l_bez, l_haupt, p_inhalt, l_name, mdb_laden.mime(l_name), l_bytes, l_sha, l_position;
-    RETURN fassung_id(n, p_medium_id, l_bez);
+    l_id := fassung_id(n, p_medium_id, l_bez);
+    mdb_eigenschaften.inhalt_neu(t.name, l_id);
+    RETURN l_id;
   END fassung_inhalt;
 
   PROCEDURE fassung_aendern(p_tabelle VARCHAR2, p_fassung_id NUMBER, p_bezeichnung VARCHAR2) IS

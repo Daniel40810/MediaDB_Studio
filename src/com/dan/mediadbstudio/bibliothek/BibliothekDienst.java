@@ -1,5 +1,6 @@
 package com.dan.mediadbstudio.bibliothek;
 
+import com.dan.mediadbstudio.eigenschaften.Eigenschaften;
 import com.dan.mediadbstudio.tabellen.TabellenDienst;
 import com.dan.mediadbstudio.tabellen.TabellenDienst.Mediatabelle;
 import com.dan.mediadbstudio.tabellen.TabellenDienst.Spalte;
@@ -75,10 +76,41 @@ public final class BibliothekDienst {
     public record Wert(String name, String titel, String art, String text) {
     }
 
-    /** Eine Fassung eines Mediums – ohne ihren Inhalt. */
+    /**
+     * Eine Fassung eines Mediums – ohne ihren Inhalt.
+     *
+     * @param eigenschaften was ORDX über die Datei herausgefunden hat, als JSON (seit E3); {@code null}, solange
+     *                      nichts gelesen ist
+     * @param gelesenAm     wann die Eigenschaften gelesen wurden
+     * @param gelesenVon    ORDX (in der Datenbank) oder STUDIO
+     */
     public record Fassung(long id, String bezeichnung, boolean haupt, String speicherart, String quelle, String datei,
             String url, String dateiname, String mime, Long bytes, String sha256, int position, String angelegt,
-            String geaendert) {
+            String geaendert, String eigenschaften, String gelesenAm, String gelesenVon) {
+
+        /** Eine Fassung, deren Eigenschaften noch niemand gelesen hat. */
+        public Fassung(long id, String bezeichnung, boolean haupt, String speicherart, String quelle, String datei,
+                String url, String dateiname, String mime, Long bytes, String sha256, int position, String angelegt,
+                String geaendert) {
+            this(id, bezeichnung, haupt, speicherart, quelle, datei, url, dateiname, mime, bytes, sha256, position,
+                    angelegt, geaendert, null, null, null);
+        }
+
+        /** Die Eigenschaften, lesbar; nie {@code null}. */
+        public Eigenschaften eig() {
+            return Eigenschaften.aus(eigenschaften);
+        }
+
+        /** Wer die Eigenschaften gelesen hat und wann – „25.12.2026 06:10 · ORDX in der Datenbank“. */
+        public String gelesen() {
+            if (gelesenAm == null && gelesenVon == null) {
+                return null;
+            }
+            String von = "ORDX".equals(gelesenVon) ? "ORDX in der Datenbank" : "STUDIO".equals(gelesenVon)
+                    ? "das Studio, mit der Engine von ORDX" : gelesenVon;
+            return (gelesenAm == null ? "" : gelesenAm) + (gelesenAm != null && von != null ? " · " : "")
+                    + (von == null ? "" : von);
+        }
 
         /** Wo der Inhalt liegt: Quelle und Datei, Adresse oder „in der Datenbank“. */
         public String ort() {
@@ -132,6 +164,35 @@ public final class BibliothekDienst {
     }
 
     private BibliothekDienst() {
+    }
+
+    /** Die Spalten einer Fassung, wie {@link #fassungAus} sie liest – aus der Sicht {@code x_fassung_v}. */
+    private static final String FASSUNG_SPALTEN = "fassung_id, bezeichnung, hauptfassung, speicherart, quelle, datei,"
+            + " url, dateiname, mime, bytes, sha256, position, TO_CHAR(angelegt_am, " + ZEIT + "),"
+            + " TO_CHAR(geaendert_am, " + ZEIT + "), eigenschaften, TO_CHAR(eig_gelesen_am, " + ZEIT + "),"
+            + " eig_gelesen_von";
+
+    /** Liest Fassungen; die Eigenschaften (ein CLOB) kommen als Text. */
+    private static List<Fassung> liesFassungen(Abfrage a, String sql, Object... binde) throws SQLException {
+        return a.liste(sql, rs -> new Fassung(lang(rs.getObject(1)), rs.getString(2), "J".equals(rs.getString(3)),
+                rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9),
+                langOderNull(rs.getObject(10)), rs.getString(11), (int) lang(rs.getObject(12)), rs.getString(13),
+                rs.getString(14), rs.getString(15), rs.getString(16), rs.getString(17)), binde);
+    }
+
+    /** Eine Fassung nach ihrer Nummer; {@code null}, wenn es sie nicht gibt. */
+    public static Fassung fassung(Abfrage a, String tabelle, long fassungId) throws SQLException {
+        String t = sicher(tabelle).toLowerCase(Locale.ROOT);
+        List<Fassung> l = liesFassungen(a, "SELECT " + FASSUNG_SPALTEN + " FROM " + t + "_fassung_v WHERE fassung_id = ?",
+                fassungId);
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    /** Alle Fassungen eines Mediums, in ihrer Reihenfolge. */
+    public static List<Fassung> fassungen(Abfrage a, String tabelle, long mediumId) throws SQLException {
+        String t = sicher(tabelle).toLowerCase(Locale.ROOT);
+        return liesFassungen(a, "SELECT " + FASSUNG_SPALTEN + " FROM " + t + "_fassung_v WHERE medium_id = ? ORDER BY"
+                + " position, fassung_id", mediumId);
     }
 
     // ------------------------------------------------------------------ lesen
@@ -229,15 +290,8 @@ public final class BibliothekDienst {
             Spalte s = eigene.get(i);
             werte.add(new Wert(s.name(), s.titel(), s.art(), lesbar(s.art(), k[14 + i])));
         }
-        List<Fassung> fassungen = new ArrayList<>();
-        for (Object[] z : a.zeilen("SELECT fassung_id, bezeichnung, hauptfassung, speicherart, quelle, datei, url,"
-                + " dateiname, mime, bytes, sha256, position, TO_CHAR(angelegt_am, " + ZEIT + "),"
-                + " TO_CHAR(geaendert_am, " + ZEIT + ") FROM " + t + "_fassung_v WHERE medium_id = ?"
-                + " ORDER BY position, fassung_id", id)) {
-            fassungen.add(new Fassung(lang(z[0]), text(z[1]), "J".equals(text(z[2])), text(z[3]), text(z[4]), text(z[5]),
-                    text(z[6]), text(z[7]), text(z[8]), langOderNull(z[9]), text(z[10]), (int) lang(z[11]), text(z[12]),
-                    text(z[13])));
-        }
+        List<Fassung> fassungen = liesFassungen(a, "SELECT " + FASSUNG_SPALTEN + " FROM " + t + "_fassung_v WHERE"
+                + " medium_id = ? ORDER BY position, fassung_id", id);
         List<Marke> marken = new ArrayList<>();
         for (Object[] z : a.zeilen("SELECT art, ab_ms, text FROM " + t + "_marke WHERE medium_id = ?"
                 + " ORDER BY ab_ms, art, marke_id", id)) {

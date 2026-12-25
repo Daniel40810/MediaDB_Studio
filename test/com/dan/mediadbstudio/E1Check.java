@@ -252,6 +252,8 @@ public final class E1Check {
                 && ddl.contains("CREATE INDEX e1check_marke_sx ON e1check_marke (text) INDEXTYPE IS CTXSYS.CONTEXT")
                 && ddl.contains("CREATE OR REPLACE TRIGGER e1check_sx_bu") && ddl.contains("SYNC (ON COMMIT)"),
                 ddl == null ? "leer" : ddl.length() + " Zeichen");
+        // das Protokoll behält die Zeilen früherer Läufe, auch wenn die Mediatabelle entfernt ist: nur die neuen zählen
+        long protokollVorher = Long.parseLong(eins("SELECT NVL(MAX(protokoll_id), 0) FROM mdb_protokoll"));
         long t0 = System.nanoTime();
         s.jetzt("anlegen", a -> {
             TabellenDienst.anlegen(a, T);
@@ -267,8 +269,9 @@ public final class E1Check {
         p.gleich("der Stand zeigt beide Indizes als bereit", "MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX"
                 + " INDEXED 0 0", standText(stand()));
         p.gleich("das DDL-Protokoll führt die drei Anweisungen der Suche", "3", eins("SELECT COUNT(*) FROM"
-                + " mdb_protokoll WHERE tabelle = ? AND vorgang = 'ANLEGEN' AND ergebnis = 'OK' AND"
-                + " (DBMS_LOB.INSTR(anweisung, 'CTXSYS.CONTEXT') > 0 OR DBMS_LOB.INSTR(anweisung, '_sx_bu') > 0)", T));
+                + " mdb_protokoll WHERE protokoll_id > ? AND tabelle = ? AND vorgang = 'ANLEGEN' AND ergebnis = 'OK' AND"
+                + " (DBMS_LOB.INSTR(anweisung, 'CTXSYS.CONTEXT') > 0 OR DBMS_LOB.INSTR(anweisung, '_sx_bu') > 0)",
+                protokollVorher, T));
 
         medium("HAFEN", "Hafenrundfahrt in Lübeck", "FILM", "Hafen, Schiff, Trave", "Lübeck", "Hafen", HAFEN_TEXT);
         medium("MOEWE", "Möwen über der Förde", "BILD", "Moewe, Ostsee", "Kiel", "Küste", null);

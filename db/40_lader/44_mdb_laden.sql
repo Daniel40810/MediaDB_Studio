@@ -288,12 +288,14 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
     l_sha     VARCHAR2(64);
     l_id      NUMBER;
     l_art     VARCHAR2(5);
+    l_alt_sha VARCHAR2(64);
+    l_alt_dat VARCHAR2(1020);
     e_fehlt   EXCEPTION;
     PRAGMA EXCEPTION_INIT(e_fehlt, -20904);
   BEGIN
-    EXECUTE IMMEDIATE 'SELECT MAX(fassung_id), MAX(speicherart) FROM ' || n ||
+    EXECUTE IMMEDIATE 'SELECT MAX(fassung_id), MAX(speicherart), MAX(sha256), MAX(datei) FROM ' || n ||
                       ' WHERE medium_id = :1 AND bezeichnung = :2'
-      INTO l_id, l_art USING p_medium_id, p_bezeichnung;
+      INTO l_id, l_art, l_alt_sha, l_alt_dat USING p_medium_id, p_bezeichnung;
     IF l_art <> 'BFILE' THEN
       RETURN;
     END IF;
@@ -313,12 +315,21 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
         ' VALUES (:1, :2, :3, ''BFILE'', :4, :5, :6, :7, :8, :9, :10)'
         USING p_medium_id, p_bezeichnung, p_haupt, p_quelle_id, p_datei, p_datei, mime(p_datei), l_bytes, l_sha,
               p_position;
+      EXECUTE IMMEDIATE 'SELECT MAX(fassung_id) FROM ' || n || ' WHERE medium_id = :1 AND bezeichnung = :2'
+        INTO l_id USING p_medium_id, p_bezeichnung;
+      -- Eigenschaften ueber ORDX (seit E3); ein Lesefehler haelt das Laden nicht auf
+      mdb_eigenschaften.inhalt_neu(p_tabelle, l_id);
     ELSE
       EXECUTE IMMEDIATE
         'UPDATE ' || n || ' SET hauptfassung = :1, speicherart = ''BFILE'', inhalt = NULL, quelle_id = :2,' ||
         ' datei = :3, url = NULL, dateiname = :4, mime = :5, bytes = :6, sha256 = :7, position = :8' ||
         ' WHERE fassung_id = :9'
         USING p_haupt, p_quelle_id, p_datei, p_datei, mime(p_datei), l_bytes, l_sha, p_position, l_id;
+      IF l_alt_sha IS NULL OR l_alt_sha <> l_sha OR l_alt_dat IS NULL OR l_alt_dat <> p_datei THEN
+        mdb_eigenschaften.inhalt_neu(p_tabelle, l_id);
+      ELSE
+        mdb_eigenschaften.ergaenzen(p_tabelle, l_id);
+      END IF;
     END IF;
   END fassung_bfile;
 
@@ -723,6 +734,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
       INTO l_id, l_art, l_alt_sha USING l_medium, l_bez;
 
     IF l_id IS NOT NULL AND l_art = 'BLOB' AND l_alt_sha = l_sha THEN
+      mdb_eigenschaften.ergaenzen(t.name, l_id);
       l_ergebnis := c_unveraendert;
     ELSIF l_id IS NULL THEN
       EXECUTE IMMEDIATE 'SELECT NVL(MAX(position), 0) + 1 FROM ' || n || ' WHERE medium_id = :1'
@@ -731,12 +743,16 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
         'INSERT INTO ' || n || ' (medium_id, bezeichnung, speicherart, inhalt, dateiname, mime, bytes, sha256, position)' ||
         ' VALUES (:1, :2, ''BLOB'', :3, :4, :5, :6, :7, :8)'
         USING l_medium, l_bez, l_inhalt, p_datei, mime(p_datei), l_bytes, l_sha, l_position;
+      EXECUTE IMMEDIATE 'SELECT MAX(fassung_id) FROM ' || n || ' WHERE medium_id = :1 AND bezeichnung = :2'
+        INTO l_id USING l_medium, l_bez;
+      mdb_eigenschaften.inhalt_neu(t.name, l_id);
       l_ergebnis := c_geladen;
     ELSE
       EXECUTE IMMEDIATE
         'UPDATE ' || n || ' SET speicherart = ''BLOB'', inhalt = :1, quelle_id = NULL, datei = NULL, url = NULL,' ||
         ' dateiname = :2, mime = :3, bytes = :4, sha256 = :5 WHERE fassung_id = :6'
         USING l_inhalt, p_datei, mime(p_datei), l_bytes, l_sha, l_id;
+      mdb_eigenschaften.inhalt_neu(t.name, l_id);
       l_ergebnis := c_aktualisiert;
     END IF;
     IF DBMS_LOB.ISTEMPORARY(l_inhalt) = 1 THEN
@@ -795,6 +811,13 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
       'UPDATE ' || n || ' SET speicherart = ''URL'', inhalt = NULL, quelle_id = NULL, datei = NULL, url = :1,' ||
       ' dateiname = :2, mime = :3, bytes = NULL, sha256 = NULL WHERE fassung_id = :4'
       USING l_url, l_name, mime(l_name), l_id;
+    -- hinter der neuen Adresse steht ein anderer Inhalt: Das Studio liest ihn neu
+    BEGIN
+      mdb_eigenschaften.verwerfen(t.name, l_id);
+    EXCEPTION
+      WHEN OTHERS THEN
+        NULL;
+    END;
     RETURN c_aktualisiert;
   END verweisen;
 

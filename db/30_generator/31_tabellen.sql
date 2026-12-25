@@ -90,5 +90,5 @@ CREATE TABLE mdb_protokoll (
 LOB (anweisung) STORE AS SECUREFILE;
 
 COMMENT ON TABLE  mdb_protokoll          IS 'MediaDB: jede DDL-Anweisung des Tabellen-Generators';
-COMMENT ON COLUMN mdb_protokoll.vorgang  IS 'ANLEGEN, ABRAEUMEN, SPALTE_DAZU, SPALTE_WEG, SICHT, UEBERSETZEN oder ENTFERNEN';
+COMMENT ON COLUMN mdb_protokoll.vorgang  IS 'ANLEGEN, ABRAEUMEN, SPALTE_DAZU, SPALTE_WEG, SICHT, UEBERSETZEN, NACHRUESTEN oder ENTFERNEN';
 COMMENT ON COLUMN mdb_protokoll.ergebnis IS 'OK oder FEHLER (dann steht die Meldung daneben)';

@@ -41,3 +41,11 @@ BEGIN
   END IF;
 END;
 /
+
+PROMPT Eigenschaften der Fassungen (seit E3: BLOB und BFILE liest ORDX beim Laden, Adressen spaeter das Studio):
+COLUMN art    FORMAT A20
+COLUMN format FORMAT A12
+SELECT NVL(eig_art, '(nicht gelesen)') AS art, eig_format AS format, COUNT(*) AS fassungen
+  FROM erklaervideo_fassung_v
+ GROUP BY eig_art, eig_format
+ ORDER BY 1, 2;

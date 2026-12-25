@@ -1,13 +1,13 @@
 MediaDB_Studio · C2 SmokeTest – Medien anlegen, ändern, löschen, ohne Datenbank
-Lauf 25.12.2026 05:41:12 · Java 21.0.8 · MediaDB_Studio 0.10.0 (Stufe E2)
-  info    Ablage und Probedateien für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c2-8321239004597741811
+Lauf 25.12.2026 06:44:48 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
+  info    Ablage und Probedateien für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c2-1810793156648354057
 
 == 1 Datenschicht (schreibend)
   ok      anlegen mit Adresse: Art nach der Datei, Werte vormerken, Medium, Fassung, COMMIT – 6 Aufrufe
   ok      anlegen ohne Inhalt mit gewählter Art: keine Frage nach der Art, keine Fassung – 3 Aufrufe
   ok      einlagern: die Datei geht in Stücken hoch, der Fortschritt endet bei ihrer Größe – 3 Stücke, 2,5 MB
   ok      einlagern: der Inhalt geht als BLOB an fassung_inhalt, danach ist er freigegeben – [SELECT mdb_laden.art(?) FROM dual [mole_im_nebel.jpg], BEGIN mdb_medien.werte_verwerfen; END; [], BEGIN ? := mdb_medien.anlegen(?, ?, ?, ?, ?, ?, ?); END; [ERKLAERVIDEO, MOLE2, Mole, BILD, null, null, null], BEGIN ? := mdb_medien.fassung_inhalt(?, ?, ?, ?, ?); END; [ERKLAERVIDEO, 9004, Original, mole_im_nebel.jpg, Blob(2600000 Byte)], COMMIT []]
-  ok      das neue Medium: eine eingelagerte Fassung, sie ist die Hauptfassung – Medium[id=9004, kennung=MOLE2, titel=Mole, art=SONSTIGES, schlagworte=null, sprache=null, dauerMs=null, textQuelle=null, textDatei=null, textSha256=null, textGeladen=null, textZeichen=0, angelegt=24.12.2026 23:30, geaendert=null, eigene=[Wert[name=REIHE, titel=Reihe, art=TEXT, text=null], Wert[name=STAFFEL, titel=Staffel, art=TEXT, text=null], Wert[name=STAND, titel=Stand der App, art=TEXT, text=null], Wert[name=ERSTELLT, titel=Erstellt am, art=DATUM, text=null]], fassungen=[Fassung[id=9005, bezeichnung=Original, haupt=true, speicherart=BLOB, quelle=null, datei=null, url=null, dateiname=mole_im_nebel.jpg, mime=image/jpeg, bytes=2600000, sha256=9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e, position=1, angelegt=24.12.2026 23:31, geaendert=null]], marken=[], text=null]
+  ok      das neue Medium: eine eingelagerte Fassung, sie ist die Hauptfassung – Medium[id=9004, kennung=MOLE2, titel=Mole, art=SONSTIGES, schlagworte=null, sprache=null, dauerMs=null, textQuelle=null, textDatei=null, textSha256=null, textGeladen=null, textZeichen=0, angelegt=24.12.2026 23:30, geaendert=null, eigene=[Wert[name=REIHE, titel=Reihe, art=TEXT, text=null], Wert[name=STAFFEL, titel=Staffel, art=TEXT, text=null], Wert[name=STAND, titel=Stand der App, art=TEXT, text=null], Wert[name=ERSTELLT, titel=Erstellt am, art=DATUM, text=null]], fassungen=[Fassung[id=9005, bezeichnung=Original, haupt=true, speicherart=BLOB, quelle=null, datei=null, url=null, dateiname=mole_im_nebel.jpg, mime=image/jpeg, bytes=2600000, sha256=9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e9f8e, position=1, angelegt=24.12.2026 23:31, geaendert=null, eigenschaften=null, gelesenAm=null, gelesenVon=null]], marken=[], text=null]
   ok      scheitert die Fassung, gibt es auch das Medium nicht: ROLLBACK statt COMMIT – ORA-20923: Die Datei fehlt.mp4 gibt es in der Quelle MEDIEN nicht. | 
   ok      eine leere Datei wird nicht eingelagert – Die Datei leer.bin ist leer – es gibt nichts einzulagern. | 
   ok      Abbrechen beim Einlagern: zwischen zwei Stücken, ROLLBACK, BLOB freigegeben, kein Aufruf – java.util.concurrent.CancellationException: Hochladen abgebrochen nach 1,0 MB
@@ -33,7 +33,7 @@ Lauf 25.12.2026 05:41:12 · Java 21.0.8 · MediaDB_Studio 0.10.0 (Stufe E2)
   ok      zweiter Versuch: angelegt, Maske zu, das neue Medium gemeldet – Medium 9010
   ok      die Art blieb „nach der Datei“: das Studio fragt die Datenbank – SELECT mdb_laden.art(?) FROM dual [abend_am_hafen.jpg]
   ok      verweisen: Datei im Ordner der Quelle gewählt – ihr Name und der Vorschlag – abend_am_hafen.jpg · abend_am_hafen
-  ok      eine Datei außerhalb des Ordners der Quelle wird nicht genommen – woanders.jpg liegt nicht im Ordner der Quelle MEDIEN (C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c2-8321239004597741811\medien). · abend_am_hafen.jpg
+  ok      eine Datei außerhalb des Ordners der Quelle wird nicht genommen – woanders.jpg liegt nicht im Ordner der Quelle MEDIEN (C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c2-1810793156648354057\medien). · abend_am_hafen.jpg
   ok      Ordner der Quelle von hier nicht erreichbar: Hinweis, den Namen eintippen – Der Ordner der Quelle VIDEOS_CTX ist von hier nicht erreichbar – den Dateinamen eintippen.
   ok      Dateiname mit Ordneranteil abgelehnt – Der Dateiname in der Quelle fehlt oder hat einen Ordneranteil.
   ok      getippter Name gilt – null · Inhalt[weg=VERWEIS, bezeichnung=Original, datei=null, quelle=VIDEOS_CTX, dateiname=e01_ctx_rundgang.mp4, url=null]
@@ -71,4 +71,4 @@ Dateien in den Ordnern bleiben. Auch die Textdatei e01_ctx_rundgang.txt bleibt; 
   ok      löschen: Aufruf, COMMIT, die Liste hat eines weniger, gewählt ist die Zeile an derselben Stelle – ZZZ_NEU gelöscht. · 401–450 von 450 · Seite 3 von 3
   ok      Schema mit anderer Version: alle Schalter aus, die ändern; kein Aufruf – false false false false false · Das Schema passt nicht zu diesem Studio – das Modul zeigt nur an.
 
-58 bestanden, 0 fehlgeschlagen, 3 Hinweise · 3732 ms
+58 bestanden, 0 fehlgeschlagen, 3 Hinweise · 3774 ms

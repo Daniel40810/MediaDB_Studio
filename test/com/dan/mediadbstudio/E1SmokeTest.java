@@ -261,8 +261,9 @@ public final class E1SmokeTest {
 
     private static void skripte(Pruefer p) throws Exception {
         p.abschnitt("4 Versionen und Skripte");
-        p.gleich("Studio ab 0.9.0, Schema", "true · 0.5.0 · E1-1", Version.mindestens("0.9.0") + " · "
-                + Version.SCHEMA_ERWARTET + " · " + Version.SCHEMA_STAND);
+        p.pruefe("Studio ab 0.9.0; das Schema steht seit E3 auf 0.5.1", Version.mindestens("0.9.0")
+                && "0.5.1".equals(Version.SCHEMA_ERWARTET), Version.STUDIO + " · " + Version.SCHEMA_ERWARTET + " · "
+                + Version.SCHEMA_STAND);
         File db = new File("db");
         if (!db.isDirectory()) {
             p.info("Der Ordner db/ liegt nicht im Arbeitsverzeichnis – die Skripte werden nicht geprüft.");
@@ -272,7 +273,7 @@ public final class E1SmokeTest {
         p.pruefe("mdb_info nennt dieselbe Version und denselben Stand wie das Studio", info.contains("c_version   "
                 + "CONSTANT VARCHAR2(20) := '" + Version.SCHEMA_ERWARTET + "'") && info.contains("c_stand     CONSTANT"
                 + " VARCHAR2(20) := '" + Version.SCHEMA_STAND + "'"), null);
-        for (String skript : List.of("install.sql", "nachtrag_0.5.0.sql", "laden.sql")) {
+        for (String skript : List.of("install.sql", "nachtrag_0.5.1.sql", "laden.sql")) {
             List<String> fehlt = new ArrayList<>();
             int n = 0;
             Matcher m = Pattern.compile("(?m)^@(db/\\S+\\.sql)\\s*$").matcher(lies(new File(db, skript)));
@@ -285,7 +286,7 @@ public final class E1SmokeTest {
             p.pruefe("db/" + skript + ": jede der " + n + " aufgerufenen Dateien ist da", n > 0 && fehlt.isEmpty(),
                     fehlt.toString());
         }
-        String nachtrag = lies(new File(db, "nachtrag_0.5.0.sql"));
+        String nachtrag = lies(new File(db, "nachtrag_0.5.1.sql"));
         String install = lies(new File(db, "install.sql"));
         p.pruefe("Installation und Nachtrag übersetzen MDB_SUCHE vor MDB_TABELLEN", vor(install,
                 "32a_mdb_suche.sql", "33_mdb_tabellen.sql") && vor(nachtrag, "32a_mdb_suche.sql",
@@ -303,9 +304,9 @@ public final class E1SmokeTest {
         p.pruefe("der Generator hängt die Anweisungen der Suche an und richtet vorher ein", lies(new File(db,
                 "30_generator/33_mdb_tabellen.sql")).contains("mdb_suche.anweisungen(p_tabelle.name)")
                 && lies(new File(db, "30_generator/33_mdb_tabellen.sql")).contains("mdb_suche.einrichten;"), null);
-        p.pruefe("die überholten Nachträge verweisen auf 0.5.0 und ändern nichts", lies(new File(db,
-                "nachtrag_0.4.1.sql")).contains("@db/nachtrag_0.5.0.sql") && !lies(new File(db, "nachtrag_0.4.1.sql"))
-                .contains("\n@db/"), null);
+        p.pruefe("die überholten Nachträge verweisen auf 0.5.1 (seit E3) und ändern nichts", lies(new File(db,
+                "nachtrag_0.4.1.sql")).contains("@db/nachtrag_0.5.1.sql") && !lies(new File(db, "nachtrag_0.4.1.sql"))
+                .contains("\n@db/") && !lies(new File(db, "nachtrag_0.5.0.sql")).contains("\n@db/"), null);
     }
 
     // ================================================================ Helfer

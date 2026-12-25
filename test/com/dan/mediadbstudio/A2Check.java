@@ -293,10 +293,12 @@ public final class A2Check {
                 "9 INDEX, 3 SEQUENCE, 3 TABLE, 4 TRIGGER, 2 VIEW", objekte());
         p.gleich("alle erzeugten Objekte gültig", "0",
                 eins("SELECT COUNT(*) FROM user_objects WHERE object_name LIKE 'A2CHECK%' AND status <> 'VALID'"));
-        p.gleich("LOBs als SecureFile in MEDIADB_DATA",
-                "A2CHECK.TEXT YES MEDIADB_DATA, A2CHECK_FASSUNG.INHALT YES MEDIADB_DATA",
+        p.gleich("LOBs als SecureFile in MEDIADB_DATA (seit E3 mit den Eigenschaften der Fassungen)",
+                "A2CHECK.TEXT YES MEDIADB_DATA, A2CHECK_FASSUNG.EIGENSCHAFTEN YES MEDIADB_DATA,"
+                        + " A2CHECK_FASSUNG.INHALT YES MEDIADB_DATA",
                 eins("SELECT LISTAGG(table_name || '.' || column_name || ' ' || securefile || ' ' || tablespace_name, ', ')"
-                        + " WITHIN GROUP (ORDER BY table_name) FROM user_lobs WHERE table_name LIKE 'A2CHECK%'"));
+                        + " WITHIN GROUP (ORDER BY table_name, column_name) FROM user_lobs WHERE table_name LIKE"
+                        + " 'A2CHECK%'"));
         p.gleich("eigene Spalten mit Typ, Länge und Pflicht",
                 "ERSTELLT DATE Y, FOLGE NUMBER Y, FREIGEGEBEN CHAR Y, REIHE VARCHAR2 100 N, STAFFEL VARCHAR2 100 Y",
                 eins("SELECT LISTAGG(column_name || ' ' || data_type || CASE WHEN data_type = 'VARCHAR2' THEN ' ' ||"

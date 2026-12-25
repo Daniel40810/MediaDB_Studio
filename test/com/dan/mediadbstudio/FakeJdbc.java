@@ -292,6 +292,129 @@ final class FakeJdbc {
         medienpaket();
         textpaket();
         inhaltspaket();
+        eigenschaftenpaket();
+    }
+
+    // ------------------------------------------------------------------ Eigenschaften (E3)
+
+    /** Womit die Adressen der Fassungen „Standbild im Netz“ beginnen – eine Prüfklasse setzt ihren eigenen Server. */
+    volatile String adressenAnfang = "https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/"
+            + "standbilder/";
+
+    /** Liest {@code offene} die Fassungen ohne Eigenschaften wirklich? Sonst nennt es keine (so bleiben ältere Prüfungen vom Netz weg). */
+    volatile boolean offeneNennen;
+
+    /** Alle Fassungen aller Medien. */
+    private List<Object[]> alleFassungen() {
+        List<Object[]> l = new ArrayList<>();
+        for (Fakemedium m : medien) {
+            l.addAll(fassungen(m));
+        }
+        return l;
+    }
+
+    private static boolean ok(Object json) {
+        return json != null && (json.toString().contains("\"status\":\"OK\"") || json.toString().contains(
+                "\"status\":\"WARNUNG\""));
+    }
+
+    /**
+     * Antworten des Pakets MDB_EIGENSCHAFTEN und der Abfragen dazu (E3): Die „Datenbank“ liest BLOB und BFILE
+     * (mit erfundenen Werten), eine Adresse bleibt dem Studio; was abgelegt wird, merkt sich der Stellvertreter.
+     */
+    private void eigenschaftenpaket() {
+        antwort("mdb_eigenschaften.ordx", (s, b) -> zeilen(new Object[] {"1.0.0"}));
+        antwort("mdb_eigenschaften.lies(", (s, b) -> {
+            long id = zahl(b.get(1));
+            for (Fakemedium m : medien) {
+                for (Object[] f : fassungen(m)) {
+                    if (zahl(f[0]) == id) {
+                        if ("URL".equals(f[3])) {
+                            return zeilen(new Object[] {"ADRESSE"});
+                        }
+                        String name = String.valueOf(f[7]);
+                        boolean bild = name.endsWith(".jpg") || name.endsWith(".png");
+                        boolean film = name.endsWith(".mp4") || name.endsWith(".avi");
+                        String json = bild ? STANDBILD_EIGENSCHAFTEN : film ? film(m, true) : "{\"status\":\"FEHLER\","
+                                + "\"fehlertext\":\"ORDX-0102: Format nicht erkannt: keine bekannte Signatur und kein"
+                                + " Text\"}";
+                        eigenschaften.put(id, new String[] {json, "25.12.2026 07:00", "ORDX"});
+                        return zeilen(new Object[] {bild || film ? "GELESEN" : "NICHT_LESBAR"});
+                    }
+                }
+            }
+            throw new SQLException("ORA-20929: Die Mediatabelle ERKLAERVIDEO hat keine Fassung mit der Nummer " + id
+                    + ".", "72000", 20929);
+        });
+        antwort("mdb_eigenschaften.ablegen(", (s, b) -> {
+            eigenschaften.put(zahl(b.get(1)), new String[] {text(b.get(2)), "25.12.2026 07:01", "STUDIO"});
+            return zeilen();
+        });
+        antwort("mdb_eigenschaften.nachlesen(", (s, b) -> {
+            boolean alle = "J".equals(text(b.get(1)));
+            int gelesen = 0;
+            int offen = 0;
+            for (Fakemedium m : medien) {
+                for (Object[] f : fassungen(m)) {
+                    if (!alle && ok(f[14])) {
+                        continue;
+                    }
+                    if ("URL".equals(f[3])) {
+                        offen++;
+                    } else {
+                        eigenschaften.put(zahl(f[0]), new String[] {String.valueOf(f[7]).endsWith(".jpg")
+                            ? STANDBILD_EIGENSCHAFTEN : film(m, true), "25.12.2026 07:00", "ORDX"});
+                        gelesen++;
+                    }
+                }
+            }
+            return zeilen(new Object[] {bd(gelesen), bd(0), bd(offen)});
+        });
+        antwort("_fassung WHERE medium_id = ? AND (eigenschaften IS", (s, b) -> {
+            List<Object[]> z = new ArrayList<>();
+            Fakemedium m = fakemedium(b);
+            if (offeneNennen && m != null) {
+                for (Object[] f : fassungen(m)) {
+                    if (!ok(f[14])) {
+                        z.add(new Object[] {f[0]});
+                    }
+                }
+            }
+            return z;
+        });
+        antwort("_fassung WHERE (speicherart = 'URL' OR", (s, b) -> {
+            List<Object[]> z = new ArrayList<>();
+            boolean ohneOrdx = zahl(b.get(0)) == 1;
+            boolean alle = zahl(b.get(1)) == 1;
+            for (Object[] f : alleFassungen()) {
+                if (("URL".equals(f[3]) || ohneOrdx) && (alle || !ok(f[14]))) {
+                    z.add(new Object[] {f[0]});
+                }
+            }
+            return z;
+        });
+        antwort("eig_gelesen_von FROM erklaervideo_fassung_v WHERE fassung_id", (s, b) -> {
+            long id = zahl(b.get(0));
+            for (Object[] f : alleFassungen()) {
+                if (zahl(f[0]) == id) {
+                    return zeilen(f);
+                }
+            }
+            return zeilen();
+        });
+        antwort("SELECT DISTINCT JSON_VALUE(eigenschaften, '$.format')", (s, b) -> zeilen(new Object[] {"JFIF"},
+                new Object[] {"MP4"}));
+        antwort("_fassung WHERE hauptfassung = 'J' AND eigenschaften IS NOT NULL", (s, b) -> {
+            List<Object[]> z = new ArrayList<>();
+            for (Object id : b) {
+                for (Fakemedium m : medien) {
+                    if (m.id() == zahl(id) && m.datei() != null) {
+                        z.add(new Object[] {bd(m.id()), film(m, true)});
+                    }
+                }
+            }
+            return z;
+        });
     }
 
     // ------------------------------------------------------------------ Inhalte (D1)
@@ -570,21 +693,61 @@ final class FakeJdbc {
         if (m.datei() != null) {
             z.add(new Object[] {bd(m.id() * 10 + 1), "Original", "J", "BFILE", m.quelle(), m.datei() + ".mp4", null,
                 m.datei() + ".mp4", "video/mp4", bd(16_900_000L + m.id() * 1000), "a1b2".repeat(16), bd(1),
-                "24.12.2026 21:42", null});
+                "24.12.2026 21:42", null, film(m, true), "25.12.2026 06:30", "ORDX"});
             z.add(new Object[] {bd(m.id() * 10 + 2), "Ohne Stimme", "N", "BFILE", m.quelle(),
                 m.datei() + "_ohne_stimme.mp4", null, m.datei() + "_ohne_stimme.mp4", "video/mp4",
-                bd(16_700_000L + m.id() * 1000), "c3d4".repeat(16), bd(2), "24.12.2026 21:42", null});
+                bd(16_700_000L + m.id() * 1000), "c3d4".repeat(16), bd(2), "24.12.2026 21:42", null, film(m, false),
+                "25.12.2026 06:30", "ORDX"});
             z.add(new Object[] {bd(m.id() * 10 + 3), "Standbild", "N", "BLOB", null, null, null, m.datei() + ".jpg",
-                "image/jpeg", bd(27_148L + m.id()), sha(standbild(m.id())), bd(3), "24.12.2026 21:43", null});
+                "image/jpeg", bd(27_148L + m.id()), sha(standbild(m.id())), bd(3), "24.12.2026 21:43", null,
+                STANDBILD_EIGENSCHAFTEN, "25.12.2026 06:30", "ORDX"});
             if (mitAdresse(m)) {
+                // eine Adresse liest die Datenbank nicht: ohne Eigenschaften, bis das Studio sie liest
                 z.add(new Object[] {bd(m.id() * 10 + 4), "Standbild im Netz", "N", "URL", null, null,
-                    "https://raw.githubusercontent.com/Daniel40810/MediaDB_Studio/main/medien/standbilder/" + m.datei()
+                    adressenAnfang + m.datei()
                     + ".jpg", m.datei() + ".jpg", "image/jpeg", null, null, bd(4), "24.12.2026 21:43",
-                    "24.12.2026 21:50"});
+                    "24.12.2026 21:50", null, null, null});
             }
         }
         z.addAll(neueFassungen.getOrDefault(m.id(), List.of()));
-        return z;
+        List<Object[]> aus = new ArrayList<>();
+        for (Object[] f : z) {
+            // seit E3 hat eine Fassung drei Spalten mehr; was abgelegt wurde, geht vor
+            Object[] g = java.util.Arrays.copyOf(f, 17);
+            String[] abgelegt = eigenschaften.get(zahl(g[0]));
+            if (abgelegt != null) {
+                g[14] = abgelegt[0];
+                g[15] = abgelegt[1];
+                g[16] = abgelegt[2];
+            }
+            aus.add(g);
+        }
+        return aus;
+    }
+
+    /** Was ORDX über ein Standbild der Probedaten sagt (wie in e0_check.txt). */
+    static final String STANDBILD_EIGENSCHAFTEN = "{\"status\":\"OK\",\"art\":\"BILD\",\"format\":\"JFIF\","
+            + "\"mime\":\"image/jpeg\",\"bytes\":27148,\"endung\":\"jpg\",\"breite\":640,\"hoehe\":360,"
+            + "\"inhaltsformat\":\"24BITRGB\",\"kompression\":\"JPEG\",\"einzelbilder\":1,\"exif\":false,"
+            + "\"xmp\":false,\"gps\":false,\"befunde\":[],\"ordx\":\"1.0.0\"}";
+
+    /** Was ORDX über einen Film der Probedaten sagt: 1920 × 1080, 30 Bilder je Sekunde, mit oder ohne Ton. */
+    static String film(Fakemedium m, boolean ton) {
+        return "{\"status\":\"OK\",\"art\":\"VIDEO\",\"format\":\"MP4\",\"mime\":\"video/mp4\",\"bytes\":"
+                + (16_900_000L + m.id() * 1000) + ",\"endung\":\"mp4\",\"kompression\":\"avc1\",\"breite\":1920,"
+                + "\"hoehe\":1080,\"farbtiefe\":24,\"bildrate\":30,\"bildrate_genau\":\"30\",\"einzelbilder\":"
+                + m.dauerMs() * 30 / 1000 + ",\"dauer_ms\":" + m.dauerMs() + ",\"dauer_s\":" + m.dauerMs() / 1000
+                + ",\"bitrate\":2934176,\"ton\":" + ton + (ton ? ",\"ton_kompression\":\"MP4A\","
+                + "\"ton_abtastrate\":48000,\"ton_kanaele\":2,\"ton_bits\":16" : "") + ",\"metadaten\":\"MP4-ILST\","
+                + "\"gps\":false,\"befunde\":[],\"ordx\":\"1.0.0\"}";
+    }
+
+    /** Eigenschaften, die über MDB_EIGENSCHAFTEN abgelegt wurden: JSON, wann, von wem – nach der Nummer der Fassung. */
+    private final Map<Long, String[]> eigenschaften = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Was an einer Fassung abgelegt wurde; {@code null}, wenn nichts. */
+    String[] abgelegt(long fassungId) {
+        return eigenschaften.get(fassungId);
     }
 
     private static long zahl(Object o) {
@@ -1035,6 +1198,13 @@ final class FakeJdbc {
         private final Map<Integer, Object> binde = new TreeMap<>();
         private final CountDownLatch abgebrochen = new CountDownLatch(1);
         private List<Object[]> letzte = Collections.emptyList();
+        /** Die Stellen der OUT-Parameter in der Reihenfolge, in der sie angemeldet wurden: die n-te liest Spalte n. */
+        private final List<Integer> aus = new ArrayList<>();
+
+        private Object ausgabe(Object[] a) {
+            int spalte = a != null && a.length > 0 && a[0] instanceof Integer i ? Math.max(0, aus.indexOf(i)) : 0;
+            return letzte.isEmpty() || spalte >= letzte.get(0).length ? null : letzte.get(0)[spalte];
+        }
 
         AnweisungsHandler(String sql) {
             this.sql = sql;
@@ -1069,16 +1239,21 @@ final class FakeJdbc {
                     letzte = ausfuehren();
                     return false;
                 case "getString":
-                    return letzte.isEmpty() || letzte.get(0)[0] == null ? null : letzte.get(0)[0].toString();
+                    return ausgabe(a) == null ? null : ausgabe(a).toString();
                 case "getLong":
                     // der Rückgabewert einer Funktion: BEGIN ? := … END;
-                    return letzte.isEmpty() || !(letzte.get(0)[0] instanceof Number) ? 0L
-                            : ((Number) letzte.get(0)[0]).longValue();
+                    return ausgabe(a) instanceof Number z ? z.longValue() : 0L;
+                case "getInt":
+                    return ausgabe(a) instanceof Number z ? z.intValue() : 0;
                 case "cancel":
                     abgebrochen.countDown();
                     return null;
-                case "close":
                 case "registerOutParameter":
+                    if (a != null && a.length > 0 && a[0] instanceof Integer i && !aus.contains(i)) {
+                        aus.add(i);
+                    }
+                    return null;
+                case "close":
                     return null;
                 case "toString":
                     return "FakeJdbc-Anweisung " + sql;
@@ -1119,6 +1294,12 @@ final class FakeJdbc {
         }
     }
 
+    /** Der Wert einer Spalte; eine Spalte hinter dem Ende der Zeile ist leer. */
+    private static Object spalte(Object[] zeile, Object[] a) {
+        int i = (Integer) a[0] - 1;
+        return i < zeile.length ? zeile[i] : null;
+    }
+
     private ResultSet ergebnis(List<Object[]> zeilen) {
         int spalten = zeilen.isEmpty() ? 1 : zeilen.get(0).length;
         int[] pos = {-1};
@@ -1129,7 +1310,7 @@ final class FakeJdbc {
                     pos[0]++;
                     return pos[0] < zeilen.size();
                 case "getObject": {
-                    Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
+                    Object o = spalte(zeilen.get(pos[0]), a);
                     warNull[0] = o == null;
                     return o instanceof Bfilewert w ? bfile(w) : o;
                 }
@@ -1139,7 +1320,7 @@ final class FakeJdbc {
                     return o instanceof byte[] d ? blob(d) : null;
                 }
                 case "getString": {
-                    Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
+                    Object o = spalte(zeilen.get(pos[0]), a);
                     warNull[0] = o == null;
                     return o == null ? null : o.toString();
                 }

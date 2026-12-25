@@ -3,7 +3,10 @@ package com.dan.mediadbstudio.suche;
 import com.dan.mediadbstudio.verbindung.Abfrage;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -45,6 +48,85 @@ public final class SucheDienst {
         }
     }
 
+    /**
+     * Ein Filter nach der Art des Mediums und nach den Eigenschaften seiner Fassungen (seit E3, Entscheidung 14).
+     * Die Art ist die des Mediums. Dauer, Bildgröße und Format müssen an <em>einer</em> Fassung zusammen stimmen,
+     * und zwar an einer, die ORDX gelesen hat.
+     *
+     * @param art           BILD, TON, FILM, DOKUMENT oder SONSTIGES; {@code null}: jede
+     * @param dauerAbMs     Dauer mindestens, in Millisekunden
+     * @param dauerUnterMs  Dauer darunter
+     * @param langAb        lange Seite des Bildes mindestens, in Punkten
+     * @param kurzAb        kurze Seite mindestens
+     * @param kurzUnter     kurze Seite darunter
+     * @param format        Format, wie ORDX es nennt (MP4, JFIF, PNGF …)
+     */
+    public record Filter(String art, Long dauerAbMs, Long dauerUnterMs, Integer langAb, Integer kurzAb,
+            Integer kurzUnter, String format) {
+
+        public static final Filter KEINER = new Filter(null, null, null, null, null, null, null);
+
+        /** Filtert er überhaupt? */
+        public boolean leer() {
+            return art == null && !fassung();
+        }
+
+        /** Stellt er Bedingungen an eine Fassung? */
+        public boolean fassung() {
+            return dauerAbMs != null || dauerUnterMs != null || langAb != null || kurzAb != null || kurzUnter != null
+                    || format != null;
+        }
+
+        /**
+         * Die Bedingung für eine Abfrage über die Medien {@code m} einer Mediatabelle, mit führendem {@code AND};
+         * leer, wenn nichts zu filtern ist. Die Werte kommen in dieser Reihenfolge nach {@code binde}.
+         *
+         * @param t der geprüfte Name der Mediatabelle
+         */
+        String bedingung(String t, List<Object> binde) {
+            StringBuilder b = new StringBuilder();
+            if (art != null) {
+                b.append(" AND m.art = ?");
+                binde.add(art);
+            }
+            if (fassung()) {
+                String lang = "GREATEST(JSON_VALUE(f.eigenschaften, '$.breite' RETURNING NUMBER),"
+                        + " JSON_VALUE(f.eigenschaften, '$.hoehe' RETURNING NUMBER))";
+                String kurz = "LEAST(JSON_VALUE(f.eigenschaften, '$.breite' RETURNING NUMBER),"
+                        + " JSON_VALUE(f.eigenschaften, '$.hoehe' RETURNING NUMBER))";
+                String dauer = "JSON_VALUE(f.eigenschaften, '$.dauer_ms' RETURNING NUMBER)";
+                b.append(" AND EXISTS (SELECT 1 FROM ").append(t.toLowerCase(Locale.ROOT)).append("_fassung f WHERE"
+                        + " f.medium_id = m.medium_id AND JSON_VALUE(f.eigenschaften, '$.status') IN ('OK', 'WARNUNG')");
+                if (dauerAbMs != null) {
+                    b.append(" AND ").append(dauer).append(" >= ?");
+                    binde.add(dauerAbMs);
+                }
+                if (dauerUnterMs != null) {
+                    b.append(" AND ").append(dauer).append(" < ?");
+                    binde.add(dauerUnterMs);
+                }
+                if (langAb != null) {
+                    b.append(" AND ").append(lang).append(" >= ?");
+                    binde.add(langAb);
+                }
+                if (kurzAb != null) {
+                    b.append(" AND ").append(kurz).append(" >= ?");
+                    binde.add(kurzAb);
+                }
+                if (kurzUnter != null) {
+                    b.append(" AND ").append(kurz).append(" < ?");
+                    binde.add(kurzUnter);
+                }
+                if (format != null) {
+                    b.append(" AND JSON_VALUE(f.eigenschaften, '$.format') = ?");
+                    binde.add(format);
+                }
+                b.append(")");
+            }
+            return b.toString();
+        }
+    }
+
     private SucheDienst() {
     }
 
@@ -56,16 +138,32 @@ public final class SucheDienst {
      */
     public static List<Treffer> medien(Abfrage a, String tabelle, Suchausdruck s, String bereich, int hoechstens)
             throws SQLException {
+        return medien(a, tabelle, s, bereich, Filter.KEINER, hoechstens);
+    }
+
+    /**
+     * Sucht in den Medien einer Mediatabelle, die besten zuerst – nur unter denen, die der Filter durchlässt.
+     *
+     * @param filter Art des Mediums und Eigenschaften einer Fassung; {@code null}: kein Filter
+     */
+    public static List<Treffer> medien(Abfrage a, String tabelle, Suchausdruck s, String bereich, Filter filter,
+            int hoechstens) throws SQLException {
         String t = name(tabelle);
         String abfrage = s.fuerMedien(bereich);
+        List<Object> innenWerte = new ArrayList<>();
+        innenWerte.add(abfrage);
+        String bedingung = filter == null ? "" : filter.bedingung(t, innenWerte);
+        innenWerte.add(hoechstens);
         String innen = "(SELECT m.medium_id, m.kennung, m.titel, m.art, SCORE(1) AS bewertung FROM " + t
-                + " m WHERE CONTAINS(m.kennung, ?, 1) > 0 ORDER BY SCORE(1) DESC, m.kennung) t WHERE ROWNUM <= ?";
+                + " m WHERE CONTAINS(m.kennung, ?, 1) > 0" + bedingung + " ORDER BY SCORE(1) DESC, m.kennung) t WHERE"
+                + " ROWNUM <= ?";
         try {
+            List<Object> werte = new ArrayList<>(List.of(t + "_SX", s.fuerAusschnitt(), AN, AUS, TRENNER));
+            werte.addAll(innenWerte);
             return a.liste("SELECT t.medium_id, t.kennung, t.titel, t.art, t.bewertung, ctx_doc.snippet(index_name"
                     + " => ?, textkey => TO_CHAR(t.medium_id), text_query => ?, starttag => ?, endtag => ?,"
                     + " separator => ?) FROM " + innen, rs -> new Treffer(tabelle, rs.getLong(1), rs.getString(2),
-                    rs.getString(3), rs.getString(4), rs.getInt(5), lesbar(rs.getString(6))), t + "_SX",
-                    s.fuerAusschnitt(), AN, AUS, TRENNER, abfrage, hoechstens);
+                    rs.getString(3), rs.getString(4), rs.getInt(5), lesbar(rs.getString(6))), werte.toArray());
         } catch (SQLException x) {
             if (!ausschnittFehlt(x)) {
                 throw x;
@@ -73,8 +171,44 @@ public final class SucheDienst {
             // Die Abfrage findet, aber CTX_DOC.SNIPPET nimmt sie nicht (etwa ein roher Ausdruck): ohne Ausschnitt.
             return a.liste("SELECT t.medium_id, t.kennung, t.titel, t.art, t.bewertung FROM " + innen,
                     rs -> new Treffer(tabelle, rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                            rs.getInt(5), null), abfrage, hoechstens);
+                            rs.getInt(5), null), innenWerte.toArray());
         }
+    }
+
+    /**
+     * Die Medien einer Mediatabelle, die der Filter durchlässt – ohne Suchwort, nach Titel geordnet (seit E3).
+     * Braucht keinen Text-Index. Die Treffer haben die Bewertung 0 und keinen Ausschnitt.
+     */
+    public static List<Treffer> gefiltert(Abfrage a, String tabelle, Filter filter, int hoechstens)
+            throws SQLException {
+        String t = name(tabelle);
+        List<Object> werte = new ArrayList<>();
+        String bedingung = filter == null ? "" : filter.bedingung(t, werte);
+        werte.add(hoechstens);
+        return a.liste("SELECT t.medium_id, t.kennung, t.titel, t.art FROM (SELECT m.medium_id, m.kennung, m.titel,"
+                + " m.art FROM " + t.toLowerCase(Locale.ROOT) + " m WHERE m.medium_id IS NOT NULL" + bedingung + " ORDER BY m.titel, m.kennung) t"
+                + " WHERE ROWNUM <= ?", rs -> new Treffer(tabelle, rs.getLong(1), rs.getString(2), rs.getString(3),
+                rs.getString(4), 0, null), werte.toArray());
+    }
+
+    /**
+     * Die Eigenschaften der Hauptfassungen einiger Medien, als JSON nach der Nummer des Mediums (seit E3) – für die
+     * Zeile „1920 × 1080 · 1:03 · MP4“ am Treffer. Ein Medium ohne gelesene Hauptfassung fehlt.
+     */
+    public static Map<Long, String> merkmale(Abfrage a, String tabelle, List<Long> medien) throws SQLException {
+        Map<Long, String> m = new HashMap<>();
+        String t = name(tabelle);
+        for (int von = 0; von < medien.size(); von += 500) {
+            List<Long> teil = medien.subList(von, Math.min(medien.size(), von + 500));
+            String fragezeichen = String.join(", ", java.util.Collections.nCopies(teil.size(), "?"));
+            for (Object[] z : a.liste("SELECT medium_id, eigenschaften FROM " + t.toLowerCase(Locale.ROOT)
+                    + "_fassung WHERE hauptfassung = 'J'"
+                    + " AND eigenschaften IS NOT NULL AND medium_id IN (" + fragezeichen + ")",
+                    rs -> new Object[] {rs.getLong(1), rs.getString(2)}, teil.toArray())) {
+                m.put((Long) z[0], (String) z[1]);
+            }
+        }
+        return m;
     }
 
     /** Sucht in den Marken einer Mediatabelle; geordnet nach Medium und Zeit. */

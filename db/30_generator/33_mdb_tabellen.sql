@@ -10,6 +10,8 @@
 --   X_FASSUNG  die Dateien eines Mediums, je Fassung eine Speicherart:
 --              BLOB (Inhalt in der Datenbank), BFILE (Quelle und Dateiname)
 --              oder URL
+--              dazu ihre Eigenschaften (seit E3): die Antwort von ORDX als
+--              JSON, wann und von wem gelesen - siehe MDB_EIGENSCHAFTEN
 --   X_MARKE    Sprungmarken: Kapitel und gesprochener Text mit Zeit in ms
 --   X_V, X_FASSUNG_V  Sichten mit dem echten BFILE-Wert (Entscheidung 2 zu A2)
 --   dazu drei Sequenzen und drei Trigger
@@ -42,6 +44,9 @@
 -- ORA-20911 Name belegt, ORA-20912 falscher Zustand, ORA-20913 nicht leer,
 -- ORA-20914 Angaben zur Spalte ungueltig, ORA-20915 Spalte unbekannt,
 -- ORA-20916 DDL gescheitert.
+--
+-- nachruesten (seit E3) bringt eine Mediatabelle aus einem aelteren Stand auf
+-- den heutigen Aufbau; der Nachtrag ruft es fuer jede, die es schon gibt.
 -- AUTHID DEFINER.
 -- ===========================================================================
 
@@ -107,6 +112,12 @@ CREATE OR REPLACE PACKAGE mdb_tabellen AUTHID DEFINER AS
 
   -- Zahl der Medien; NULL bei einem Entwurf.
   FUNCTION anzahl(p_name VARCHAR2) RETURN NUMBER;
+
+  -- Bringt eine angelegte Mediatabelle, die ein aelterer Stand des Generators
+  -- erzeugt hat, auf den heutigen Aufbau (seit E3): gibt X_FASSUNG die Spalten
+  -- der Eigenschaften, wenn sie fehlen, und legt Trigger und Sicht der Fassungen
+  -- neu an. An den Zeilen aendert sich nichts. Wiederholbar.
+  PROCEDURE nachruesten(p_name VARCHAR2);
 
 END mdb_tabellen;
 /
@@ -317,7 +328,18 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
            '       q.verzeichnis,' || c_nl ||
            '       f.datei,' || c_nl ||
            '       mdb_datei.verweis(q.verzeichnis, f.datei) AS zeiger,' || c_nl ||
-           '       f.url, f.dateiname, f.mime, f.bytes, f.sha256, f.position, f.angelegt_am, f.geaendert_am' || c_nl ||
+           '       f.url, f.dateiname, f.mime, f.bytes, f.sha256, f.position, f.angelegt_am, f.geaendert_am,' || c_nl ||
+           '       f.eigenschaften, f.eig_gelesen_am, f.eig_gelesen_von,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.status'') AS eig_status,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.art'') AS eig_art,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.format'') AS eig_format,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.kompression'') AS eig_kompression,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.breite'' RETURNING NUMBER) AS eig_breite,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.hoehe'' RETURNING NUMBER) AS eig_hoehe,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.dauer_ms'' RETURNING NUMBER) AS eig_dauer_ms,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.bildrate'' RETURNING NUMBER) AS eig_bildrate,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.seiten'' RETURNING NUMBER) AS eig_seiten,' || c_nl ||
+           '       JSON_VALUE(f.eigenschaften, ''$.fehlertext'') AS eig_hinweis' || c_nl ||
            '  FROM ' || n || '_fassung f' || c_nl ||
            '  JOIN ' || n || ' m' || c_nl ||
            '    ON m.medium_id = f.medium_id' || c_nl ||
@@ -351,6 +373,26 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
            '  END IF;' || c_nl ||
            'END ' || p_trigger || ';';
   END ausloeser;
+
+  -- Der Trigger der Fassungen (seit E3): wie ausloeser mit Aenderungsdatum, nur
+  -- dass geaendert_am bleibt, wenn eine Anweisung die Eigenschaften schreibt.
+  -- Was ORDX ueber eine Datei herausfindet, ist keine Aenderung der Fassung.
+  FUNCTION ausloeser_fassung(p_name VARCHAR2) RETURN VARCHAR2 IS
+    n VARCHAR2(30) := LOWER(p_name);
+  BEGIN
+    RETURN 'CREATE OR REPLACE TRIGGER ' || n || '_fassung_biu' || c_nl ||
+           '  BEFORE INSERT OR UPDATE ON ' || n || '_fassung' || c_nl ||
+           '  FOR EACH ROW' || c_nl ||
+           'BEGIN' || c_nl ||
+           '  IF INSERTING THEN' || c_nl ||
+           '    IF :NEW.fassung_id IS NULL THEN' || c_nl ||
+           '      :NEW.fassung_id := ' || n || '_fassung_seq.NEXTVAL;' || c_nl ||
+           '    END IF;' || c_nl ||
+           '  ELSIF NOT UPDATING(''EIGENSCHAFTEN'') THEN' || c_nl ||
+           '    :NEW.geaendert_am := SYSDATE;' || c_nl ||
+           '  END IF;' || c_nl ||
+           'END ' || n || '_fassung_biu;';
+  END ausloeser_fassung;
 
   -- Alle Anweisungen, die eine Mediatabelle erzeugen, in der Reihenfolge der Ausfuehrung
   FUNCTION anweisungen(p_tabelle mdb_mediatabelle%ROWTYPE) RETURN t_liste IS
@@ -427,6 +469,9 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
          '  position         NUMBER(4)           DEFAULT 1 NOT NULL,' || c_nl ||
          '  angelegt_am      DATE                DEFAULT SYSDATE NOT NULL,' || c_nl ||
          '  geaendert_am     DATE,' || c_nl ||
+         '  eigenschaften    CLOB,' || c_nl ||
+         '  eig_gelesen_am   DATE,' || c_nl ||
+         '  eig_gelesen_von  VARCHAR2(10),' || c_nl ||
          '  CONSTRAINT ' || n || '_fassung_pk PRIMARY KEY (fassung_id),' || c_nl ||
          '  CONSTRAINT ' || n || '_fassung_m_fk FOREIGN KEY (medium_id) REFERENCES ' || n || ' (medium_id) ON DELETE CASCADE,' || c_nl ||
          '  CONSTRAINT ' || n || '_fassung_q_fk FOREIGN KEY (quelle_id) REFERENCES mdb_quelle (quelle_id),' || c_nl ||
@@ -439,9 +484,11 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
          '    OR (speicherart = ''URL''   AND inhalt IS NULL     AND quelle_id IS NULL     AND datei IS NULL     AND url IS NOT NULL)),' || c_nl ||
          '  CONSTRAINT ' || n || '_fassung_sha_ck CHECK (sha256 IS NULL' || c_nl ||
          '    OR (LENGTH(sha256) = 64 AND TRANSLATE(sha256, ''#0123456789abcdef'', ''#'') IS NULL)),' || c_nl ||
-         '  CONSTRAINT ' || n || '_fassung_bytes_ck CHECK (bytes IS NULL OR bytes >= 0)' || c_nl ||
+         '  CONSTRAINT ' || n || '_fassung_bytes_ck CHECK (bytes IS NULL OR bytes >= 0),' || c_nl ||
+         '  CONSTRAINT ' || n || '_fassung_eig_ck CHECK (eigenschaften IS JSON)' || c_nl ||
          ')' || c_nl ||
-         'LOB (inhalt) STORE AS SECUREFILE');
+         'LOB (inhalt) STORE AS SECUREFILE' || c_nl ||
+         'LOB (eigenschaften) STORE AS SECUREFILE');
 
     dazu('CREATE TABLE ' || n || '_marke (' || c_nl ||
          '  marke_id         NUMBER(12)          NOT NULL,' || c_nl ||
@@ -460,7 +507,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
     dazu('CREATE INDEX ' || n || '_marke_m_ix ON ' || n || '_marke (medium_id, art, ab_ms)');
 
     dazu(ausloeser(n || '_biu', n, 'medium_id', n || '_seq', TRUE));
-    dazu(ausloeser(n || '_fassung_biu', n || '_fassung', 'fassung_id', n || '_fassung_seq', TRUE));
+    dazu(ausloeser_fassung(p_tabelle.name));
     dazu(ausloeser(n || '_marke_bi', n || '_marke', 'marke_id', n || '_marke_seq', FALSE));
 
     -- Volltextsuche (Stufe E1): Index der Medien, Index der Marken, Trigger
@@ -946,6 +993,58 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
     END IF;
     RETURN anzahl_von(t.name);
   END anzahl;
+
+  PROCEDURE nachruesten(p_name VARCHAR2) IS
+    t mdb_mediatabelle%ROWTYPE := zeile(p_name);
+    n VARCHAR2(30) := LOWER(t.name);
+    k PLS_INTEGER;
+  BEGIN
+    IF t.zustand <> c_angelegt THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_zustand_falsch,
+        'Die Mediatabelle ' || t.name || ' ist noch ein Entwurf - es gibt nichts nachzuruesten.');
+    END IF;
+    SELECT COUNT(*)
+      INTO k
+      FROM user_tab_columns
+     WHERE table_name = t.name || '_FASSUNG'
+       AND column_name IN ('EIGENSCHAFTEN', 'EIG_GELESEN_AM', 'EIG_GELESEN_VON');
+    IF k = 0 THEN
+      fuehre_aus(t.name, 'NACHRUESTEN',
+        'ALTER TABLE ' || n || '_fassung ADD (' || c_nl ||
+        '  eigenschaften    CLOB,' || c_nl ||
+        '  eig_gelesen_am   DATE,' || c_nl ||
+        '  eig_gelesen_von  VARCHAR2(10)' || c_nl ||
+        ')' || c_nl ||
+        'LOB (eigenschaften) STORE AS SECUREFILE');
+    ELSIF k < 3 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_ddl_gescheitert,
+        'Der Tabelle ' || t.name || '_FASSUNG fehlen ' || (3 - k) || ' der drei Spalten der Eigenschaften - ' ||
+        'bitte von Hand ansehen (EIGENSCHAFTEN, EIG_GELESEN_AM, EIG_GELESEN_VON).');
+    END IF;
+    SELECT COUNT(*)
+      INTO k
+      FROM user_constraints
+     WHERE table_name = t.name || '_FASSUNG'
+       AND constraint_name = t.name || '_FASSUNG_EIG_CK';
+    IF k = 0 THEN
+      fuehre_aus(t.name, 'NACHRUESTEN',
+        'ALTER TABLE ' || n || '_fassung ADD CONSTRAINT ' || n || '_fassung_eig_ck CHECK (eigenschaften IS JSON)');
+    END IF;
+    fuehre_aus(t.name, 'NACHRUESTEN', ausloeser_fassung(t.name));
+    fuehre_aus(t.name, 'NACHRUESTEN', sicht_fassung(t.name));
+    -- die Sicht der Medien und was das ALTER TABLE sonst ungueltig gemacht hat
+    sichten_neu(t.name);
+    SELECT COUNT(*)
+      INTO k
+      FROM user_objects
+     WHERE object_name IN (t.name || '_BIU', t.name || '_FASSUNG_BIU', t.name || '_MARKE_BI',
+                           t.name || '_SX_BU', t.name || '_V', t.name || '_FASSUNG_V')
+       AND status <> 'VALID';
+    IF k > 0 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_ddl_gescheitert,
+        k || ' der Trigger und Sichten von ' || t.name || ' sind nach dem Nachruesten ungueltig.');
+    END IF;
+  END nachruesten;
 
 END mdb_tabellen;
 /

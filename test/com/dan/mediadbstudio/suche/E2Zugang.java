@@ -108,6 +108,60 @@ public final class E2Zugang {
                 + " Stellen · " + (a.length() > 110 ? a.substring(0, 110) + " …" : a);
     }
 
+    // ------------------------------------------------------------------ Filter (seit E3)
+
+    /** Die vier Pillen des Filters, wie sie stehen: „Art: alle | Dauer: beliebig | …“. */
+    public static String filter(Modul m) {
+        return s(m).artwahl.text() + " | " + s(m).dauerwahl.text() + " | " + s(m).groessewahl.text() + " | "
+                + s(m).formatwahl.text();
+    }
+
+    /** Die Werte einer Pille des Filters ({@code ART}, {@code DAUER}, {@code GROESSE}, {@code FORMAT}). */
+    public static List<String> filterwerte(Modul m, String welche) {
+        List<String> l = new ArrayList<>();
+        for (Schalterleiste.Schalter x : pille(m, welche).werte()) {
+            l.add(x.text());
+        }
+        return l;
+    }
+
+    /** Wählt in einer Pille des Filters wie ein Klick in ihrer Liste. */
+    public static void filtere(Modul m, String welche, String kennung) throws Exception {
+        SwingUtilities.invokeAndWait(() -> pille(m, welche).waehle(kennung));
+    }
+
+    private static com.dan.mediadbstudio.oberflaeche.Auswahlpille pille(Modul m, String welche) {
+        switch (welche) {
+            case "ART":
+                return s(m).artwahl;
+            case "DAUER":
+                return s(m).dauerwahl;
+            case "GROESSE":
+                return s(m).groessewahl;
+            default:
+                return s(m).formatwahl;
+        }
+    }
+
+    /** Setzt die Suchzeile, ohne zu suchen. */
+    public static void tippe(Modul m, String text) throws Exception {
+        SwingUtilities.invokeAndWait(() -> s(m).suchfeld.setText(text));
+    }
+
+    public static boolean filterWegZuSehen(Modul m) {
+        return s(m).filterWeg.isVisible();
+    }
+
+    public static void filterAufheben(Modul m) throws Exception {
+        SwingUtilities.invokeAndWait(() -> s(m).filterWeg.doClick());
+    }
+
+    /** Was ein gezeigter Treffer über seine Hauptfassung sagt: „1920 × 1080 · 1:03 · MP4“. */
+    public static String merkmale(Modul m, int zeile) {
+        List<Zeile> l = s(m).treffer();
+        return zeile < 0 || zeile >= l.size() ? null : l.get(zeile).merkmale();
+    }
+
     /** Was die Liste sagt, wenn sie leer ist; sonst {@code null}. */
     public static String leer(Modul m) {
         return s(m).treffer().isEmpty() ? s(m).liste.leer() : null;

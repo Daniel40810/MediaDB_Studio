@@ -6,6 +6,10 @@ import com.dan.ficons.FIcon;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
+import com.dan.mediadbstudio.suche.SucheDienst.Filter;
+import com.dan.mediadbstudio.oberflaeche.Auswahlpille;
+import com.dan.mediadbstudio.eigenschaften.EigenschaftenDienst;
+import com.dan.mediadbstudio.eigenschaften.Eigenschaften;
 import com.dan.mediadbstudio.Version;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Medium;
@@ -84,7 +88,11 @@ public final class SucheModul implements Modul {
     }
 
     /** Ein Treffer mit den Marken, die dieselbe Suche in seinem Medium gefunden hat. */
-    record Zeile(Treffer treffer, List<Markentreffer> marken) {
+    record Zeile(Treffer treffer, List<Markentreffer> marken, String merkmale) {
+
+        Zeile(Treffer treffer, List<Markentreffer> marken) {
+            this(treffer, marken, "");
+        }
 
         String schluessel() {
             return treffer.tabelle() + "/" + treffer.mediumId();
@@ -112,6 +120,12 @@ public final class SucheModul implements Modul {
     private final JLabel rohText = new JLabel("Oracle-Text-Ausdruck");
     final Schalterleiste tabellen = new Schalterleiste(true);
     final Schalterleiste bereiche = new Schalterleiste(true);
+    final Auswahlpille artwahl = new Auswahlpille("Art");
+    final Auswahlpille dauerwahl = new Auswahlpille("Dauer");
+    final Auswahlpille groessewahl = new Auswahlpille("Bildgröße");
+    final Auswahlpille formatwahl = new Auswahlpille("Format");
+    final FButton filterWeg = new FButton("Filter aufheben");
+    private final JLabel filterText = new JLabel("Filter");
     final FButton ansehen = new FButton("Ansehen");
     final FButton inBibliothek = new FButton("In der Bibliothek zeigen");
     final Liste liste = new Liste();
@@ -131,7 +145,11 @@ public final class SucheModul implements Modul {
     private transient Oeffner oeffner;
     private transient Zeiger zeiger;
     private transient Suchausdruck letzte;
+    private transient Filter letzterFilter = Filter.KEINER;
+    private transient List<String> formate = List.of();
     private String letzterBereich;
+    private boolean gesucht;
+    private boolean stelltFilter;
     private int gewaehlt = -1;
     private boolean laedtStand;
     private boolean sucht;
@@ -189,6 +207,9 @@ public final class SucheModul implements Modul {
         gezeigt = List.of();
         bilder.clear();
         letzte = null;
+        letzterFilter = Filter.KEINER;
+        gesucht = false;
+        formate = List.of();
         gewaehlt = -1;
         gelesen = false;
         suchLauf++;
@@ -285,7 +306,20 @@ public final class SucheModul implements Modul {
         s.auftrag("Suche: Katalog und Stand der Indizes lesen", a -> {
             Stand st = BibliothekDienst.katalog(a);
             List<Index> ix = st.passt() ? SucheDienst.stand(a) : List.<Index>of();
-            return new Object[] {st, ix};
+            // die Formate, die es in den Fassungen gibt – für den Filter (seit E3)
+            java.util.TreeSet<String> f = new java.util.TreeSet<>();
+            if (st.passt()) {
+                for (Mediatabelle t : st.tabellen()) {
+                    if (t.angelegt()) {
+                        try {
+                            f.addAll(EigenschaftenDienst.formate(a, t.name()));
+                        } catch (SQLException x) {
+                            Protokoll.info("Suche: Formate von " + t.name() + " nicht gelesen – " + Protokoll.kurz(x));
+                        }
+                    }
+                }
+            }
+            return new Object[] {st, ix, new ArrayList<>(f)};
         }, e -> {
             laedtStand = false;
             if (s != sitzung) {
@@ -295,7 +329,11 @@ public final class SucheModul implements Modul {
             @SuppressWarnings("unchecked")
             List<Index> ix = (List<Index>) e[1];
             indizes = ix;
+            @SuppressWarnings("unchecked")
+            List<String> fo = (List<String>) e[2];
+            formate = fo;
             gelesen = true;
+            filterpillen();
             pillen();
             zeigen();
         }, x -> {
@@ -323,29 +361,50 @@ public final class SucheModul implements Modul {
             melde(katalog == null ? "Der Katalog ist nicht gelesen." : "Das Schema passt nicht zu diesem Studio.", true);
             return;
         }
-        Suchausdruck q = roh.an() ? Suchausdruck.roh(suchfeld.getText()) : Suchausdruck.aus(suchfeld.getText());
-        String problem = q.problem();
+        Filter filter = filter();
+        // ohne Suchwort, aber mit Filter: die Medien, die der Filter durchlässt (seit E3)
+        boolean ohneWort = suchfeld.getText().trim().isEmpty() && !filter.leer();
+        Suchausdruck q = ohneWort ? null : roh.an() ? Suchausdruck.roh(suchfeld.getText())
+                : Suchausdruck.aus(suchfeld.getText());
+        String problem = q == null ? null : q.problem();
         if (problem != null) {
             melde(problem, true);
             return;
         }
-        List<String> wo = durchsuchbar();
+        List<String> wo = ohneWort ? angelegte() : durchsuchbar();
         if (wo.isEmpty()) {
-            melde("Keine Mediatabelle hat einen Index, der bereit ist – siehe rechts.", true);
+            melde(ohneWort ? "Es gibt keine angelegte Mediatabelle." : "Keine Mediatabelle hat einen Index, der bereit"
+                    + " ist – siehe rechts.", true);
             return;
         }
-        String b = ALLE.equals(bereiche.gewaehlt()) ? null : bereiche.gewaehlt();
+        String b = ohneWort || ALLE.equals(bereiche.gewaehlt()) ? null : bereiche.gewaehlt();
         // Marken gibt es nur zu gesprochenem Text und Kapiteln; ein anderer Bereich hat keine
-        String art = b == null ? "" : "GESPROCHENER_TEXT".equals(b) ? "TEXT" : "KAPITEL".equals(b) ? "KAPITEL" : null;
+        String art = ohneWort ? null : b == null ? "" : "GESPROCHENER_TEXT".equals(b) ? "TEXT" : "KAPITEL".equals(b)
+                ? "KAPITEL" : null;
         int lauf = ++suchLauf;
         sucht = true;
         melde("Suche läuft …", false);
         schalter();
         long t0 = System.nanoTime();
-        s.auftrag("Suche: " + q, a -> {
+        s.auftrag("Suche: " + (q == null ? "Filter " + filterText(filter) : q + (filter.leer() ? "" : " · Filter "
+                + filterText(filter))), a -> {
             List<Zeile> l = new ArrayList<>();
             for (String t : wo) {
-                List<Treffer> medien = SucheDienst.medien(a, t, q, b, MEDIEN_HOECHSTENS);
+                List<Treffer> medien = q == null ? SucheDienst.gefiltert(a, t, filter, MEDIEN_HOECHSTENS)
+                        : SucheDienst.medien(a, t, q, b, filter, MEDIEN_HOECHSTENS);
+                Map<Long, String> merkmale = Map.of();
+                if (!medien.isEmpty()) {
+                    try {
+                        List<Long> ids = new ArrayList<>();
+                        for (Treffer m : medien) {
+                            ids.add(m.mediumId());
+                        }
+                        merkmale = SucheDienst.merkmale(a, t, ids);
+                    } catch (SQLException x) {
+                        // ein Treffer ohne Eigenschaften bleibt ein Treffer
+                        Protokoll.info("Suche: Eigenschaften zu " + t + " nicht gelesen – " + Protokoll.kurz(x));
+                    }
+                }
                 List<Markentreffer> marken = List.of();
                 if (art != null && !medien.isEmpty()) {
                     try {
@@ -358,11 +417,11 @@ public final class SucheModul implements Modul {
                 for (Treffer m : medien) {
                     List<Markentreffer> eigene = new ArrayList<>();
                     for (Markentreffer k : marken) {
-                        if (k.mediumId() == m.mediumId() && (art.isEmpty() || art.equals(k.art()))) {
+                        if (k.mediumId() == m.mediumId() && art != null && (art.isEmpty() || art.equals(k.art()))) {
                             eigene.add(k);
                         }
                     }
-                    l.add(new Zeile(m, List.copyOf(eigene)));
+                    l.add(new Zeile(m, List.copyOf(eigene), Eigenschaften.aus(merkmale.get(m.mediumId())).kurz()));
                 }
             }
             l.sort((x, y) -> x.treffer().bewertung() != y.treffer().bewertung()
@@ -375,6 +434,8 @@ public final class SucheModul implements Modul {
             }
             sucht = false;
             letzte = q;
+            letzterFilter = filter;
+            gesucht = true;
             letzterBereich = b;
             letzteMs = (System.nanoTime() - t0) / 1_000_000L;
             alle = List.copyOf(l);
@@ -393,6 +454,150 @@ public final class SucheModul implements Modul {
             melde(x instanceof SQLException q2 ? SucheDienst.meldung(q2) : Protokoll.kurz(x), true);
             schalter();
         });
+    }
+
+    /** Der Filter, wie die vier Pillen ihn gerade zeigen. */
+    Filter filter() {
+        String art = ALLE.equals(artwahl.gewaehlt()) ? null : artwahl.gewaehlt();
+        Long ab = null;
+        Long unter = null;
+        switch (String.valueOf(dauerwahl.gewaehlt())) {
+            case "KURZ":
+                unter = 60_000L;
+                break;
+            case "MITTEL":
+                ab = 60_000L;
+                unter = 300_000L;
+                break;
+            case "LANG":
+                ab = 300_000L;
+                break;
+            default:
+                break;
+        }
+        Integer lang = null;
+        Integer kurz = null;
+        Integer kurzUnter = null;
+        switch (String.valueOf(groessewahl.gewaehlt())) {
+            case "KLEIN":
+                kurzUnter = 720;
+                break;
+            case "HD":
+                lang = 1280;
+                kurz = 720;
+                break;
+            case "FULLHD":
+                lang = 1920;
+                kurz = 1080;
+                break;
+            case "UHD":
+                lang = 3840;
+                kurz = 2160;
+                break;
+            default:
+                break;
+        }
+        String format = ALLE.equals(formatwahl.gewaehlt()) ? null : formatwahl.gewaehlt();
+        return new Filter(art, ab, unter, lang, kurz, kurzUnter, format);
+    }
+
+    /** Der Filter in Worten: „Film · über 5 Minuten · ab Full HD · MP4“. */
+    private String filterText(Filter f) {
+        List<String> t = new ArrayList<>();
+        for (Auswahlpille p : new Auswahlpille[] {artwahl, dauerwahl, groessewahl, formatwahl}) {
+            if (p.gewaehlt() != null && !ALLE.equals(p.gewaehlt())) {
+                for (Schalterleiste.Schalter x : p.werte()) {
+                    if (x.kennung().equals(p.gewaehlt())) {
+                        t.add(x.text());
+                    }
+                }
+            }
+        }
+        return f.leer() ? "" : String.join(" · ", t);
+    }
+
+    /** Füllt die vier Pillen des Filters; das Format mit dem, was in den Fassungen vorkommt. */
+    private void filterpillen() {
+        stelltFilter = true;
+        try {
+            artwahl.setzen(List.of(new Schalterleiste.Schalter(ALLE, "alle"), new Schalterleiste.Schalter("FILM", "Film"),
+                    new Schalterleiste.Schalter("BILD", "Bild"), new Schalterleiste.Schalter("TON", "Ton"),
+                    new Schalterleiste.Schalter("DOKUMENT", "Dokument"),
+                    new Schalterleiste.Schalter("SONSTIGES", "Sonstiges")));
+            dauerwahl.setzen(List.of(new Schalterleiste.Schalter(ALLE, "beliebig"),
+                    new Schalterleiste.Schalter("KURZ", "unter 1 Minute"),
+                    new Schalterleiste.Schalter("MITTEL", "1 bis 5 Minuten"),
+                    new Schalterleiste.Schalter("LANG", "ab 5 Minuten")));
+            groessewahl.setzen(List.of(new Schalterleiste.Schalter(ALLE, "beliebig"),
+                    new Schalterleiste.Schalter("KLEIN", "kleiner als HD"),
+                    new Schalterleiste.Schalter("HD", "ab HD (1280 × 720)"),
+                    new Schalterleiste.Schalter("FULLHD", "ab Full HD (1920 × 1080)"),
+                    new Schalterleiste.Schalter("UHD", "ab 4K (3840 × 2160)")));
+            List<Schalterleiste.Schalter> f = new ArrayList<>();
+            f.add(new Schalterleiste.Schalter(ALLE, "alle"));
+            for (String x : formate) {
+                f.add(new Schalterleiste.Schalter(x, x));
+            }
+            formatwahl.setzen(f);
+        } finally {
+            stelltFilter = false;
+        }
+        filterZeigen();
+    }
+
+    private void filterZeigen() {
+        boolean an = !filter().leer();
+        for (Auswahlpille p : new Auswahlpille[] {artwahl, dauerwahl, groessewahl, formatwahl}) {
+            p.betonen(p.gewaehlt() != null && !ALLE.equals(p.gewaehlt()));
+        }
+        filterWeg.setVisible(an);
+    }
+
+    /** Setzt alle vier Pillen des Filters zurück und sucht neu, wenn schon gesucht war. */
+    void filterAufheben() {
+        stelltFilter = true;
+        try {
+            for (Auswahlpille p : new Auswahlpille[] {artwahl, dauerwahl, groessewahl, formatwahl}) {
+                p.waehle(ALLE);
+            }
+        } finally {
+            stelltFilter = false;
+        }
+        filterGeaendert();
+    }
+
+    private void filterGeaendert() {
+        if (stelltFilter) {
+            return;
+        }
+        filterZeigen();
+        boolean mitWort = !suchfeld.getText().trim().isEmpty();
+        if (!filter().leer() || mitWort && gesucht) {
+            suche();
+        } else if (gesucht) {
+            // kein Wort, kein Filter mehr: Die Liste ist wieder leer
+            suchLauf++;
+            alle = List.of();
+            letzte = null;
+            letzterFilter = Filter.KEINER;
+            gesucht = false;
+            melde(null, false);
+            pillen();
+            filtern();
+        }
+    }
+
+    /** Die angelegten Mediatabellen. */
+    List<String> angelegte() {
+        List<String> l = new ArrayList<>();
+        if (katalog != null) {
+            for (Mediatabelle t : katalog.tabellen()) {
+                if (t.angelegt()) {
+                    l.add(t.name());
+                }
+            }
+        }
+        return l;
     }
 
     /** Die Mediatabellen, deren Index der Medien bereit ist. */
@@ -574,12 +779,12 @@ public final class SucheModul implements Modul {
         }
         String vorher = tabellen.gewaehlt();
         List<Schalterleiste.Schalter> t = new ArrayList<>();
-        t.add(new Schalterleiste.Schalter(ALLE, "Alle Mediatabellen", null, letzte == null ? -1 : alle.size()));
+        t.add(new Schalterleiste.Schalter(ALLE, "Alle Mediatabellen", null, !gesucht ? -1 : alle.size()));
         if (katalog != null) {
             for (Mediatabelle m : katalog.tabellen()) {
                 if (m.angelegt()) {
                     t.add(new Schalterleiste.Schalter(m.name(), m.titel() == null ? m.name() : m.titel(), null,
-                            letzte == null ? -1 : zahl.getOrDefault(m.name(), 0)));
+                            !gesucht ? -1 : zahl.getOrDefault(m.name(), 0)));
                 }
             }
         }
@@ -633,16 +838,19 @@ public final class SucheModul implements Modul {
         } else if (!katalog.passt()) {
             unterzeile.setText("Das Schema hat die Version " + katalog.schemaVersion() + ", dieses Studio erwartet "
                     + Version.SCHEMA_ERWARTET + " – die Suche bleibt aus.");
-        } else if (letzte != null) {
+        } else if (gesucht) {
             int stellen = 0;
             for (Zeile z : gezeigt) {
                 stellen += z.marken().size();
             }
-            unterzeile.setText(sitzung.beschreibung() + " · „" + letzte.eingabe() + "“" + (letzterBereich == null ? ""
-                    : " im Bereich " + bereichText(letzterBereich)) + ": " + gezeigt.size() + (gezeigt.size() == 1
-                    ? " Medium" : " Medien") + ", " + stellen + (stellen == 1 ? " Stelle" : " Stellen") + " · "
-                    + letzteMs + " ms" + (alle.size() >= MEDIEN_HOECHSTENS ? " · mehr als " + MEDIEN_HOECHSTENS
-                    + " Treffer, gezeigt sind die besten" : ""));
+            String filter = filterText(letzterFilter);
+            String wonach = letzte == null ? "Filter " + filter : "„" + letzte.eingabe() + "“" + (letzterBereich == null
+                    ? "" : " im Bereich " + bereichText(letzterBereich)) + (filter.isEmpty() ? "" : " · Filter "
+                    + filter);
+            unterzeile.setText(sitzung.beschreibung() + " · " + wonach + ": " + gezeigt.size() + (gezeigt.size() == 1
+                    ? " Medium" : " Medien") + (letzte == null ? "" : ", " + stellen + (stellen == 1 ? " Stelle"
+                    : " Stellen")) + " · " + letzteMs + " ms" + (alle.size() >= MEDIEN_HOECHSTENS ? " · mehr als "
+                    + MEDIEN_HOECHSTENS + " Treffer, gezeigt sind die " + (letzte == null ? "ersten" : "besten") : ""));
         } else {
             int n = durchsuchbar().size();
             unterzeile.setText(sitzung.beschreibung() + " · " + n + (n == 1 ? " Mediatabelle" : " Mediatabellen")
@@ -708,7 +916,24 @@ public final class SucheModul implements Modul {
         inBibliothek.setVariant(FButtonVariant.GHOST);
         aktionen.add(ansehen);
         aktionen.add(inBibliothek);
-        for (JComponent c : new JComponent[] {titel, unterzeile, zeile, tabellen, bereiche, aktionen}) {
+        JPanel filterzeile = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        filterzeile.setOpaque(false);
+        filterWeg.setVariant(FButtonVariant.GHOST);
+        filterWeg.setVisible(false);
+        filterzeile.add(filterText);
+        for (Auswahlpille p : new Auswahlpille[] {artwahl, dauerwahl, groessewahl, formatwahl}) {
+            filterzeile.add(p);
+            p.beobachten(this::filterGeaendert);
+        }
+        filterzeile.add(filterWeg);
+        filterWeg.addActionListener(e -> filterAufheben());
+        artwahl.setToolTipText("Die Art des Mediums");
+        dauerwahl.setToolTipText("Dauer einer Fassung, wie ORDX sie gelesen hat");
+        groessewahl.setToolTipText("Bildgröße einer Fassung – auch hochkant");
+        formatwahl.setToolTipText("Format einer Fassung, wie ORDX es nennt");
+        filterText.setToolTipText("Filtert die Treffer; ohne Suchwort zeigt die Liste alle Medien, die passen."
+                + " Dauer, Bildgröße und Format müssen an einer Fassung zusammen stimmen.");
+        for (JComponent c : new JComponent[] {titel, unterzeile, zeile, tabellen, bereiche, filterzeile, aktionen}) {
             c.setAlignmentX(JComponent.LEFT_ALIGNMENT);
         }
         zeile.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
@@ -721,6 +946,8 @@ public final class SucheModul implements Modul {
         kopf.add(tabellen);
         kopf.add(Box.createVerticalStrut(6));
         kopf.add(bereiche);
+        kopf.add(Box.createVerticalStrut(6));
+        kopf.add(filterzeile);
         kopf.add(Box.createVerticalStrut(10));
         kopf.add(aktionen);
         blatt.add(kopf, BorderLayout.NORTH);
@@ -778,6 +1005,7 @@ public final class SucheModul implements Modul {
                 suche();
             }
         });
+        filterpillen();
         ansehen.addActionListener(e -> ansehen());
         inBibliothek.addActionListener(e -> zeigeInBibliothek());
         abgleichen.addActionListener(e -> pflege("Abgleichen"));
@@ -807,6 +1035,8 @@ public final class SucheModul implements Modul {
         meldung.setFont(Look.schrift(FFontRole.BODY));
         rohText.setFont(Look.schrift(FFontRole.BODY));
         rohText.setForeground(roh.an() ? Look.text() : Look.leise());
+        filterText.setFont(Look.schrift(FFontRole.BODY));
+        filterText.setForeground(Look.leise());
         standTitel.setFont(Look.schrift(FFontRole.BODY).deriveFont(Font.BOLD, 17f));
         standTitel.setForeground(Look.text());
         liste.repaint();
@@ -1141,8 +1371,9 @@ public final class SucheModul implements Modul {
         String leer() {
             return sitzung == null ? "Nicht verbunden."
                     : sucht ? "Suche läuft …"
-                    : letzte == null ? "Ein Wort oder mehrere eingeben und Enter drücken. Anführungszeichen halten"
-                    + " eine Wortfolge zusammen, ein Minus vor einem Wort schließt es aus."
+                    : !gesucht ? "Ein Wort oder mehrere eingeben und Enter drücken. Anführungszeichen halten"
+                    + " eine Wortfolge zusammen, ein Minus vor einem Wort schließt es aus. Ein Filter allein zeigt"
+                    + " alle Medien, die passen."
                     : "Nichts gefunden" + (alle.isEmpty() ? "." : " in dieser Mediatabelle.");
         }
 
@@ -1215,19 +1446,22 @@ public final class SucheModul implements Modul {
                 y += fmFett.getDescent() + 2 + fm.getAscent();
                 g2.setFont(f);
                 g2.setColor(Look.leise());
-                g2.drawString(gekuerzt(t.kennung() + " · " + t.tabelle() + (t.art() == null ? "" : " · " + t.art()), fm,
-                        tb), tx, y);
+                // Kennung, Mediatabelle, Art – und was ORDX über die Hauptfassung weiß (seit E3)
+                g2.drawString(gekuerzt(t.kennung() + " · " + t.tabelle() + (t.art() == null ? "" : " · " + t.art())
+                        + (z.merkmale() == null || z.merkmale().isEmpty() ? "" : " · " + z.merkmale()), fm, tb), tx, y);
 
-                // Bewertung
-                int px = r.x + r.width - RAND - BALKEN;
-                int py = r.y + RAND + 6;
-                g2.setColor(Look.alpha(Look.text(), 28));
-                g2.fillRoundRect(px, py, BALKEN, 6, 6, 6);
-                g2.setColor(t.bewertung() >= 50 ? Look.ok() : t.bewertung() >= 25 ? Look.gold() : Look.leise());
-                g2.fillRoundRect(px, py, Math.max(4, BALKEN * Math.min(100, t.bewertung()) / 100), 6, 6, 6);
-                g2.setColor(Look.leise());
-                String zahl = String.valueOf(t.bewertung());
-                g2.drawString(zahl, px + BALKEN - fm.stringWidth(zahl), py + 8 + fm.getAscent());
+                // Bewertung – ein Treffer nur des Filters hat keine
+                if (t.bewertung() > 0) {
+                    int px = r.x + r.width - RAND - BALKEN;
+                    int py = r.y + RAND + 6;
+                    g2.setColor(Look.alpha(Look.text(), 28));
+                    g2.fillRoundRect(px, py, BALKEN, 6, 6, 6);
+                    g2.setColor(t.bewertung() >= 50 ? Look.ok() : t.bewertung() >= 25 ? Look.gold() : Look.leise());
+                    g2.fillRoundRect(px, py, Math.max(4, BALKEN * Math.min(100, t.bewertung()) / 100), 6, 6, 6);
+                    g2.setColor(Look.leise());
+                    String zahl = String.valueOf(t.bewertung());
+                    g2.drawString(zahl, px + BALKEN - fm.stringWidth(zahl), py + 8 + fm.getAscent());
+                }
 
                 // Ausschnitt
                 y += fm.getDescent() + 4;

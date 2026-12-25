@@ -174,7 +174,14 @@ public final class Reiter extends JPanel {
         Fassung jetzt = vorher == null ? null : fassung(String.valueOf(vorher.id()));
         fassung = jetzt != null ? jetzt : haupt(neuesMedium);
         kopfZeigen();
-        return vorher == null ? fassung != null : !vorher.equals(fassung);
+        // neu gelesene Eigenschaften sind kein anderer Inhalt: Dafür wird nichts neu geladen
+        return vorher == null ? fassung != null : !ohneEigenschaften(vorher).equals(ohneEigenschaften(fassung));
+    }
+
+    private static Fassung ohneEigenschaften(Fassung f) {
+        return f == null ? null : new Fassung(f.id(), f.bezeichnung(), f.haupt(), f.speicherart(), f.quelle(),
+                f.datei(), f.url(), f.dateiname(), f.mime(), f.bytes(), f.sha256(), f.position(), f.angelegt(),
+                f.geaendert());
     }
 
     /** Wählt eine Fassung des Mediums, wie die Pille es tut. */
@@ -210,6 +217,11 @@ public final class Reiter extends JPanel {
         return m.fassungen().isEmpty() ? null : m.fassungen().get(0);
     }
 
+    /** Die Zeile unter dem Titel: Mediatabelle, Kennung, Fassung, Ort, Typ, Größe und Eigenschaften. */
+    String kopfzeile() {
+        return zeile.getText();
+    }
+
     private void kopfZeigen() {
         titel.setText(medium.titel() == null || medium.titel().isBlank() ? medium.kennung() : medium.titel());
         Fassung f = fassung;
@@ -224,6 +236,11 @@ public final class Reiter extends JPanel {
             }
             if (f.bytes() != null) {
                 z.append(" · ").append(MedienDienst.groesse(f.bytes()));
+            }
+            // was ORDX über die Datei herausgefunden hat (seit E3): Maße, Dauer, Format
+            String eig = f.eig().kurz();
+            if (!eig.isEmpty()) {
+                z.append(" · ").append(eig);
             }
         }
         zeile.setText(z.toString());
@@ -319,7 +336,7 @@ public final class Reiter extends JPanel {
 
     /** Der geholte Inhalt der gezeigten Fassung, wenn er im Speicher liegt; sonst {@code null}. */
     Inhalt inhalt() {
-        return inhalt != null && inhalt.daten() != null && inhaltVon != null && inhaltVon.equals(fassung) ? inhalt
+        return inhalt != null && inhalt.daten() != null && inhaltVon != null && ohneEigenschaften(inhaltVon).equals(ohneEigenschaften(fassung)) ? inhalt
                 : null;
     }
 

@@ -1,10 +1,10 @@
 MediaDB_Studio · C3 Check – Textdatei gegen PDBORCL
-Lauf 25.12.2026 05:07:44 · Java 21.0.8 · MediaDB_Studio 0.9.0 (Stufe E1)
+Lauf 25.12.2026 06:42:48 · Java 21.0.8 · MediaDB_Studio 0.11.0 (Stufe E3)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema-Nachtrag 0.4.1
-  ok      mdb_info.version – 0.5.0
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – E1-1
+  ok      mdb_info.version – 0.5.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – E3-1
   ok      MDB_MEDIEN: die vier Unterprogramme zur Textdatei – 4
   ok      alle Objekte im Schema sind gültig – 0
 
@@ -24,7 +24,7 @@ Lauf 25.12.2026 05:07:44 · Java 21.0.8 · MediaDB_Studio 0.9.0 (Stufe E1)
   ok      gespeichert und neu geladen: Titel mit Umlauten, eigene Spalten aus den Kopfzeilen – AKTUALISIERT · Rundgang für Überflieger – äöüß € · C3 Check · 25.12.2026 · 12,5 · Ja
   ok      der Text beim Medium ist der gespeicherte; die Datei hat dieselbe SHA-256 – 3444 Zeichen
   ok      ein Kapitel mehr, die Fassungen unberührt – 8 · 1:Original/BFILE/true/VIDEOS_CTX/22838380, 2:Ohne Stimme/BFILE/false/VIDEOS_CTX/22753228
-  info    Textdatei gespeichert und Medium neu geladen in 256 ms (zwei Filme mit zusammen 43,5 MB neu vermessen)
+  info    Textdatei gespeichert und Medium neu geladen in 239 ms (zwei Filme mit zusammen 43,5 MB neu vermessen)
   ok      derselbe Text noch einmal: unverändert – UNVERAENDERT
   ok      abgelehnt mit ORA-20930: ein Text, der nach seinen Kopfzeilen zu einem anderen Medium gehört – ORA-20930: Der Text gehoert nach seinen Kopfzeilen zum Medium VIDEOS_CTX/E99, nicht zu VIDEOS_CTX/E01 - die Kopfzeile MEDIUM: VIDEOS_CTX/E01 stellt das klar.
   ok      abgelehnt mit ORA-20922: ein Datum, das keines ist – ORA-20922: Kopfzeile ERSTELLT: "bald" ist kein Datum (JJJJ-MM-TT oder TT.MM.JJJJ).
@@ -63,9 +63,9 @@ FERTIG: N
   ok      Editor zum Bearbeiten: Titel im Formular geändert, gespeichert – BEARBEITEN|Textdatei gespeichert, c3check_editor neu geladen. · Im Editor geändert · TON
 
 == 6 Nichts geblieben
-  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 105 Objekte
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 109 Objekte
   ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
   ok      die Dateien des Laufs sind aus dem Ordner der Quelle MEDIEN gelöscht – 0/0/0
   ok      keine offene Transaktion in der Studio-Sitzung
 
-41 bestanden, 0 fehlgeschlagen, 2 Hinweise · 10068 ms
+41 bestanden, 0 fehlgeschlagen, 2 Hinweise · 10867 ms

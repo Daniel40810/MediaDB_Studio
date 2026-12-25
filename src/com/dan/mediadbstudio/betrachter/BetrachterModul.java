@@ -509,7 +509,8 @@ public final class BetrachterModul implements Modul {
         Long hin = r.nimmStelle();
         FilmAnsicht.Uebernahme u = hin == null ? wechsel : new FilmAnsicht.Uebernahme(hin, true, 1f);
         FilmAnsicht v = new FilmAnsicht(a, d == Darstellung.TON, r.titel(), Inhaltsdienst.name(f)
-                + (f.bytes() == null ? "" : " · " + MedienDienst.groesse(f.bytes())));
+                + (f.bytes() == null ? "" : " · " + MedienDienst.groesse(f.bytes()))
+                + (f.eig().kurz().isEmpty() ? "" : " · " + f.eig().kurz()));
         v.beiMeldung(r::melde);
         v.setzeSprungmarken(sprungmarken(r.medium()));
         v.beiStandbild(() -> standbildFragen(r));
