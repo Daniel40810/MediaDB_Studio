@@ -1,10 +1,10 @@
 MediaDB_Studio · E3 Check – Eigenschaften der Fassungen gegen PDBORCL
-Lauf 25.12.2026 08:11:55 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
+Lauf 25.12.2026 09:35:20 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema-Nachtrag 0.5.1
-  ok      mdb_info.version – 0.6.0
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F1-2
+  ok      mdb_info.version – 0.6.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F2-2
   ok      Paket MDB_EIGENSCHAFTEN ist da und gültig – MDB_EIGENSCHAFTEN PACKAGE VALID, MDB_EIGENSCHAFTEN PACKAGE BODY VALID
   ok      alle Objekte im Schema sind gültig – 0
   ok      MEDIADB erreicht ORDX in dieser Datenbank – ORDX 1.0.0
@@ -23,13 +23,13 @@ Lauf 25.12.2026 08:11:55 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      das Lesen hat geaendert_am keiner Fassung angefasst – 0
   info    Medien/Fassungen/Marken/letzte Änderung der Medien: 40/121/691/20261224214253 (in e2_check.txt stand vor dem Nachtrag 40/121/691/20261224214253)
   info    Adressen (liest das Studio, „Alle nachlesen“ in der Bibliothek): 1, davon gelesen 1
-  ok      VIDEOS_ORADEV/E06 „Standbild“ (BLOB, 17,7 KB): Die Engine im Studio liest dasselbe wie ORDX in der Datenbank – 640 × 360 · JFIF · 16 Werte · im Studio mit Holen 18 ms
-  ok      VIDEOS_ORADEV/E01 „Ohne Stimme“ (BFILE, 9,3 MB): Die Engine im Studio liest dasselbe wie ORDX in der Datenbank – 1920 × 1080 · 1:03 · MP4 · 28 Werte · im Studio mit Holen 82 ms
+  ok      VIDEOS_ORADEV/E06 „Standbild“ (BLOB, 17,7 KB): Die Engine im Studio liest dasselbe wie ORDX in der Datenbank – 640 × 360 · JFIF · 16 Werte · im Studio mit Holen 19 ms
+  ok      VIDEOS_ORADEV/E01 „Ohne Stimme“ (BFILE, 9,3 MB): Die Engine im Studio liest dasselbe wie ORDX in der Datenbank – 1920 × 1080 · 1:03 · MP4 · 28 Werte · im Studio mit Holen 89 ms
 
 == 3 Eine eigene Mediatabelle: Die Datenbank liest, das Studio liest
   ok      die DDL-Vorschau nennt die drei Spalten, die Prüfbedingung, den Trigger und die Sicht – 7556 Zeichen
   ok      angelegt: Trigger und Sichten gültig, die Eigenschaften als SecureFile – 0 · YES
-  info    angelegt mit Lesen der Eigenschaften: Verweis 173 ms, eingelagert 38 ms
+  info    angelegt mit Lesen der Eigenschaften: Verweis 206 ms, eingelagert 41 ms
   ok      ein Verweis (BFILE): beim Anlegen gelesen – Film, AVI, 640 × 360, vier Sekunden, von ORDX – true · VIDEO · AVI · 640 · 360 · 4000 · ORDX
   ok      eine eingelagerte Fassung (BLOB): beim Anlegen gelesen – Bild, PNG, 640 × 360, von ORDX – true · BILD · PNGF · 640 × 360 · PNGF · ORDX
   ok      eine Adresse: Die Datenbank liest sie nicht – an der Fassung steht nichts – null
@@ -50,14 +50,14 @@ Lauf 25.12.2026 08:11:55 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
 
 == 4 Das Studio: Nachlesen und das Blatt „Fassungen“
   ok      Nachlesen über den Dienst: Der Datenbank bleibt die Datei ohne Format, das Studio liest die Adresse – 0 · 1 · 1
-  info    1 Fassung gelesen (0 von ORDX in der Datenbank, 1 vom Studio), 1 nicht lesbar · 60 ms · gemeldet: [0/1 netz.png, 1/1 ]
+  info    1 Fassung gelesen (0 von ORDX in der Datenbank, 1 vom Studio), 1 nicht lesbar · 61 ms · gemeldet: [0/1 netz.png, 1/1 ]
   ok      die Adresse: gelesen vom Studio – Bild, PNG, 1280 × 720 – true · 1280 × 720 · PNGF · STUDIO
   ok      eine Adresse, die nicht antwortet: nicht lesbar, der Grund steht an der Fassung – NICHT_LESBAR · true
-  ok      Bibliothek, Blatt „Fassungen“: der Film mit Format, Bild, Dauer – und wer gelesen hat – [Format: Film · AVI · video/x-msvideo, Bild: 640 × 360 Punkte · 25 Bilder/s · MJPG · 24 Bit, Dauer: 0:04 · 2.684 kbit/s, Ton: ohne Ton, Gelesen: 25.12.2026 08:12 · ORDX in der Datenbank]
-  info    die Adresse im Blatt: [Format: Bild · PNGF · image/png, Bild: 1280 × 720 Punkte · DEFLATE · 32BITRGBA, Gelesen: 25.12.2026 08:12 · das Studio, mit der Engine von ORDX]
-  ok      „Eigenschaften lesen“ an der Adresse: Das Studio liest sie neu, und das Blatt zeigt es – Eigenschaften der Fassung „Im Netz“ gelesen. · [Format: Bild · PNGF · image/png, Bild: 1280 × 720 Punkte · DEFLATE · 32BITRGBA, Gelesen: 25.12.2026 08:12 · das Studio, mit der Engine von ORDX]
+  ok      Bibliothek, Blatt „Fassungen“: der Film mit Format, Bild, Dauer – und wer gelesen hat – [Format: Film · AVI · video/x-msvideo, Bild: 640 × 360 Punkte · 25 Bilder/s · MJPG · 24 Bit, Dauer: 0:04 · 2.684 kbit/s, Ton: ohne Ton, Gelesen: 25.12.2026 09:35 · ORDX in der Datenbank]
+  info    die Adresse im Blatt: [Format: Bild · PNGF · image/png, Bild: 1280 × 720 Punkte · DEFLATE · 32BITRGBA, Gelesen: 25.12.2026 09:35 · das Studio, mit der Engine von ORDX]
+  ok      „Eigenschaften lesen“ an der Adresse: Das Studio liest sie neu, und das Blatt zeigt es – Eigenschaften der Fassung „Im Netz“ gelesen. · [Format: Bild · PNGF · image/png, Bild: 1280 × 720 Punkte · DEFLATE · 32BITRGBA, Gelesen: 25.12.2026 09:35 · das Studio, mit der Engine von ORDX]
   info    Bild: docs/pruefung/e3_check_bibliothek.png
-  ok      „Alle nachlesen“: meldet das Ergebnis für die Mediatabelle – E3CHECK: 0 Fassungen gelesen (0 von ORDX in der Datenbank, 0 vom Studio), 1 nicht lesbar · 9 ms
+  ok      „Alle nachlesen“: meldet das Ergebnis für die Mediatabelle – E3CHECK: 0 Fassungen gelesen (0 von ORDX in der Datenbank, 0 vom Studio), 1 nicht lesbar · 7 ms
 
 == 5 Die Suche mit Filter
   ok      Filter „Film“: die Art des Mediums – [e3check_film]
@@ -74,20 +74,20 @@ Lauf 25.12.2026 08:11:55 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      Format „AVI“ ohne Suchwort: der Film, mit seinen Eigenschaften in der Zeile – [e3check_film] · 640 × 360 · 0:04 · AVI
   info    MEDIADB@PDBORCL · 21.3.0.0.0 · Filter AVI: 1 Medium · 16 ms
   ok      „Art: Film“ ohne Suchwort über alle Mediatabellen: aus E3CHECK der Film – [e3check_film] · Alle Mediatabellen 41, Erklärvideos 40, E3 Check 1 · *
-  info    MEDIADB@PDBORCL · 21.3.0.0.0 · Filter Film: 41 Medien · 21 ms
-  ok      dazu das Suchwort „Hafen“: aus E3CHECK nur der Film, mit Bewertung – [e3check_film] · MEDIADB@PDBORCL · 21.3.0.0.0 · „Hafen“ · Filter Film: 11 Medien, 9 Stellen · 434 ms
+  info    MEDIADB@PDBORCL · 21.3.0.0.0 · Filter Film: 41 Medien · 25 ms
+  ok      dazu das Suchwort „Hafen“: aus E3CHECK nur der Film, mit Bewertung – [e3check_film] · MEDIADB@PDBORCL · 21.3.0.0.0 · „Hafen“ · Filter Film: 11 Medien, 9 Stellen · 489 ms
   ok      Wechsel auf „Art: Bild“ sucht neu: jetzt das Bild – [e3check_bild]
   ok      „Filter aufheben“: wieder beide – [e3check_bild, e3check_film]
   info    Bild: docs/pruefung/e3_check_suche.png
-  info    „ab Full HD“ ohne Suchwort über alle Mediatabellen: Alle Mediatabellen 41, Erklärvideos 40, E3 Check 1 · * · MEDIADB@PDBORCL · 21.3.0.0.0 · Filter ab Full HD (1920 × 1080): 41 Medien · 18 ms
+  info    „ab Full HD“ ohne Suchwort über alle Mediatabellen: Alle Mediatabellen 41, Erklärvideos 40, E3 Check 1 · * · MEDIADB@PDBORCL · 21.3.0.0.0 · Filter ab Full HD (1920 × 1080): 41 Medien · 16 ms
   info    erster Treffer: VIDEOS_GEOTIFF/E05 · Auswertung · 0 · 0 Stellen ·  · 1920 × 1080 · 1:00 · MP4
 
 == 6 Entfernen, nichts geblieben
   ok      von E3CHECK ist nichts übrig – 0
-  ok      Mediatabellen, Spalten, Objekte und Text-Indizes vorher = nachher – 1 Mediatabellen, 4 Spalten, 127 Objekte, 2 Text-Indizes, 0 im Papierkorb
+  ok      Mediatabellen, Spalten, Objekte und Text-Indizes vorher = nachher – 1 Mediatabellen, 4 Spalten, 135 Objekte, 2 Text-Indizes, 0 im Papierkorb
   ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
   ok      an den Eigenschaften von ERKLAERVIDEO hat der Lauf nichts geändert – 121 gelesen, 120 von ORDX, zuletzt 20261225071353
   ok      alle Objekte im Schema sind gültig – 0
   ok      keine offene Transaktion in der Studio-Sitzung
 
-62 bestanden, 0 fehlgeschlagen, 15 Hinweise · 13842 ms
+62 bestanden, 0 fehlgeschlagen, 15 Hinweise · 12991 ms

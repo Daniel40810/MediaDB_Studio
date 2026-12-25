@@ -1,6 +1,6 @@
 MediaDB_Studio · D2 SmokeTest – Wiedergabe von Film und Ton, ohne Datenbank
-Lauf 25.12.2026 08:14:08 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
-  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d2-8893083856087836148
+Lauf 25.12.2026 09:37:15 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
+  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d2-18247186006634576340
 
 == 1 Lesen aus der Datenbank in Stücken
   ok      eingelagert: eine Anweisung holt den Zeiger auf den BLOB – auf einer zweiten Verbindung mit eigenem Programmnamen und auf dem Faden, der öffnet; gelesen ist noch nichts – [SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? [9001]] · [main] · [MediaDB_Studio, MediaDB_Studio-Wiedergabe]
@@ -62,7 +62,7 @@ Das System kann die angegebene Datei nicht finden.
   ok      Wiedergabe: Der Abspieler liest der Reihe nach – nach 12 von 72 Sekunden ein Stück aus der Datenbank, kein Sprung – Film · spielt · 0:12 / 1:12 · 1 Holung · 498869 Byte gelesen
   ok      Sprung auf drei Viertel: ein neues Stück von dort, ein Sprung – 2 Holungen · 1 Sprung · 55000
   info    Bild: docs/pruefung/d2_film.png
-  ok      „Speichern unter …“ schreibt den Film wie in D1 – über die Sitzung, die Wiedergabe läuft weiter – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d2-8893083856087836148\ausgabe\gespeichert_film.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
+  ok      „Speichern unter …“ schreibt den Film wie in D1 – über die Sitzung, die Wiedergabe läuft weiter – Gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d2-18247186006634576340\ausgabe\gespeichert_film.mp4 · 2,5 MB · SHA-256 weicht vom Katalog ab – der Inhalt ist nicht mehr der, mit dem die Fassung angelegt wurde
   ok      Fassung „Standbild“ gewählt: Die Wiedergabe schließt – Abspieler frei, Strom zu, zweite Verbindung zu – und das Bild steht da – BildAnsicht · [MediaDB_Studio]
   ok      Fassung „Hörfassung“: Ton mit derselben Leiste, gelesen aus dem BLOB – Ton · bereit · 0:00 / –:–– · Wiedergabe über VLC – gelesen wird stückweise aus der Datenbank, ohne Zwischendatei.
   ok      Fassung „Film im Netz“: Die Adresse bekommt der Abspieler, die Datenbank wird nicht gefragt; der Ton davor ist freigegeben – Adresse[url=https://medien.example/e01.mp4] · Wiedergabe über VLC – die Adresse ruft VLC selbst ab.
@@ -81,17 +81,17 @@ Das System kann die angegebene Datei nicht finden.
   info    Probefilm: AVI mit 100 JPEG-Bildern, 640 × 360, 25 Bilder je Sekunde, 1267850 Byte – als Verweis; Probeton: WAV, 3 Sekunden, 264644 Byte – eingelagert. Beides hier erzeugt.
   info    Bild: docs/pruefung/d2_vlc_film.png
   ok      VLC spielt den Film aus dem Strom: Dauer 4 Sekunden, Bild 640 × 360, Punkt für Punkt – FILM · 4000 ms · java.awt.Dimension[width=640,height=360]
-  ok      VLC liefert die Bilder, das Studio malt sie: in der Messzeit kamen Bilder an und wurden gemalt – 38 Bilder, 25,3 je Sekunde · 39-mal gemalt · Zeit 1520 ms
-  ok      was zu sehen ist, ist das Bild der Stelle: Das Feld im Probefilm zeigt dieselbe Stelle wie die Uhr – im Bild 0,38 · nach der Uhr 0,38
+  ok      VLC liefert die Bilder, das Studio malt sie: in der Messzeit kamen Bilder an und wurden gemalt – 37 Bilder, 24,7 je Sekunde · 39-mal gemalt · Zeit 1517 ms
+  ok      was zu sehen ist, ist das Bild der Stelle: Das Feld im Probefilm zeigt dieselbe Stelle wie die Uhr – im Bild 0,37 · nach der Uhr 0,38
   ok      in der Pause steht die Zeit; ein Sprung in der Pause holt das Bild der neuen Stelle – Zeit 3000 ms · im Bild 0,76
   ok      und bis zum Ende gespielt – ENDE
   ok      gelesen wurde stückweise über die zweite Verbindung: eine Anweisung auf einem Faden des Betrachters, Stücke aus dem BFILE; über die Sitzung kam nur das Plakat – 6 Stücke · 3585652 Byte · 3 Sprünge · {mediadbstudio-betrachter-4=1, mediadbstudio-db-MediaDB=1}
   ok      nach dem Schließen: kein Abspieler mehr offen, die Datei auf dem Server zu, die zweite Verbindung zu – 0 Abspieler · [MediaDB_Studio]
-  ok      VLC spielt den Ton aus dem BLOB: Dauer 3 Sekunden, die Zeit läuft, kein Bild – TON · 3000 ms · Zeit 1516 ms
+  ok      VLC spielt den Ton aus dem BLOB: Dauer 3 Sekunden, die Zeit läuft, kein Bild – TON · 3000 ms · Zeit 1517 ms
   ok      und bis zum Ende gespielt – eine Anweisung für den Strom, eingelagert (und eine für das Plakat) – ENDE · [SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? [9004], SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? [13]]
 
 == 5 Hauptfenster
-  ok      Version des Studios: mindestens 0.7.0, Stufe D2 oder später – 0.12.0 · F1
+  ok      Version des Studios: mindestens 0.7.0, Stufe D2 oder später – 0.13.0 · F2
   ok      Umgebungscheck ohne VLC: Warnung, die sagt, wofür es fehlt – WARNUNG · nicht gefunden – Film und Ton spielt der Betrachter über VLC 64 Bit ab; ohne gehen sie nur extern
   ok      geplant ist nur noch, was fehlt – [dashboard]
   ok      verbunden – null
@@ -101,4 +101,4 @@ Das System kann die angegebene Datei nicht finden.
   ok      getrennt: Der Betrachter schließt seine Reiter, der Abspieler ist frei, keine Verbindung bleibt offen – []
   ok      mit offenem Film beendet: Das Studio gibt Abspieler und Verbindungen frei – vorher offen: true · danach: []
 
-78 bestanden, 0 fehlgeschlagen, 11 Hinweise · 17909 ms
+78 bestanden, 0 fehlgeschlagen, 11 Hinweise · 17780 ms

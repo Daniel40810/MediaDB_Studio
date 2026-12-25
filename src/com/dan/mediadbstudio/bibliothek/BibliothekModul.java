@@ -1,6 +1,7 @@
 package com.dan.mediadbstudio.bibliothek;
 
 import com.dan.fbutton.FButton;
+import com.dan.mediadbstudio.abgleich.UmlagerDienst;
 import com.dan.fbutton.FButtonVariant;
 import com.dan.ficons.FIcon;
 import com.dan.foptionpane.FOptionPane;
@@ -108,7 +109,10 @@ public final class BibliothekModul implements Modul {
     final FButton fassungHaupt = new FButton("Zur Hauptfassung");
     final FButton fassungWeg = new FButton("Entfernen");
     final FButton eigLesen = new FButton("Eigenschaften lesen");
-    final FButton eigAlle = new FButton("Alle nachlesen …");
+    final FButton eigAlle = new FButton("Eigenschaften nachlesen …");
+    final FButton fassungUmlagern = new FButton("Umlagern …");
+    /** Das Menü der Ziele, solange es offen ist (für Prüfklassen). */
+    private transient javax.swing.JPopupMenu umlagerMenue;
     final Auswahlpille tabellenwahl = new Auswahlpille("Mediatabelle");
     final Suchfeld suchfeld = new Suchfeld("Kennung, Titel oder Schlagwort");
     private final JLabel bereich = new JLabel(" ");
@@ -967,6 +971,8 @@ public final class BibliothekModul implements Modul {
         fassungWeg.setEnabled(frei && f != null && !verweisAusDatei && !(f.haupt() && m.fassungen().size() > 1));
         eigLesen.setEnabled(frei && f != null);
         eigAlle.setEnabled(frei && tabelle != null);
+        // auch ein Verweis aus der Textdatei: Der Lader lässt eine Fassung, die nicht mehr BFILE ist, wie sie ist
+        fassungUmlagern.setEnabled(frei && f != null);
     }
 
     Fassung gewaehlteFassung() {
@@ -1046,6 +1052,115 @@ public final class BibliothekModul implements Modul {
                             + "“ gelesen." : e == null ? "Die Fassung gibt es nicht mehr." : "Die Fassung „"
                             + f.bezeichnung() + "“ ließ sich nicht lesen – der Grund steht bei ihren Eigenschaften.");
         }
+    }
+
+    // ------------------------------------------------------------------ umlagern (seit F2, nur über MDB_UMLAGERN)
+
+    /** Die Ziele, die es für eine Fassung gibt: Beschriftung und Quelle ({@code null} = in die Datenbank). */
+    static List<String[]> umlagerZiele(UmlagerDienst.Kandidat k, List<String> schreibquellen) {
+        List<String[]> l = new ArrayList<>();
+        if (k.hindernis(true) == null) {
+            l.add(new String[] {"In die Datenbank einlagern", null});
+        }
+        if (k.hindernis(false) == null) {
+            for (String q : schreibquellen) {
+                l.add(new String[] {"Als Datei nach " + q + " auslagern", q});
+            }
+        }
+        return l;
+    }
+
+    /** Liest die Ziele für die gewählte Fassung und klappt das Menü am Schalter auf. */
+    void umlagernWaehlen() {
+        Fassung f = gewaehlteFassung();
+        String t = tabelle;
+        Sitzung s = sitzung;
+        if (f == null || t == null || s == null || beschaeftigt || gesperrt()) {
+            return;
+        }
+        s.auftrag("Umlagern: Ziele für „" + f.bezeichnung() + "“ lesen", a -> new Object[] {UmlagerDienst.kandidat(a,
+                t, f.id()), UmlagerDienst.schreibquellen(a)}, e -> {
+                    if (s != sitzung || e[0] == null) {
+                        return;
+                    }
+                    UmlagerDienst.Kandidat k = (UmlagerDienst.Kandidat) e[0];
+                    @SuppressWarnings("unchecked")
+                    List<String> q = (List<String>) e[1];
+                    List<String[]> ziele = umlagerZiele(k, q);
+                    if (ziele.isEmpty()) {
+                        melde("Zum Auslagern gibt es keine Quelle zum Schreiben.", true);
+                        return;
+                    }
+                    javax.swing.JPopupMenu m = new javax.swing.JPopupMenu();
+                    for (String[] z : ziele) {
+                        javax.swing.JMenuItem i = new javax.swing.JMenuItem(z[0]);
+                        i.addActionListener(x -> frageUmlagern(k, z[1]));
+                        m.add(i);
+                    }
+                    com.dan.steuerhaus.thema.Faerber.faerbe(m);
+                    umlagerMenue = m;
+                    if (fassungUmlagern.isShowing()) {
+                        m.show(fassungUmlagern, 0, fassungUmlagern.getHeight() + 2);
+                    }
+                }, x -> melde(Protokoll.kurz(x), true));
+    }
+
+    /** Das Menü der Ziele, wenn es zuletzt aufgeklappt wurde (für Prüfklassen). */
+    javax.swing.JPopupMenu umlagerMenue() {
+        return umlagerMenue;
+    }
+
+    private void frageUmlagern(UmlagerDienst.Kandidat k, String quelle) {
+        String wer = "Die Fassung „" + k.bezeichnung() + "“ von " + k.kennung() + (k.bytes() == null ? "" : " ("
+                + MedienDienst.groesse(k.bytes()) + ")");
+        if (quelle == null) {
+            if (Rueckfrage.ja(fenster(), wer + " in die Datenbank einlagern?\n\n" + ("URL".equals(k.speicherart())
+                    ? "Das Studio ruft die Adresse ab und lädt den Inhalt hoch. Die Fassung ist danach keine Adresse"
+                    + " mehr." : "Die Datenbank liest die Datei " + k.ort() + " und vergleicht sie mit der SHA-256 der"
+                    + " Fassung. Die Datei bleibt liegen."), "Einlagern")) {
+                umlagere(k, null, null);
+            }
+            return;
+        }
+        // beim Auslagern lässt sich der Dateiname ändern – nötig, wenn dort schon eine andere Datei so heißt
+        Kurzfeld name = new Kurzfeld("Dateiname", 320, false);
+        name.setze(k.dateiname() == null ? "" : k.dateiname());
+        JPanel p = new JPanel(new BorderLayout(0, 10));
+        p.setOpaque(false);
+        p.add(Rueckfrage.feld(wer + " als Datei nach " + quelle + " auslagern?\n\n" + ("URL".equals(k.speicherart())
+                ? "Das Studio ruft die Adresse ab; die Datenbank schreibt den Inhalt als Datei."
+                : "Die Datenbank schreibt die Datei, liest sie wieder und vergleicht; erst dann leert sie den"
+                + " eingelagerten Inhalt.") + " Überschrieben wird nichts: Liegt dort schon eine andere Datei dieses"
+                + " Namens, bricht sie ab – dann hilft ein anderer Dateiname.\n\nDateiname am Ziel:"),
+                BorderLayout.CENTER);
+        p.add(name, BorderLayout.SOUTH);
+        if (FOptionPane.showConfirmDialog(fenster(), p, "Auslagern", FOptionPane.OK_CANCEL_OPTION)
+                == FOptionPane.YES_OPTION) {
+            String fehler = UmlagerDienst.dateinameFehler(name.getText());
+            if (fehler != null) {
+                melde(fehler, true);
+            } else {
+                String n = name.getText().trim();
+                umlagere(k, quelle, n.equals(k.dateiname()) ? null : n);
+            }
+        }
+    }
+
+    /**
+     * Lagert eine Fassung um, ohne zu fragen: mit {@code quelle} als Datei dorthin, ohne in die Datenbank.
+     *
+     * @param datei der Dateiname am Ziel; {@code null}: der Dateiname der Fassung
+     */
+    void umlagere(UmlagerDienst.Kandidat k, String quelle, String datei) {
+        String t = tabelle;
+        if (t == null) {
+            return;
+        }
+        tue("Fassung „" + k.bezeichnung() + "“ " + (quelle == null ? "einlagern" : "auslagern nach " + quelle), a -> {
+            UmlagerDienst.lagere(a, t, k, quelle == null, quelle, datei, null);
+            return null;
+        }, "Die Fassung „" + k.bezeichnung() + "“ " + (quelle == null ? "ist eingelagert." : "liegt jetzt als Datei in "
+                + quelle + (datei == null ? "" : ", unter dem Namen " + datei) + "."));
     }
 
     /** Holt für die ganze Mediatabelle nach, was fehlt oder nicht lesbar war. */
@@ -1289,6 +1404,9 @@ public final class BibliothekModul implements Modul {
         aktualisieren.setVariant(FButtonVariant.GHOST);
         knoepfe.add(neu);
         knoepfe.add(aktualisieren);
+        // gilt der ganzen Mediatabelle und steht deshalb hier, nicht im Blatt „Fassungen“ (seit F2)
+        eigAlle.setVariant(FButtonVariant.GHOST);
+        knoepfe.add(eigAlle);
         oben.add(knoepfe, BorderLayout.EAST);
         kopf.add(oben, BorderLayout.NORTH);
 
@@ -1371,7 +1489,7 @@ public final class BibliothekModul implements Modul {
         // erst, was die gewählte Fassung betrifft, dann Hinzufügen und Lesen: So stehen die sieben Schalter schon
         // bei 640 Punkten Breite in zwei Zeilen statt in dreien
         for (FButton b : new FButton[] {fassungAnsehen, fassungName, fassungHaupt, fassungWeg, fassungDazu, eigLesen,
-            eigAlle}) {
+            fassungUmlagern}) {
             b.setVariant(FButtonVariant.GHOST);
             fassungKnoepfe.add(b);
         }
@@ -1443,6 +1561,9 @@ public final class BibliothekModul implements Modul {
         fassungWeg.addActionListener(e -> frageFassungWeg());
         eigLesen.addActionListener(e -> eigenschaftenLesen());
         eigAlle.addActionListener(e -> frageNachlesen());
+        fassungUmlagern.setToolTipText("Diese Fassung einlagern oder als Datei in eine Quelle auslagern – dieselbe"
+                + " Fassung, eine andere Speicherart");
+        fassungUmlagern.addActionListener(e -> umlagernWaehlen());
         zurueck.addActionListener(e -> blaettern(-1));
         weiter.addActionListener(e -> blaettern(1));
         tabellenwahl.beobachten(() -> {

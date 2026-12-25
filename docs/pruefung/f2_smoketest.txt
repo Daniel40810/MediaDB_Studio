@@ -1,0 +1,95 @@
+MediaDB_Studio · F2 SmokeTest – Umlagern zwischen den Speicherarten, ohne Datenbank
+Lauf 25.12.2026 09:32:31 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
+
+== 1 Der Dienst gegen den Stellvertreter
+  ok      die Fassungen der Mediatabelle und wohin sich jede umlagern lässt: ein Verweis nur hinein, eine eingelagerte nur hinaus, eine Adresse beides – 9001 BFILE ein · 9002 BFILE ein · 9003 BLOB aus · 9004 URL ein aus · 9005 BLOB aus · 9006 BLOB aus · 9007 URL ein aus · 9008 BFILE ein ·
+  ok      wo der Inhalt liegt, in Worten – VIDEOS_CTX/e01.mp4 | in der Datenbank · e01.png | http://127.0.0.1:49996/bild.png
+  ok      warum nicht: die zwei Gründe – ist schon eingelagert | ist schon ein Verweis
+  ok      auslagern lässt sich in die Quellen zum Schreiben – [AUSGANG, MEDIEN]
+  ok      was die Bibliothek für eine Fassung anböte: Verweis, eingelagert, Adresse – und eingelagert, wenn es keine Quelle zum Schreiben gibt – [In die Datenbank einlagern] | [Als Datei nach AUSGANG auslagern, Als Datei nach MEDIEN auslagern] | [In die Datenbank einlagern, Als Datei nach AUSGANG auslagern, Als Datei nach MEDIEN auslagern] | []
+  ok      einlagern: ein Aufruf des Pakets, dann der Abschluss – ohne Laufnummer – einlagern COMMIT | [einlagern 9002 Lauf null] | BLOB
+  ok      weigert sich das Paket (die Datei ist anders, ORA-20943), nimmt der Dienst zurück und reicht den Fehler weiter; die Fassung bleibt ein Verweis – SQLException: ORA-20943: Die Datei b01.mp4 in MEDIEN ist anders, als die Fassung sie kennt (SHA-256) - erst im Abgleich auffrischen, dann einlagern. | einlagern ROLLBACK
+  ok      was nicht geht, fragt der Dienst gar nicht erst an: Auslagern ohne Quelle, Einlagern von Eingelagertem, Auslagern eines Verweises – IllegalArgumentException: Zum Auslagern fehlt die Quelle. | IllegalArgumentException: Die Fassung „Standbild“ von VIDEOS_CTX/E01 ist schon eingelagert. | IllegalArgumentException: Die Fassung „Original“ von VIDEOS_CTX/E01 ist schon ein Verweis. | 
+  ok      auslagern: mit der Quelle, ohne eigenen Dateinamen – das Paket nimmt den der Fassung – auslagern COMMIT | [auslagern 9003 nach MEDIEN Lauf null] | BFILE MEDIEN/e01.png
+  ok      liegt am Ziel schon eine andere Datei des Namens (ORA-20931), geht es unter einem anderen Dateinamen – die Fassung trägt ihn danach – SQLException: ORA-20931: In der Quelle MEDIEN liegt schon eine Datei schon_da.png mit anderem Inhalt - sie bleibt, wie sie ist. Bitte einen anderen Dateinamen nennen: in der Bibliothek, Blatt Fassungen, Umlagern. | [auslagern 9006 nach MEDIEN Lauf null, auslagern 9006 nach MEDIEN als plakat_e02.png Lauf null] | auslagern ROLLBACK auslagern COMMIT
+  ok      welche Dateinamen taugen: ohne Ordneranteil, nicht leer – null | Der Dateiname fehlt. | Ein Dateiname ohne Ordneranteil wird erwartet – ohne /, \ und ohne zwei Punkte hintereinander. | true | true
+  ok      eine Adresse hereinholen: Das Studio ruft sie ab, lädt die 1000 Byte hoch und reicht sie dem Paket – aus_adresse COMMIT | [aus_adresse 9004 in die Datenbank Lauf null] | 1000 | BLOB
+  ok      antwortet die Adresse nicht (404), erfährt es die Datenbank für ihr Protokoll; die Fassung bleibt eine Adresse – SQLException: Die Adresse antwortet mit 404. | gescheitert ROLLBACK | [gescheitert 9007 nach BFILE Lauf null] | URL
+  ok      das Protokoll der Datenbank, das Neueste zuerst: sieben Zeilen, drei davon gescheitert – mit dem Grund – [Eintrag[zeit=25.12.2026 09:16:00, kennung=VIDEOS_CTX/E02, bezeichnung=Plakat im Netz, von=URL, nach=BFILE, herkunft=http://127.0.0.1:49996/fehlt.png, ziel=null, bytes=null, gut=false, meldung=Die Adresse antwortet mit 404.], Eintrag[zeit=25.12.2026 09:15:00, kennung=VIDEOS_CTX/E01, bezeichnung=Standbild im Netz, von=URL, nach=BLOB, herkunft=http://127.0.0.1:49996/bild.png, ziel=in der Datenbank, bytes=1000, gut=true, meldung=null], Eintrag[zeit=25.12.2026 09:14:00, kennung=VIDEOS_CTX/E02, bezeichnung=Plakat, von=BLOB, nach=BFILE, herkunft=in der Datenbank, ziel=MEDIEN/plakat_e02.png, bytes=4000, gut=true, meldung=null], Eintrag[zeit=25.12.2026 09:13:00, kennung=VIDEOS_CTX/E02, bezeichnung=Plakat, von=BLOB, nach=BFILE, herkunft=in der Datenbank, ziel=null, bytes=null, gut=false, meldung=ORA-20931: In der Quelle MEDIEN liegt schon eine Datei schon_da.png mit anderem Inhalt - sie bleibt, wie sie ist. Bitte einen anderen Dateinamen nennen: in der Bibliothek, Blatt Fassungen, Umlagern.], Eintrag[zeit=25.12.2026 09:12:00, kennung=VIDEOS_CTX/E01, bezeichnung=Standbild, von=BLOB, nach=BFILE, herkunft=in der Datenbank, ziel=MEDIEN/e01.png, bytes=900, gut=true, meldung=null], Eintrag[zeit=25.12.2026 09:11:00, kennung=MEDIEN/B01, bezeichnung=Original, von=BFILE, nach=BLOB, herkunft=MEDIEN/b01.mp4, ziel=null, bytes=null, gut=false, meldung=ORA-20943: Die Datei b01.mp4 in MEDIEN ist anders, als die Fassung sie kennt (SHA-256) - erst im Abgleich auffrischen, dann einlagern.], Eintrag[zeit=25.12.2026 09:10:00, kennung=VIDEOS_CTX/E01, bezeichnung=Ohne Stimme, von=BFILE, nach=BLOB, herkunft=VIDEOS_CTX/e01_stumm.mp4, ziel=in der Datenbank, bytes=4000, gut=true, meldung=null]]
+  ok      ein Lauf über vier Fassungen: jede für sich abgeschlossen oder zurückgenommen – ein Fehler hält die übrigen nicht auf – lauf einlagern COMMIT einlagern ROLLBACK aus_adresse COMMIT gescheitert ROLLBACK
+  ok      alle vier tragen die Laufnummer – [einlagern 9002 Lauf 41, einlagern 9008 Lauf 41, aus_adresse 9004 in die Datenbank Lauf 41, gescheitert 9007 nach BLOB Lauf 41]
+  ok      das Ergebnis: zwei gelungen, zwei nicht – mit Medium, Fassung und Grund – [MEDIEN/B01 „Original“: ORA-20943: Die Datei b01.mp4 in MEDIEN ist anders, als die Fassung sie kennt (SHA-256) - erst im Abgleich auffrischen, dann einlagern., VIDEOS_CTX/E02 „Plakat im Netz“: Die Adresse antwortet mit 404.]
+  ok      unterwegs meldet der Dienst jede Fassung – [Einlagern: 1 von 4 – VIDEOS_CTX/E01 „Ohne Stimme“, Einlagern: 2 von 4 – MEDIEN/B01 „Original“, Einlagern: 3 von 4 – VIDEOS_CTX/E01 „Standbild im Netz“, Einlagern: 4 von 4 – VIDEOS_CTX/E02 „Plakat im Netz“]
+  ok      so meldet es das Blatt – 2 Fassungen eingelagert · 37 ms · 2 nicht, die erste: MEDIEN/B01 „Original“: ORA-20943: Die Datei b01.mp4 in MEDIEN ist anders, als die Fassung sie kennt (SHA-256) - erst im Abgleich auffrischen, dann einlagern.
+  ok      „Abbrechen“ wirkt vor der nächsten Fassung: Die erste ist ausgelagert und abgeschlossen, die übrigen sind unberührt – 1 · [abgebrochen nach 1 von 3] · lauf auslagern COMMIT · [auslagern 9003 nach AUSGANG Lauf 42] · BLOB
+
+== 2 Das Blatt „Umlagern“ im Modul Abgleich
+  ok      das Modul zeigt zuerst den Abgleich; das Blatt „Umlagern“ hat noch nichts gelesen – ABGLEICH · Abgleichen · Adressen prüfen
+  ok      der Abgleich mit den zwei Wahlknöpfen im niedrigen Fenster (1426 × 640): Nichts ist abgeschnitten oder verdeckt – []
+  ok      Wahlknopf „Umlagern“: Das Blatt liest die Fassungen der Mediatabelle – einmal – UMLAGERN · 1 · Alle 8 · Verweise 3 · Eingelagert 3 · Adressen 2
+  ok      das Ziel: in die Datenbank oder in eine der Quellen zum Schreiben – [in die Datenbank einlagern, als Datei nach AUSGANG auslagern, als Datei nach MEDIEN auslagern]
+  ok      gewählt ist anfangs nichts; „Abgleichen“ gehört zum anderen Blatt und ruht – 0 · Alle wählen · Protokoll
+  ok      ein Verweis beim Ziel „einlagern“: wählbar (○) – auch die Hauptfassung – ○ | VIDEOS_CTX/E01 · Der erste Film | Original · Hauptfassung | Verweis | VIDEOS_CTX/e01.mp4 | 4,9 KB |
+  ok      eine eingelagerte Fassung beim Ziel „einlagern“: nicht wählbar – | VIDEOS_CTX/E01 · Der erste Film | Standbild | Eingelagert | in der Datenbank · e01.png | 900 Byte | Ist schon eingelagert.
+  ok      eine Adresse ohne bekannte Größe – ○ | VIDEOS_CTX/E02 · Der zweite Film | Plakat im Netz | Adresse | http://127.0.0.1:49996/fehlt.png | – |
+  ok      ein Klick wählt nur, was sich umlagern lässt; der Schalter zählt mit – 1 · ● | VIDEOS_CTX/E01 · Einlagern (1) · Alle wählen · Protokoll
+  ok      „Alle wählen“: die drei Verweise und die zwei Adressen – 5 · Einlagern (5) · Alle wählen · Protokoll
+  info    Bild: docs/pruefung/f2_umlagern.png
+  ok      der Lauf: fünf Fassungen in der Reihenfolge der Tabelle, jede für sich – danach liest das Blatt neu – lauf einlagern COMMIT einlagern COMMIT aus_adresse COMMIT gescheitert ROLLBACK einlagern ROLLBACK · 1
+  ok      die Meldung nennt, was gelang und was nicht – mit dem ersten Grund – 3 Fassungen eingelagert · 24 ms · 2 nicht, die erste: VIDEOS_CTX/E02 „Plakat im Netz“: Die Adresse antwortet mit 404.
+  ok      beide Gründe stehen im Protokoll des Studios – 2
+  ok      danach: drei mehr eingelagert, nichts mehr gewählt – Alle 8 · Verweise 1 · Eingelagert 6 · Adressen 1 · 0 · Alle wählen · Protokoll
+  ok      die Adresse ist jetzt eingelagert, unter ihrem Dateinamen – | VIDEOS_CTX/E01 · Der erste Film | Standbild im Netz | Eingelagert | in der Datenbank · bild.png | 1000 Byte | Ist schon eingelagert.
+  ok      Ziel „nach MEDIEN auslagern“: Jetzt sind die eingelagerten wählbar, die Verweise nicht – ○ | VIDEOS_CTX/E01 · | | MEDIEN/B01 · Ein Film ohne Textdatei | Original · Hauptfassung | Verweis | MEDIEN/b01.mp4 | 6,8 KB | Ist schon ein Verweis.
+  ok      Pille „Eingelagert“ und „Alle wählen“: die sechs gezeigten – 6 · 6 · Auslagern (6) · Alle wählen · Protokoll
+  ok      noch einmal „Alle wählen“: wieder keine – 0
+  ok      wechselt das Ziel, bleibt nur gewählt, was dorthin geht: von vier gewählten die Adresse – 1 · Einlagern (1)
+  ok      der Lauf nach MEDIEN: drei Fassungen mit einer Laufnummer – lauf auslagern COMMIT auslagern COMMIT auslagern ROLLBACK · [auslagern 9003 nach MEDIEN Lauf 42, auslagern 9005 nach MEDIEN Lauf 42, auslagern 9006 nach MEDIEN Lauf 42]
+  ok      die Meldung: zwei ausgelagert, eine nicht – am Ziel liegt schon eine andere Datei des Namens (ORA-20931) – 2 Fassungen ausgelagert nach MEDIEN · 4 ms · 1 nicht: VIDEOS_CTX/E02 „Plakat“: ORA-20931: In der Quelle MEDIEN liegt schon eine Datei schon_da.png mit anderem Inhalt - sie bleibt, wie sie ist. Bitte einen anderen Dateinamen nennen: in der Bibliothek, Blatt Fassungen, Umlagern.
+  ok      die ausgelagerte Fassung ist ein Verweis in MEDIEN, unter ihrem Dateinamen – | VIDEOS_CTX/E01 · Der erste Film | Standbild | Verweis | MEDIEN/e01.png | 900 Byte | Ist schon ein Verweis.
+  ok      niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder Pillen – []
+  info    Bild: docs/pruefung/f2_umlagern_klein.png
+  ok      schmales Fenster (1010 × 560): ebenso – []
+  ok      großes Fenster (1600 × 900): ebenso – []
+  ok      „Protokoll“: statt der Fassungen die acht Zeilen der Datenbank, das Neueste zuerst – auch was scheiterte, mit dem Grund – [25.12.2026 09:17:00 | VIDEOS_CTX/E02 | Plakat | Eingelagert → Verweis | in der Datenbank |  | – | gescheitert | ORA-20931: In der Quelle MEDIEN liegt schon eine Datei schon_da.png mit anderem Inhalt - sie bleibt, wie sie ist. Bitte einen anderen Dateinamen nennen: in der Bibliothek, Blatt Fassungen, Umlagern., 25.12.2026 09:16:00 | VIDEOS_CTX/E02 | Original | Eingelagert → Verweis | in der Datenbank | MEDIEN/e02.mp4 | 5,9 KB | in Ordnung |, 25.12.2026 09:15:00 | VIDEOS_CTX/E01 | Standbild | Eingelagert → Verweis | in der Datenbank | MEDIEN/e01.png | 900 Byte | in Ordnung |, 25.12.2026 09:14:00 | MEDIEN/B01 | Original | Verweis → Eingelagert | MEDIEN/b01.mp4 |  | – | gescheitert | ORA-20943: Die Datei b01.mp4 in MEDIEN ist anders, als die Fassung sie kennt (SHA-256) - erst im Abgleich auffrischen, dann einlagern., 25.12.2026 09:13:00 | VIDEOS_CTX/E02 | Plakat im Netz | Adresse → Eingelagert | http://127.0.0.1:49996/fehlt.png |  | – | gescheitert | Die Adresse antwortet mit 404., 25.12.2026 09:12:00 | VIDEOS_CTX/E01 | Standbild im Netz | Adresse → Eingelagert | http://127.0.0.1:49996/bild.png | in der Datenbank | 1000 Byte | in Ordnung |, 25.12.2026 09:11:00 | VIDEOS_CTX/E01 | Ohne Stimme | Verweis → Eingelagert | VIDEOS_CTX/e01_stumm.mp4 | in der Datenbank | 3,9 KB | in Ordnung |, 25.12.2026 09:10:00 | VIDEOS_CTX/E01 | Original | Verweis → Eingelagert | VIDEOS_CTX/e01.mp4 | in der Datenbank | 4,9 KB | in Ordnung |]
+  ok      solange das Protokoll gezeigt ist, lässt sich nichts umlagern; der Schalter führt zurück – Fassungen
+  ok      auch das Protokoll steht im niedrigen Fenster frei – []
+  ok      zurück: wieder die acht Fassungen – false · 8 · Alle wählen · Protokoll
+  ok      Wahlknopf „Abgleich“: das andere Blatt, „Abgleichen“ ist wieder frei – Abgleichen · Adressen prüfen
+  ok      liest der Abgleich neu, gilt das Blatt „Umlagern“ als überholt – gelesen wird es aber erst, wenn es gezeigt wird – 0
+  ok      dann einmal – 1
+
+== 3 Der Schalter „Umlagern …“ in der Bibliothek, Blatt „Fassungen“
+  ok      „Eigenschaften nachlesen …“ gilt der ganzen Mediatabelle und steht jetzt im Kopf der Bibliothek
+  ok      ein Verweis – auch einer, den die Textdatei nennt: „Umlagern …“ ist frei und bietet das Einlagern – frei · [In die Datenbank einlagern]
+  ok      eine eingelagerte Fassung: Das Menü bietet die Quellen zum Schreiben – [Als Datei nach AUSGANG auslagern, Als Datei nach MEDIEN auslagern]
+  ok      für eine Adresse: beides – [In die Datenbank einlagern, Als Datei nach AUSGANG auslagern, Als Datei nach MEDIEN auslagern]
+  ok      die Wahl „nach MEDIEN“: ein Aufruf des Pakets ohne Laufnummer, der Abschluss, die Meldung – und das Medium wird neu gelesen – [auslagern 13 nach MEDIEN Lauf null] · 1 · Die Fassung „Standbild“ liegt jetzt als Datei in MEDIEN.
+  ok      mit einem eigenen Dateinamen: Er geht an das Paket, die Meldung nennt ihn – [auslagern 13 nach AUSGANG als standbild_e01.jpg Lauf null] · Die Fassung „Standbild“ liegt jetzt als Datei in AUSGANG, unter dem Namen standbild_e01.jpg.
+  ok      weigert sich die Datenbank (hinter der Adresse liegt etwas anderes), steht der Grund in der Meldung, und es ist zurückgenommen – [aus_adresse 14] · ORA-20943: Hinter der Adresse liegt etwas anderes, als die Fassung kennt (SHA-256) - sie bleibt eine Adresse.
+  ok      niedriges Fenster (1426 × 640): Die sieben Schalter des Blatts brauchen höchstens zwei Zeilen, keiner ist abgeschnitten oder liegt über Tabelle und Feldern – [] · true
+  info    Bild: docs/pruefung/f2_bibliothek_klein.png
+  ok      schmales Fenster (1010 × 560): nichts abgeschnitten oder verdeckt – []
+  ok      großes Fenster (1600 × 900): ebenso – [] · true
+
+== 4 Versionen und Skripte
+  ok      Studio ab 0.13.0, Schema ab 0.6.1 – 0.13.0 · 0.6.1 · F2-2
+  ok      der Name des Nachtrags passt zur Version des Schemas und wird erst beim Lauf gelesen – kein Festwert, den eine Prüfklasse von gestern behalten könnte – nachtrag_0.6.1.sql
+  ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
+  ok      es gibt genau einen Nachtrag, der etwas tut – nachtrag_0.6.1.sql; alle älteren verweisen auf ihn – [nachtrag_0.6.1.sql] · []
+  ok      db/install.sql: jede aufgerufene Datei ist da; das Umlagern kommt nach dem Abgleich, den Fehlern und den Eigenschaften – Sequenzen, Tabelle, Trigger, Paket – []
+  ok      db/nachtrag_0.6.1.sql: jede aufgerufene Datei ist da; das Umlagern kommt nach dem Abgleich, den Fehlern und den Eigenschaften – Sequenzen, Tabelle, Trigger, Paket – []
+  ok      db/install.sql: MDB_DATEI und MDB_TEXT, auf die das Paket baut, kommen vor ihm
+  ok      der Nachtrag nimmt 0.6.0 und 0.6.1 an, prüft am Ende die sechs Objekte des Umlagerns und setzt die Version
+  ok      die neuen und geänderten Skripte sind ASCII mit Unix-Zeilenenden – []
+  ok      das Paket schließt nicht ab – außer in der eigenen Transaktion, die einen Fehler festhält – 1 · 1
+  ok      im Fehlerzweig hält das Paket erst Nummer und Meldung fest und reicht eigene Fehler mit beidem neu weiter – vor jedem der fünf RAISE; und die Prozedur für das Protokoll fängt im gewöhnlichen Ablauf nichts ab: Sie fragt mit COUNT und MAX, statt Fehler zu fangen – 5 · 5
+  ok      keine Funktion, die nur der Rumpf kennt, steht in einer SQL-Anweisung (PLS-00231) – []
+  ok      überschrieben wird nie: Vor dem Schreiben fragt das Paket, ob die Datei da ist; bei anderem Inhalt bricht es ab (ORA-20931)
+  ok      auslagern: erst die Datei ablegen und vergleichen, dann den Inhalt leeren; scheitert das Umstellen, nimmt das Paket die eigene Datei zurück
+  ok      einlagern: Die SHA-256 muss stimmen, bevor etwas geändert wird (ORA-20943), und keine Datei wird entfernt; eine Sperre für Verweise aus der Textdatei gibt es nicht – der Lader lässt Eingelagertes, wie es ist
+  ok      die zwei neuen Fehler stehen in MDB_FEHLER: ORA-20942 und ORA-20943
+  ok      das Protokoll hängt an der Mediatabelle und kennt nur die zwei Ziele und zwei Ergebnisse
+  ok      kein Name ist in den Skripten zweimal vergeben – 41 Namen in einem Namensraum; das Paket heißt MDB_UMLAGERN, die Tabelle MDB_UMLAGERUNG – []
+
+80 bestanden, 0 fehlgeschlagen, 3 Hinweise · 8699 ms

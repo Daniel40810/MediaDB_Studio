@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MediaDB_Studio - Schema MEDIADB 0.6.0 (Stufe F1) - Installation
+-- MediaDB_Studio - Schema MEDIADB 0.6.1 (Stufe F2) - Installation
 --
 -- Legt an: den Tablespace MEDIADB_DATA, den Benutzer MEDIADB mit seinen
 -- Rechten, die sechs Verzeichnisobjekte MEDIADB_* (vier Videoordner und die
@@ -12,7 +12,8 @@
 -- Volltextsuche (Paket MDB_SUCHE, Prozedur MDB_SUCHDOK, Sicht MDB_SUCHE_V) und ab
 -- E3 die Eigenschaften der Fassungen ueber ORDX (Paket MDB_EIGENSCHAFTEN) und ab
 -- F1 den Abgleich mit den Ordnern (Tabellen MDB_TABELLE_QUELLE, MDB_ABGLEICHLAUF,
--- MDB_ABGLEICH_ZEILE, drei Sichten, Paket MDB_ABGLEICH). Was in
+-- MDB_ABGLEICH_ZEILE, drei Sichten, Paket MDB_ABGLEICH) und ab F2 das Umlagern
+-- zwischen den Speicherarten (Tabelle MDB_UMLAGERUNG, Paket MDB_UMLAGERN). Was in
 -- welcher Stufe dazukommt, steht in
 -- docs/KONZEPT.md. Die Probedaten laedt danach db/laden.sql als MEDIADB.
 --
@@ -47,7 +48,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT MediaDB_Studio - Schema MEDIADB 0.6.0 (Stufe F1) - Installation
+PROMPT MediaDB_Studio - Schema MEDIADB 0.6.1 (Stufe F2) - Installation
 PROMPT ================================================================
 PROMPT Ein vorhandener Benutzer MEDIADB, die Verzeichnisobjekte MEDIADB_* und der
 PROMPT Tablespace MEDIADB_DATA werden geloescht und neu angelegt - mit allen Mediatabellen.
@@ -62,7 +63,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL docs/pruefung/install.txt
 
 PROMPT
-PROMPT Start: Installation MEDIADB 0.6.0
+PROMPT Start: Installation MEDIADB 0.6.1
 SELECT USER AS angemeldet,
        SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
@@ -106,6 +107,10 @@ SET DEFINE OFF
 @db/70_abgleich/72_trigger.sql
 @db/70_abgleich/73_mdb_abgleich.sql
 @db/70_abgleich/74_sichten.sql
+@db/80_umlagern/80_sequenzen.sql
+@db/80_umlagern/81_tabellen.sql
+@db/80_umlagern/82_trigger.sql
+@db/80_umlagern/83_mdb_umlagern.sql
 
 PROMPT
 PROMPT === Neu uebersetzen, was ungueltig ist ===
@@ -127,7 +132,7 @@ END;
 @db/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation MEDIADB 0.6.0 abgeschlossen.
+PROMPT Installation MEDIADB 0.6.1 abgeschlossen.
 PROMPT Naechster Schritt: als MEDIADB die Probedaten laden:  sqlplus mediadb@pdborcl  und  @db/laden.sql
 
 SPOOL OFF

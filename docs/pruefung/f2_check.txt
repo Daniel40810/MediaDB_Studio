@@ -1,0 +1,97 @@
+MediaDB_Studio · F2 Check – Umlagern zwischen den Speicherarten gegen PDBORCL
+Lauf 25.12.2026 09:33:16 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema-Nachtrag 0.6.1
+  ok      mdb_info.version – 0.6.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F2-2
+  ok      die sechs Objekte des Umlagerns sind da und gültig – MDB_UMLAGERLAUF_SEQ SEQUENCE, MDB_UMLAGERN PACKAGE, MDB_UMLAGERN PACKAGE BODY, MDB_UMLAGERUNG TABLE, MDB_UMLAGERUNG_BI TRIGGER, MDB_UMLAGERUNG_SEQ SEQUENCE
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      der Ordner der Quelle MEDIEN ist von hier aus zu erreichen (Studio und Datenbank auf einem Rechner) – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+  info    ERKLAERVIDEO vor dem Lauf: BFILE 80, BLOB 40, URL 1 – der Check lagert dort nichts um
+
+== 2 Eine eigene Mediatabelle, ihre Dateien in MEDIEN und ihre Fassungen
+  ok      drei Medien, jedes mit einem Verweis als Hauptfassung – eines aus einer Textdatei, zwei aus Dateien – 1 · MEDIEN/F2A BFILE f2check_a.png J | MEDIEN/f2check_b BFILE f2check_b.png J | MEDIEN/f2check_c BFILE f2check_c.png J
+  ok      am Medium B: der Verweis, drei eingelagerte Fassungen, drei Adressen – BFILE 1, BLOB 3, URL 3
+  ok      der Dienst liest die neun Fassungen: einlagern lassen sich drei Verweise und drei Adressen, auslagern drei eingelagerte und drei Adressen – 9 · 6 · 6
+  ok      auslagern ginge in die Quellen zum Schreiben – MEDIEN ist dabei
+
+== 3 Einlagern: Verweis → eingelagert
+  ok      vorher: ein Verweis mit Größe und SHA-256 der Datei – BFILE | MEDIEN | f2check_b.png | - | f2check_b.png | 25328 | e910224fbcc2b860edb947e78017361d850f6ce32c64b977d68bcfd2729f167d | -
+  ok      einlagern: dieselbe Fassung ist jetzt eingelagert – ohne Quelle und Datei, mit ihrem Dateinamen, derselben Größe und derselben SHA-256 – BLOB | - | - | - | f2check_b.png | 25328 | e910224fbcc2b860edb947e78017361d850f6ce32c64b977d68bcfd2729f167d | 25328
+  info    eingelagert in 18 ms
+  ok      der Inhalt in der Tabelle ist der der Datei (SHA-256, von der Datenbank gerechnet) – e910224fbcc2b860edb947e78017361d850f6ce32c64b977d68bcfd2729f167d
+  ok      die Datei liegt unverändert im Ordner
+  ok      Bezeichnung, Hauptfassung, Reihenfolge, Typ und Eigenschaften der Fassung sind geblieben – Original J 1 image/png · Eigenschaften: 251 Zeichen
+  ok      das Protokoll hält es fest: woher, wohin, ohne Laufnummer – BFILE → BLOB OK | MEDIEN/f2check_b.png → in der Datenbank | Lauf -
+  ok      auch ein Verweis, den die Textdatei des Mediums nennt, lässt sich einlagern – BLOB | - | - | - | f2check_a.png | 13785 | 3a5bfab2e95317f3f5cb395607161d94b4f8005ee94847de94c40cc8e2059346 | 13785
+  ok      wird die Textdatei danach geändert und neu geladen, trägt das Medium den neuen Titel – und die Fassung bleibt eingelagert, obwohl die Textdatei ihre Datei nennt – 1 · F2 Check A, neu geladen · BLOB
+  ok      ist die Datei anders, als die Fassung sie kennt, bleibt alles, wie es war (ORA-20943) – BFILE | MEDIEN | f2check_c.png | - | f2check_c.png | 13804 | 94197e45a81ae43b93ff8e84fe3a81324f8f010661cf6911478fd595d19e9470 | -
+  ok      der Versuch steht trotzdem im Protokoll – in eigener Transaktion, mit dem Grund – FEHLER: ORA-20943: Die Datei f2check_c.png in MEDIEN ist anders, als die Fassung sie kennt (SHA-256) - erst im Abgleich auffrischen, dann einlagern. · BFILE → BLOB FEHLER | MEDIEN/f2check_c.png → - | Lauf -
+  ok      eine eingelagerte Fassung lässt sich nicht einlagern (ORA-20942) – der Dienst fragt dafür gar nicht erst an
+  ok      eine Fassung, die es nicht gibt: Nummer und Meldung kommen an (ORA-20929) – Fehlercode 20929 · ORA-20929: In F2CHECK gibt es keine Fassung mit der Nummer -1.
+  ok      im Protokoll steht derselbe Grund – FEHLER: ORA-20929: In F2CHECK gibt es keine Fassung mit der Nummer -1.
+  ok      eine Mediatabelle, die es nicht gibt (ORA-20910) – Fehlercode 20910 · ORA-20910: Die Mediatabelle F2GIBTESNICHT steht nicht im Katalog.
+  info    So verhält sich die Datenbank bei bloßem RAISE, nachdem ein Unterprogramm einen eigenen Fehler abgefangen hat (ausgelöst war ORA-20999): Fehlercode 6512 · ORA-06512: in Zeile 1
+  info    Ebenso, wenn das Unterprogramm zurücknimmt und umkehrt: Fehlercode 6512 · ORA-06512: in Zeile 1
+
+== 4 Auslagern: eingelagert → Verweis
+  ok      vorher: eingelagert, mit dem Dateinamen der Datei, aus der sie kam – BLOB | - | - | - | f2check_plakat.png | 8170 | 5e3152fb2994c5ee44fdb973e0dfeb2a296b47cb5b0387147dd9695499542b0e | 8170
+  ok      im Ordner liegt noch keine Datei dieses Namens
+  ok      auslagern nach MEDIEN: dieselbe Fassung ist jetzt ein Verweis; der Inhalt in der Tabelle ist geleert – BFILE | MEDIEN | f2check_plakat.png | - | f2check_plakat.png | 8170 | 5e3152fb2994c5ee44fdb973e0dfeb2a296b47cb5b0387147dd9695499542b0e | -
+  info    ausgelagert in 19 ms
+  ok      die Datenbank hat die Datei geschrieben – Byte für Byte der Inhalt
+  ok      das Protokoll hält es fest – BLOB → BFILE OK | in der Datenbank → MEDIEN/f2check_plakat.png | Lauf -
+  ok      die Quelle ist der Mediatabelle zugeordnet – 1
+  ok      liegt am Ziel schon dieselbe Datei, wird nur verwiesen – sie wird nicht neu geschrieben – BFILE | MEDIEN | f2check_gleich.png | - | f2check_gleich.png | 8467 | 3a920c9783e422ebb6a5dc022a2c8a004be4c6820d8fce449b3cdb13dbc21ec4 | -
+  ok      liegt dort eine andere Datei des Namens, bricht das Paket ab (ORA-20931): Die Fassung bleibt eingelagert, die fremde Datei bleibt, wie sie ist – BLOB | - | - | - | f2check_da.png | 8471 | 3a58be5e8bfd87be844d9e98e286c0a3e614a7e71e227fa4a8f2f85a7d9ec4af | 8471
+  ok      im Protokoll steht der Versuch mit dem Grund – FEHLER: ORA-20931: In der Quelle MEDIEN liegt schon eine Datei f2check_da.png mit anderem Inhalt - sie bleibt, wie sie ist. Bitte einen anderen Dateinamen nennen: in der Bibliothek, Blatt Fassungen, Umlagern.
+  ok      in eine Quelle nur zum Lesen (STANDBILDER) wird nichts ausgelagert (ORA-20905)
+  ok      ein Dateiname mit Ordneranteil (ORA-20906) und eine Quelle, die es nicht gibt (ORA-20901)
+  ok      unter einem anderen Namen geht es: p_datei nennt ihn, die Fassung trägt ihn danach – BFILE | MEDIEN | f2check_da_neu.png | - | f2check_da_neu.png | 8471 | 3a58be5e8bfd87be844d9e98e286c0a3e614a7e71e227fa4a8f2f85a7d9ec4af | -
+  ok      ein Verweis lässt sich nicht auslagern (ORA-20942)
+  ok      hin und zurück: Die Hauptfassung von B, vorhin eingelagert, ist wieder der Verweis vom Anfang – die Datei lag ja noch da – BFILE | MEDIEN | f2check_b.png | - | f2check_b.png | 25328 | e910224fbcc2b860edb947e78017361d850f6ce32c64b977d68bcfd2729f167d | -
+  ok      ebenso der Verweis von F2A, den die Textdatei nennt – BFILE | MEDIEN | f2check_a.png | - | f2check_a.png | 13785 | 3a5bfab2e95317f3f5cb395607161d94b4f8005ee94847de94c40cc8e2059346 | -
+
+== 5 Adressen hereinholen
+  ok      vorher: eine Adresse, die Datenbank kennt weder Größe noch Inhalt – URL | - | - | Adresse | f2check_netz.png | - | - | -
+  ok      eine Adresse hereinholen: Das Studio ruft sie ab, die Datenbank nimmt den Inhalt – eingelagert, mit Größe und SHA-256 – BLOB | - | - | - | f2check_netz.png | 14362 | 4031f67e8fbeea7b2b35d38a4b08450389033260fbc14283f837b8ae6a88f4d1 | 14362
+  ok      im Protokoll: von der Adresse in die Datenbank – URL → BLOB OK | http://127.0.0.1:57365/f2check_netz.png → in der Datenbank | Lauf -
+  info    Eigenschaften der hereingeholten Fassung: ORDX
+  ok      eine Adresse als Datei nach MEDIEN: Die Datenbank schreibt die Datei, die Fassung ist ein Verweis – BFILE | MEDIEN | f2check_netz2.png | - | f2check_netz2.png | 14362 | 4031f67e8fbeea7b2b35d38a4b08450389033260fbc14283f837b8ae6a88f4d1 | -
+  ok      antwortet die Adresse nicht, bleibt die Fassung eine Adresse; der Grund kommt im Studio an – Die Adresse antwortet mit 404.
+  ok      und die Datenbank weiß es: eine Zeile im Protokoll, obwohl sie den Inhalt nie bekam – FEHLER: Die Adresse antwortet mit 404. · URL → BLOB FEHLER | http://127.0.0.1:57365/fehlt/f2check_x.png → - | Lauf -
+  ok      ohne Inhalt nimmt das Paket nichts an (ORA-20906); was keine Adresse ist, auch nicht (ORA-20942)
+
+== 6 Ein Lauf über mehrere Fassungen und das Protokoll
+  ok      ein Lauf über drei Fassungen: Eine gelingt, zwei scheitern – die geänderte Datei und die Adresse, die nicht antwortet; der Fehler hält die übrigen nicht auf – [MEDIEN/f2check_c „Original“: ORA-20943: Die Datei f2check_c.png in MEDIEN ist anders, als die Fassung sie kennt (SHA-256) - erst im Abgleich auffrischen, dann einlagern., MEDIEN/f2check_b „Netz fehlt“: Die Adresse antwortet mit 404.]
+  ok      die gelungene ist abgeschlossen, die anderen sind, wie sie waren – BLOB | - | - | - | f2check_b.png | 25328 | e910224fbcc2b860edb947e78017361d850f6ce32c64b977d68bcfd2729f167d | 25328
+  ok      alle drei stehen unter einer Laufnummer im Protokoll: eine in Ordnung, zwei gescheitert – 3 · 1 · 2
+  ok      „Abbrechen“ wirkt vor der nächsten Fassung: Die erste ist wieder ein Verweis, die zweite unberührt – [abgebrochen nach 1 von 2]
+  ok      der Dienst liest das Protokoll, das Neueste zuerst – so viele Zeilen, wie die Tabelle hat – 24 · 11
+  ok      die jüngste Zeile ist die des letzten Laufs – Eintrag[zeit=25.12.2026 09:33:25, kennung=MEDIEN/f2check_b, bezeichnung=Original, von=BLOB, nach=BFILE, herkunft=in der Datenbank, ziel=MEDIEN/f2check_b.png, bytes=25328, gut=true, meldung=null]
+  info    Protokoll von F2CHECK: 24 Zeilen, davon 11 in Ordnung
+  ok      jede Zeile nennt Benutzer und Zeitpunkt; gescheiterte nennen den Grund – 0
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+== 7 Das Blatt „Umlagern“ am Bildschirm
+  ok      das Blatt zeigt die Fassungen von F2CHECK – die Pillen zählen wie die Tabelle – Alle 9 · Verweise 7 · Eingelagert 1 · Adressen 1
+  ok      zur Wahl steht auch das Auslagern nach MEDIEN – [in die Datenbank einlagern, als Datei nach MEDIEN auslagern]
+  ok      ein Verweis ist beim Ziel „einlagern“ wählbar (○), eine eingelagerte Fassung nicht – der Hinweis sagt warum – ○ | MEDIEN/F2A · F2 Check A, neu geladen | Original · Hauptfassung | Verweis | MEDIEN/f2check_a.png | 13,5 KB | · | MEDIEN/f2check_b · f2check b | Im Netz | Eingelagert | in der Datenbank · f2check_netz.png | 14,0 KB | Ist schon eingelagert.
+  ok      Ziel MEDIEN, eine eingelagerte Fassung gewählt – Auslagern (1)
+  info    Bild: docs/pruefung/f2_check_umlagern.png
+  ok      der Lauf im Blatt: Die Meldung nennt ihn, die Fassung ist ein Verweis – 1 Fassung ausgelagert nach MEDIEN · 17 ms · BFILE | MEDIEN | f2check_netz.png | - | f2check_netz.png | 14362 | 4031f67e8fbeea7b2b35d38a4b08450389033260fbc14283f837b8ae6a88f4d1 | -
+  ok      niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder Pillen – []
+  ok      „Protokoll“ zeigt so viele Zeilen, wie die Datenbank festgehalten hat – 25
+
+== 8 Entfernen, nichts geblieben
+  ok      mit der Mediatabelle ist ihr Protokoll des Umlagerns gegangen – 0
+  ok      von F2CHECK ist nichts übrig – 0
+  ok      die Dateien des Laufs sind aus dem Ordner der Quelle MEDIEN gelöscht – auch die, die die Datenbank geschrieben hat – 0 übrig: []
+  ok      Mediatabellen, Spalten, Objekte und Text-Indizes vorher = nachher – 1 Mediatabellen, 4 Spalten, 135 Objekte, 2 Text-Indizes, 0 im Papierkorb
+  ok      am Protokoll anderer Mediatabellen hat der Lauf nichts geändert – 0
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung/Speicherarten) – 40/121/691/20261224214253/80-40-1
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+68 bestanden, 0 fehlgeschlagen, 9 Hinweise · 11350 ms

@@ -1,5 +1,5 @@
 MediaDB_Studio · F1 SmokeTest – Abgleich mit den Ordnern, ohne Datenbank
-Lauf 25.12.2026 08:09:53 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
+Lauf 25.12.2026 09:36:04 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
 
 == 1 Sichten und Adressen, ohne Datenbank
   ok      der Ordner: Dateien mit Größe und der Unterordner, nach Namen – anders.txt:320 bekannt.txt:300 bild1.jpg:900 bild2.png:950 doppelt.jpg:77 film_a.mp4:5000 film_b.mp4:6100 kaputt.txt:30 neu.txt:280 neu_film.mp4:7000 notiz.xyz:12 standbild.jpg:640 unter/
@@ -16,7 +16,7 @@ Lauf 25.12.2026 08:09:53 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      ohne Ordner, alles in Ordnung – MEDIEN: Ordner nicht gesichtet, 5 geprüft – alles unverändert · 7 ms
 
 == 2 Der Dienst gegen den Stellvertreter
-  ok      die Quellen der Mediatabelle: Vorher ordnet der Dienst zu, was die Medien benutzen, und schließt ab – [Quelle[name=MEDIEN, titel=Quelle MEDIEN, art=SCHREIBEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-9586637942623687434, letzterAbgleich=null], Quelle[name=VIDEOS_CTX, titel=Quelle VIDEOS_CTX, art=LESEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-9586637942623687434\gibt-es-nicht-VIDEOS_CTX, letzterAbgleich=null]]
+  ok      die Quellen der Mediatabelle: Vorher ordnet der Dienst zu, was die Medien benutzen, und schließt ab – [Quelle[name=MEDIEN, titel=Quelle MEDIEN, art=SCHREIBEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-232729835588009258, letzterAbgleich=null], Quelle[name=VIDEOS_CTX, titel=Quelle VIDEOS_CTX, art=LESEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-232729835588009258\gibt-es-nicht-VIDEOS_CTX, letzterAbgleich=null]]
   ok      alle Quellen des Katalogs – [MEDIEN, STANDBILDER, VIDEOS_CTX, VIDEOS_ORD]
   ok      Abgleich mit Ordner: Art ORDNER, nicht gründlich – [ERKLAERVIDEO, MEDIEN, ORDNER, N, Studio]
   ok      jeder Eintrag des Ordners wird der Datenbank genannt – 12 Dateien und der Unterordner – 13
@@ -31,7 +31,7 @@ Lauf 25.12.2026 08:09:53 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      das Studio sieht andere Dateien als die Datenbank: ebenso – und nach der ersten Abweichung ist Schluss
   ok      Adressen: je Adresse ein Befund an die Datenbank – [9101 UNVERAENDERT 1000, 9102 GEAENDERT 1200, 9103 FEHLT null]
   ok      Lauf ADRESSEN ohne Quelle, mit beenden und Abschluss – Adressen: 3 geprüft – 1 geändert, 1 fehlt · 12 ms
-  ok      neue Textdateien: ein Ladelauf, je Datei ein Aufruf des Laders; ein Fehler hält die übrigen nicht auf – Ergebnis[gut=1, fehler=[MEDIEN/kaputt.txt: ORA-20921: Die Textdatei kaputt.txt hat keine Kopfzeilen (NAME: Wert).], ms=5]
+  ok      neue Textdateien: ein Ladelauf, je Datei ein Aufruf des Laders; ein Fehler hält die übrigen nicht auf – Ergebnis[gut=1, fehler=[MEDIEN/kaputt.txt: ORA-20921: Die Textdatei kaputt.txt hat keine Kopfzeilen (NAME: Wert).], ms=6]
   ok      neue Mediendateien: je Datei ein Medium, jedes für sich abgeschlossen; der Fehler wird zurückgerollt – Ergebnis[gut=2, fehler=[MEDIEN/doppelt.jpg: ORA-20926: Die Kennung MEDIEN/doppelt gibt es in ERKLAERVIDEO schon.], ms=7]
   ok      geänderter Verweis: auffrischen mit der Nummer der Fassung – Ergebnis[gut=1, fehler=[], ms=1]
   ok      zuordnen schließt ab; lösen einer benutzten Quelle verweigert die Datenbank, und es wird zurückgerollt – ORA-20908: Die Quelle MEDIEN bleibt der Mediatabelle ERKLAERVIDEO zugeordnet: 5 Textdateien und Verweise ihrer Medien liegen dort.
@@ -68,18 +68,18 @@ Lauf 25.12.2026 08:09:53 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      an einer unbenutzten: gelöst – Die Quelle VIDEOS_ORD gehört nicht mehr zu ERKLAERVIDEO.
 
 == 4 Versionen und Skripte
-  ok      Studio ab 0.12.0, Schema ab 0.6.0 – 0.12.0 · 0.6.0 · F1-2
+  ok      Studio ab 0.12.0, Schema ab 0.6.0 – 0.13.0 · 0.6.1 · F2-2
   ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
-  ok      es gibt genau einen Nachtrag, der etwas tut – den neuesten; die älteren verweisen auf ihn – nachtrag_0.6.0.sql
-  ok      db/install.sql: jede der 34 aufgerufenen Dateien ist da – []
-  ok      db/nachtrag_0.6.0.sql: jede der 13 aufgerufenen Dateien ist da – []
+  ok      es gibt genau einen Nachtrag, der etwas tut – den neuesten; die älteren verweisen auf ihn – nachtrag_0.6.1.sql
+  ok      db/install.sql: jede der 38 aufgerufenen Dateien ist da – []
+  ok      db/nachtrag_0.6.1.sql: jede der 17 aufgerufenen Dateien ist da – []
   ok      db/install.sql: der Abgleich kommt nach Lader und MDB_MEDIEN – Sequenzen, Tabellen, Trigger, Paket, Sichten
-  ok      db/nachtrag_0.6.0.sql: der Abgleich kommt nach Lader und MDB_MEDIEN – Sequenzen, Tabellen, Trigger, Paket, Sichten
+  ok      db/nachtrag_0.6.1.sql: der Abgleich kommt nach Lader und MDB_MEDIEN – Sequenzen, Tabellen, Trigger, Paket, Sichten
   ok      der Nachtrag ordnet jeder Mediatabelle ihre Quellen zu, schließt ab und prüft am Ende die zwölf Objekte des Abgleichs
   ok      die neuen Skripte sind ASCII mit Unix-Zeilenenden – []
   ok      das Paket schließt nicht ab und löscht keine Datei; die Tabellen hängen an der Mediatabelle
-  ok      kein Name ist in den Skripten zweimal vergeben – 37 Tabellen, Sichten, Sequenzen und Pakete in einem Namensraum – []
+  ok      kein Name ist in den Skripten zweimal vergeben – 41 Tabellen, Sichten, Sequenzen und Pakete in einem Namensraum – []
   ok      wo der Stand F1-1 gelaufen ist, räumt der Nachtrag ihn ab – nur dann, und bevor er anlegt
   ok      jeden Befund, den das Studio kennt, kennen auch die Tabelle und das Paket – []
 
-71 bestanden, 0 fehlgeschlagen, 2 Hinweise · 3938 ms
+71 bestanden, 0 fehlgeschlagen, 2 Hinweise · 3962 ms

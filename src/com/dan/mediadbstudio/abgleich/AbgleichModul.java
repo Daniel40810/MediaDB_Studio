@@ -21,11 +21,13 @@ import com.dan.mediadbstudio.oberflaeche.Kippschalter;
 import com.dan.mediadbstudio.oberflaeche.Look;
 import com.dan.mediadbstudio.oberflaeche.Schalterleiste;
 import com.dan.mediadbstudio.oberflaeche.Umbruchleiste;
+import com.dan.mediadbstudio.oberflaeche.Wahlknopf;
 import com.dan.mediadbstudio.protokoll.Protokoll;
 import com.dan.mediadbstudio.tabellen.TabellenDienst.Mediatabelle;
 import com.dan.mediadbstudio.tabellen.TabellenDienst.Stand;
 import com.dan.mediadbstudio.verbindung.Sitzung;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.FlowLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
@@ -92,6 +94,15 @@ public final class AbgleichModul implements Modul {
     final Kippschalter gruendlich = new Kippschalter();
     final Schalterleiste befunde = new Schalterleiste(true);
     final FTable tabelle = new FTable();
+    /** Die zwei Blätter des Moduls (seit F2): der Abgleich und das Umlagern zwischen den Speicherarten. */
+    static final String ABGLEICH = "ABGLEICH";
+    static final String UMLAGERN = "UMLAGERN";
+    final Wahlknopf[] blaetter = {new Wahlknopf("Abgleich", "Der Ordner einer Quelle gegen die Mediatabelle"),
+        new Wahlknopf("Umlagern", "Fassungen einlagern oder in eine Quelle auslagern")};
+    final UmlagerBlatt umlagern = new UmlagerBlatt(this::melde, this::schalter);
+    private final CardLayout karten = new CardLayout();
+    private final JPanel mitte = new JPanel(karten);
+    private String vorn = ABGLEICH;
 
     private Sitzung sitzung;
     private Zeiger zeiger;
@@ -159,6 +170,7 @@ public final class AbgleichModul implements Modul {
         gelesen = false;
         laedt = false;
         beschaeftigt = false;
+        umlagern.setze(s, null);
         melde(null, false);
         zeigen();
         if (s != null && blatt.isShowing()) {
@@ -182,7 +194,23 @@ public final class AbgleichModul implements Modul {
     // ------------------------------------------------------------------ Zustand (auch für die Prüfklassen)
 
     boolean arbeitet() {
-        return laedt || beschaeftigt;
+        return laedt || beschaeftigt || umlagern.arbeitet();
+    }
+
+    String vorn() {
+        return vorn;
+    }
+
+    /** Holt ein Blatt nach vorn: {@link #ABGLEICH} oder {@link #UMLAGERN}. */
+    void blattZeigen(String name) {
+        vorn = UMLAGERN.equals(name) ? UMLAGERN : ABGLEICH;
+        karten.show(mitte, vorn);
+        blaetter[0].setzeAktiv(ABGLEICH.equals(vorn));
+        blaetter[1].setzeAktiv(UMLAGERN.equals(vorn));
+        if (UMLAGERN.equals(vorn)) {
+            umlagern.gezeigt();
+        }
+        schalter();
     }
 
     int ladungen() {
@@ -313,6 +341,12 @@ public final class AbgleichModul implements Modul {
         markiert.addAll(bleibt);
         alle = neu;
         pillen();
+        // das Blatt „Umlagern“ liest neu, sobald es gezeigt wird: Laden und Auffrischen ändern die Fassungen
+        umlagern.setze(sitzung, gewaehlteTabelle);
+        umlagern.veraltet();
+        if (UMLAGERN.equals(vorn)) {
+            umlagern.gezeigt();
+        }
     }
 
     /** Füllt die Pillen: Mediatabellen, Quellen der Tabelle, Quellen zum Zuordnen und die Befunde mit Zahlen. */
@@ -564,7 +598,7 @@ public final class AbgleichModul implements Modul {
         boolean frei = !gesperrt() && !arbeitet();
         int neu = gewaehlte(z -> z.neuerText() || z.neueDatei()).size();
         int anders = gewaehlte(z -> z.geaenderterText() || z.geaenderteDatei()).size();
-        abgleichen.setEnabled(frei && !quellen.isEmpty());
+        abgleichen.setEnabled(frei && !quellen.isEmpty() && ABGLEICH.equals(vorn));
         adressen.setEnabled(frei);
         laden.setEnabled(frei && neu > 0);
         laden.setText(neu > 0 ? "Neue laden (" + neu + ")" : "Neue laden");
@@ -798,13 +832,16 @@ public final class AbgleichModul implements Modul {
         oben.add(knoepfe, BorderLayout.EAST);
 
         // alle Zeilen brechen um: Im Fenster von 1426 × 640 muss jeder Schalter zu erreichen sein
-        Umbruchleiste wahl = new Umbruchleiste(10, 6, new Insets(0, 0, 0, 0));
+        Umbruchleiste oberste = new Umbruchleiste(10, 6, new Insets(0, 0, 0, 0));
         tabellenwahl.betonen(false);
+        oberste.add(tabellenwahl);
+        oberste.add(blaetter[0]);
+        oberste.add(blaetter[1]);
+        Umbruchleiste wahl = new Umbruchleiste(10, 6, new Insets(0, 0, 0, 0));
         JPanel gr = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         gr.setOpaque(false);
         gr.add(gruendlich);
         gr.add(gruendlichText);
-        wahl.add(tabellenwahl);
         wahl.add(quellenwahl);
         wahl.add(gr);
         wahl.add(zuordnenwahl);
@@ -828,19 +865,34 @@ public final class AbgleichModul implements Modul {
         zuordnenwahl.setToolTipText("Eine weitere Quelle, deren Ordner zu dieser Mediatabelle gehören soll");
         tabelle.setToolTipText("Erste Spalte: ● gewählt, ○ nicht gewählt – Klick oder Leertaste wechselt");
 
-        for (JComponent c : new JComponent[] {oben, wahl, befunde, aktionen}) {
+        for (JComponent c : new JComponent[] {oben, oberste, wahl, befunde, aktionen}) {
             c.setAlignmentX(JComponent.LEFT_ALIGNMENT);
         }
         kopf.add(oben);
-        kopf.add(Box.createVerticalStrut(14));
-        kopf.add(wahl);
-        kopf.add(Box.createVerticalStrut(8));
-        kopf.add(befunde);
-        kopf.add(Box.createVerticalStrut(8));
-        kopf.add(aktionen);
+        kopf.add(Box.createVerticalStrut(12));
+        kopf.add(oberste);
         blatt.add(kopf, BorderLayout.NORTH);
-        blatt.add(new FScrollPane(tabelle), BorderLayout.CENTER);
+
+        JPanel abgleichBlatt = new JPanel(new BorderLayout(0, 10));
+        abgleichBlatt.setOpaque(false);
+        JPanel abgleichKopf = new JPanel();
+        abgleichKopf.setOpaque(false);
+        abgleichKopf.setLayout(new BoxLayout(abgleichKopf, BoxLayout.Y_AXIS));
+        abgleichKopf.add(wahl);
+        abgleichKopf.add(Box.createVerticalStrut(8));
+        abgleichKopf.add(befunde);
+        abgleichKopf.add(Box.createVerticalStrut(8));
+        abgleichKopf.add(aktionen);
+        abgleichBlatt.add(abgleichKopf, BorderLayout.NORTH);
+        abgleichBlatt.add(new FScrollPane(tabelle), BorderLayout.CENTER);
+        mitte.setOpaque(false);
+        mitte.add(abgleichBlatt, ABGLEICH);
+        mitte.add(umlagern, UMLAGERN);
+        blatt.add(mitte, BorderLayout.CENTER);
         blatt.add(meldung, BorderLayout.SOUTH);
+        blaetter[0].addActionListener(e -> blattZeigen(ABGLEICH));
+        blaetter[1].addActionListener(e -> blattZeigen(UMLAGERN));
+        blaetter[0].setzeAktiv(true);
 
         abgleichen.addActionListener(e -> abgleichen());
         aktualisieren.addActionListener(e -> aktualisieren());

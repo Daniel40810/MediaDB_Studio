@@ -170,7 +170,7 @@ public final class E3Bibliothek {
     public static int schalterzeilen(Modul m) {
         java.util.Set<Integer> y = new java.util.TreeSet<>();
         for (AbstractButton k : new AbstractButton[] {b(m).fassungAnsehen, b(m).fassungName, b(m).fassungHaupt,
-            b(m).fassungWeg, b(m).fassungDazu, b(m).eigLesen, b(m).eigAlle}) {
+            b(m).fassungWeg, b(m).fassungDazu, b(m).eigLesen, b(m).fassungUmlagern}) {
             y.add(k.getY());
         }
         return y.size();

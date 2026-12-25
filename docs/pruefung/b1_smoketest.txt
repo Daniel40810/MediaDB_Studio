@@ -1,9 +1,9 @@
 MediaDB_Studio · B1 SmokeTest – Hülle, Verbindung, Startübersicht ohne Datenbank
-Lauf 25.12.2026 08:15:33 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b1-12434835634857817182
+Lauf 25.12.2026 09:38:38 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b1-2698027901382273760
 
 == 1 Ablage und Einstellungen
-  ok      Ablage folgt mediadbstudio.home – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b1-12434835634857817182
+  ok      Ablage folgt mediadbstudio.home – C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-b1-2698027901382273760
   ok      Vorgabe für fehlenden Text – x
   ok      Vorgabe für fehlende Zahl – 7
   ok      einstellungen.properties geschrieben – einstellungen.properties
@@ -78,7 +78,7 @@ Lauf 25.12.2026 08:15:33 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      Fehler kommt auf dem EDT an – java.sql.SQLException: ORA-00942: Tabelle oder View nicht vorhanden (FakeJdbc kennt: SELECT * FROM gibtsnicht)
   ok      gescheiterte Anweisung im Protokoll
   ok      beschäftigt mit „Schlafen“
-  ok      Abbrechen beendet die Anweisung mit ORA-01013 – 205 ms · java.sql.SQLException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      Abbrechen beendet die Anweisung mit ORA-01013 – 208 ms · java.sql.SQLException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
   ok      Protokoll: Abbruch angefordert
   ok      nichts mehr zum Abbrechen
   ok      Sitzung danach weiter nutzbar – 1
@@ -95,7 +95,7 @@ Lauf 25.12.2026 08:15:33 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
 == 6 Startübersicht und Umgebungscheck (Stellvertreter)
   ok      gelesen ohne Probleme – []
   ok      auf dem Faden der Sitzung – mediadbstudio-db-MediaDB
-  ok      Schema: Version, Stufe, Stand – 0.6.0 · A (A3) · F1-2
+  ok      Schema: Version, Stufe, Stand – 0.6.1 · A (A3) · F2-2
   ok      sechs Quellen, alle OK – 6 Quellen
   ok      Mediatabellen: eine angelegt, ein Entwurf – 1 / 1
   ok      Medien – 40
@@ -114,7 +114,7 @@ Lauf 25.12.2026 08:15:33 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      ohne MDB_INFO: Rest trotzdem gelesen – [Schema: ORA-00904: "MDB_INFO"."VERSION": ungültiger Bezeichner]
   ok      ohne MDB_INFO: Fehler – FEHLER
   ok      ohne MDB_INFO: Statuszeile – Schema MEDIADB fehlt
-  ok      altes Schema: Fehler mit der erwarteten Version – Version 0.2.0, Stufe A (A2), Stand A2-2 · dieses Studio erwartet 0.6.0 – die Skripte unter db/ einspielen
+  ok      altes Schema: Fehler mit der erwarteten Version – Version 0.2.0, Stufe A (A2), Stand A2-2 · dieses Studio erwartet 0.6.1 – die Skripte unter db/ einspielen
   ok      gleiche Version, anderer Stand: Warnung – WARNUNG
   ok      gestörte Quelle: Fehler mit Zustand und Hinweis – lesen und schreiben · NICHT_BESCHREIBBAR: Zugriff verweigert · C:\medien
   ok      ohne ORDX: kein Problem, nur ein Hinweis – []
@@ -146,7 +146,7 @@ Lauf 25.12.2026 08:15:33 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      Umgebungscheck: Datenbank offen – OFFEN
   ok      Unterzeile: nicht verbunden – Nicht verbunden – die Kennzahlen kommen aus dem Schema MEDIADB. Verbinden … (Strg+Umschalt+C)
   ok      sechs Kacheln, geplant nur noch [dashboard]
-  ok      Statuszeile: erwartetes Schema, nicht verbunden – Schema 0.6.0 erwartet
+  ok      Statuszeile: erwartetes Schema, nicht verbunden – Schema 0.6.1 erwartet
   ok      Befehl „Betrachter“ öffnet das Modul, Statuszeile ohne „geplant“ – betrachter · Betrachter
   ok      Kachel öffnet die Bibliothek – bibliothek
   ok      Modulleiste öffnet die Suche – suche
@@ -166,7 +166,7 @@ Lauf 25.12.2026 08:15:33 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      Ladelauf – Lauf 1 · 24.12.2026 21:42 · ERKLAERVIDEO · FERTIG · 8 s | 40 Textdateien: 40 geladen, 0 aktualisiert, 0 unverändert, 0 Fehler
   ok      Umgebungscheck: Datenbankteil OK – Sitzung OK; Schema MEDIADB OK; Quelle VIDEOS_ORD OK; Quelle VIDEOS_CTX OK; Quelle VIDEOS_GEOTIFF OK; Quelle VIDEOS_ORADEV OK; Quelle MEDIEN OK; Quelle STANDBILDER OK; Letzter Ladelauf OK; Oracle Text OK; ORDX OK; Belegter Platz OK
   info    Umgebungscheck lokal: Java OK; VLC OK
-  ok      Statuszeile: Schema und Stand – MEDIADB 0.6.0 (F1-2)
+  ok      Statuszeile: Schema und Stand – MEDIADB 0.6.1 (F2-2)
   ok      verbunden: Trennen möglich
   ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=11}
   ok      Protokollansicht zeigt Verbinden und Anweisungen
@@ -176,7 +176,7 @@ Lauf 25.12.2026 08:15:33 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      Schalter „Labor“ an
   ok      getrennt: Verbindung zu, ROLLBACK, kein COMMIT – 1 Rollbacks
   ok      getrennt: Karten leer, Statuszeile ohne Sitzung
-  ok      Über: Version und Stufe – 0.12.0 · Stufe F1
+  ok      Über: Version und Stufe – 0.13.0 · Stufe F2
   ok      gemerkte Module – bibliothek,betrachter,suche
   ok      gemerktes Thema – labor
   ok      nach Neustart: Module wieder offen – [start, bibliothek, betrachter, suche]
@@ -192,4 +192,4 @@ Lauf 25.12.2026 08:15:33 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      packaging/MediaDB_Studio.ico liegt bereit – 52460 Byte
   ok      build.xml hat das Ziel exe
 
-172 bestanden, 0 fehlgeschlagen, 3 Hinweise · 7473 ms
+172 bestanden, 0 fehlgeschlagen, 3 Hinweise · 7479 ms

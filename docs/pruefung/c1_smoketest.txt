@@ -1,9 +1,9 @@
 MediaDB_Studio · C1 SmokeTest – Bibliothek zum Lesen, ohne Datenbank
-Lauf 25.12.2026 08:15:08 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-8555168357509792422
+Lauf 25.12.2026 09:38:13 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c1-3827848746113936933
 
 == 1 Datenschicht
-  ok      Katalog: ERKLAERVIDEO angelegt, FOTO im Entwurf – 0.6.0
+  ok      Katalog: ERKLAERVIDEO angelegt, FOTO im Entwurf – 0.6.1
   ok      Liste ohne Suche: 40 Medien auf einer Seite – 40 · 40 · 1 · 1–40 von 40
   ok      zwei Anweisungen: Zahl der Treffer, dann die Zeilen – 2
   ok      die Zeilen kommen seitenweise: OFFSET ? ROWS FETCH NEXT ? ROWS ONLY mit [0, 200] – SELECT s.medium_id, s.kennung, s.titel, s.art, s.dauer_ms, (SELECT COUNT(*) FROM erklaervideo_fassung f WHERE f.medium_id = s.medium_id), (SELECT LISTAGG(DISTINCT f.speicherart, ' ') WITHIN GROUP (ORDER BY f.speicherart) FROM erklaervideo_fassung f WHERE f.medium_id = s.medium_id) FROM (SELECT m.medium_id, m.kennung, m.titel, m.art, m.dauer_ms FROM erklaervideo m ORDER BY m.kennung, m.medium_id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY) s ORDER BY s.kennung, s.medium_id [0, 200]
@@ -68,14 +68,14 @@ Lauf 25.12.2026 08:15:08 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      eine Suche beginnt wieder auf Seite 1 – 1–44 von 44
   ok      kommt das Modul wieder nach vorn, liest es neu – das Vorschaubild hat es noch – 9
   ok      Liste nicht lesbar: Meldung unten, Liste und Blatt leer – ORA-00942: Tabelle oder View nicht vorhanden
-  ok      Schema mit anderer Version: Hinweis, gesperrt – gelesen wird trotzdem – Das Schema hat die Version 0.2.0, dieses Studio erwartet 0.6.0 – das Modul zeigt nur an.
+  ok      Schema mit anderer Version: Hinweis, gesperrt – gelesen wird trotzdem – Das Schema hat die Version 0.2.0, dieses Studio erwartet 0.6.1 – das Modul zeigt nur an.
   ok      danach wieder frei, Meldung geleert – MEDIADB@PDBORCL · 21.3.0.0.0 · ERKLAERVIDEO · Erklärvideos · 40 Medien
   ok      getrennt: leer mit Hinweis – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
 
 == 3 Hauptfenster
   ok      Modul Bibliothek ist gebaut, nicht mehr geplant – BibliothekModul
   ok      geplant ist nur noch [dashboard] – 1
-  ok      Version des Studios: mindestens 0.3.0 – 0.12.0 · F1
+  ok      Version des Studios: mindestens 0.3.0 – 0.13.0 · F2
   ok      verbunden – null
   ok      verbunden, Bibliothek nicht offen: sie hat noch nichts gelesen – 0
   ok      Befehl „Bibliothek“ öffnet das Modul, Statuszeile ohne „geplant“ – Bibliothek
@@ -84,4 +84,4 @@ Lauf 25.12.2026 08:15:08 · Java 21.0.8 · MediaDB_Studio 0.12.0 (Stufe F1)
   ok      zurück aus dem Modul Mediatabellen: die Bibliothek liest neu – 2 Seiten gelesen
   ok      alle Anweisungen auf dem Faden der Sitzung – {mediadbstudio-db-MediaDB=35}
 
-71 bestanden, 0 fehlgeschlagen, 6 Hinweise · 7207 ms
+71 bestanden, 0 fehlgeschlagen, 6 Hinweise · 7255 ms

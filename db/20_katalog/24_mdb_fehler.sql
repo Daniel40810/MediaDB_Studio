@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1 bis F1 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
+-- MEDIADB - Stufe A1 bis F2 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
 --
 -- MEDIADB meldet eigene Fehler im Bereich ORA-20900 bis ORA-20949 (ORDX nutzt
 -- 207xx, das Kuestenarchiv 208xx). Der Text nennt immer, was zu tun ist.
@@ -90,6 +90,12 @@ CREATE OR REPLACE PACKAGE mdb_fehler AUTHID DEFINER AS
   c_abgleich_unbekannt  CONSTANT PLS_INTEGER := -20940;
   -- Der Abgleich ist schon beendet oder von anderer Art, als der Aufruf verlangt
   c_abgleich_falsch     CONSTANT PLS_INTEGER := -20941;
+
+  -- Umlagern zwischen den Speicherarten (Stufe F2)
+  -- Die Speicherart der Fassung passt nicht zur Richtung des Umlagerns
+  c_umlagern_falsch     CONSTANT PLS_INTEGER := -20942;
+  -- Der Inhalt ist anders, als die Fassung ihn kennt (SHA-256) - umgelagert wird nichts
+  c_inhalt_anders       CONSTANT PLS_INTEGER := -20943;
 END mdb_fehler;
 /
 SHOW ERRORS PACKAGE mediadb.mdb_fehler
