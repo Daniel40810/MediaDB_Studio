@@ -27,11 +27,11 @@ t=max(e,v+3.1)+.6; e=F.sprich(t,'s32',oben=True); F.kamera(t-.35,.8,900,624,1.8)
 t=e+1.0; F.kapitel(t,'Standbild'); e=F.sprich(t,'s40',oben=True); F.kamera(t-.2,.9,930,590,1.5); B.klicke(max(z,t+.6)+.05,'standbild',.8,.2); F.heb(t+1.7,t+2.55,'als_png',2,.3); F.heb(t+2.6,e+.4,'als_fassung',2,.3); F.maus(t+2.0,'als_png',.5,.8); F.maus(t+2.9,'als_fassung',.4,.8)
 p1=e+.9; F.kamera(p1-.5,.8,*GANZ)
 ABSPANN=B.ende(p1,[(('Leertaste',),'spielt und hält an'),(('←','→'),'fünf Sekunden zurück oder vor'),(('F11',),'Vollbild, Esc beendet es')],'E03  ·  Suchen')
-BESCHREIBUNG=dict(titel='Filme ansehen',staffel='1 - Einstieg',stand='MediaDB_Studio 0.14.3',erstellt='2026-12-25',
+BESCHREIBUNG=dict(titel='Filme ansehen',staffel='1 - Einstieg',stand='MediaDB_Studio 0.14.9',erstellt='2026-12-25',
  schlagworte=['Betrachter','Film','Wiedergabe','VLC','BFILE','Kapitel','Sprungmarken','Gesprochener Text','Fassung','Vollbild','Tempo','Standbild','Tastenkürzel'],
  kurz=['Das Video öffnet einen Film aus der Bibliothek und zeigt, wie sich der Betrachter bedienen lässt:','starten, zu Kapiteln und Sätzen springen, die Fassung wechseln, Vollbild, Tempo und Standbild.'],
  schritte=['In der „Bibliothek“ den Film wählen und auf „Ansehen“ klicken; Doppelklick oder Eingabetaste gehen auch.','Leertaste: spielen und anhalten. Der Film wird stückweise über die Datenbank gelesen, eine Zwischendatei entsteht nicht.','Rechts unter „Kapitel“ oder „Gesprochener Text“ eine Zeile anklicken: Der Film springt dorthin.','Mit den Pfeiltasten 5 Sekunden zurück oder vor, mit Bild auf und Bild ab zum Kapitel davor oder danach. Auf der Leiste lässt sich die Stelle auch ziehen; die Striche sind die Kapitel.','Oben unter „Fassung“ eine andere wählen, etwa „Ohne Stimme“. Stelle und Tempo bleiben.','F11 oder Doppelklick auf das Bild: Vollbild. Ruht die Maus, verschwindet die Leiste. Esc beendet es.','Unter „Tempo“ zwischen 0,5× und 2× wählen.','Das Kamerasymbol nimmt das Bild auf, das gerade zu sehen ist: „Als PNG speichern …“ oder „Als neue Fassung einlagern“.'],
  tasten=[('Leertaste oder K','spielen, anhalten'),('← und →','5 Sekunden zurück, vor'),('Bild ↑ und Bild ↓','Kapitel davor, danach'),('Pos1','an den Anfang'),('↑ und ↓','lauter, leiser'),('M','Ton aus, an'),('U','gesprochenen Text als Untertitel zeigen'),('L','Sprungmarken zeigen, verbergen'),('Umschalt+S','Standbild'),('F11 oder F','Vollbild'),('Esc','Vollbild beenden')],
  siehe=['E01 Rundgang','E03 Suchen','E05 Medien anlegen'],
- nachweise=schluss('MediaDB_Studio 0.14.3')+[FILM])
+ nachweise=schluss('MediaDB_Studio 0.14.9')+[FILM])
 if __name__=='__main__': B.zeig(p1)

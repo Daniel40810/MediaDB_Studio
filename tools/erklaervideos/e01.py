@@ -25,11 +25,11 @@ weg(t+3.4)
 t=max(e,t+3.6)+.7; B.klicke(t+.2,'protokoll',.7,.3); e=F.sprich(t+.75,'s50',oben=True); weg(t+.8,1180,560); F.kamera(t+.8,1.0,820,640,1.45); F.heb(t+1.6,e+.6,'mitschrift',4,.4)
 p1=e+1.3; F.kamera(p1-.6,.8,*GANZ)
 ABSPANN=B.ende(p1,[(('Alt','1'),'bis Alt+7: die sieben Module'),(('Strg','K'),'findet jeden Befehl'),(('Strg','T'),'wechselt das Thema')],'E02  ·  Filme ansehen')
-BESCHREIBUNG=dict(titel='Rundgang',staffel='1 - Einstieg',stand='MediaDB_Studio 0.14.3',erstellt='2026-12-25',
+BESCHREIBUNG=dict(titel='Rundgang',staffel='1 - Einstieg',stand='MediaDB_Studio 0.14.9',erstellt='2026-12-25',
  schlagworte=['Rundgang','Verbinden','Profil','Startseite','Umgebungscheck','Mediatabelle','Bibliothek','Fassung','BLOB','BFILE','URL','Suche','Betrachter','Abgleich','Dashboard','Protokoll'],
  kurz=['Das Video verbindet MediaDB_Studio mit der Datenbank und führt einmal durch alle sieben Module.','Ein Treffer der Suche führt dabei direkt an die Stelle im Film.'],
  schritte=['Oben auf „Verbinden“ klicken, das Profil wählen und „Verbinden“ drücken. Ist kein Passwort gemerkt, fragt das Studio danach.','Die Startseite zeigt die Kennzahlen und den Umgebungscheck: Java, VLC, Schema, Quellen, Oracle Text und ORDX.','Links das Modul wählen. „Mediatabellen“: Tabellen mit eigenen Spalten; „Neu …“ öffnet den Assistenten.','„Bibliothek“: links die Medien, rechts Kern, Fassungen, Marken und Text. Unter „Fassungen“ steht, wo jede liegt: in der Datenbank (BLOB), auf der Platte (BFILE) oder im Netz (URL).','„Suche“: ein Wort eingeben, Eingabetaste. Ein Klick auf eine Zeit öffnet den Film im Betrachter und spielt ab dort.','„Abgleich“: vergleicht die Ordner mit der Datenbank. „Dashboard“: Bestand, Speicher, Läufe und Zustand.','„Protokoll“ in der Leiste oben zeigt jede Anweisung an Oracle; „Als SQL-Skript …“ speichert sie.'],
  tasten=[('Strg+Umschalt+C','verbinden'),('Alt+1 bis Alt+7','die sieben Module'),('Alt+0','Protokoll'),('Strg+K','Befehlspalette'),('Strg+T','Thema wechseln')],
  siehe=['E02 Filme ansehen','E03 Suchen','E04 Mediatabelle anlegen'],
- nachweise=schluss('MediaDB_Studio 0.14.3')+[FILM])
+ nachweise=schluss('MediaDB_Studio 0.14.9')+[FILM])
 if __name__=='__main__': B.zeig(p1)

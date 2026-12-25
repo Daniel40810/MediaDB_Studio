@@ -78,7 +78,7 @@ final class SpeicherAnsicht extends Blatt {
                 new Tafel.Spalte<Fassung>("Mediatabelle", 130, Fassung::tabelle),
                 new Tafel.Spalte<Fassung>("Medium", 260, f -> f.kennung() + " · " + f.titel()),
                 new Tafel.Spalte<Fassung>("Fassung", 110, Fassung::bezeichnung),
-                new Tafel.Spalte<Fassung>("Speicherart", 110, f -> DashboardDienst.speicherText(f.speicherart())).punkt(
+                new Tafel.Spalte<Fassung>("Speicherart", 110, f -> DashboardDienst.speicherEine(f.speicherart())).punkt(
                         f -> Farben.speicherart(f.speicherart())),
                 new Tafel.Spalte<Fassung>("Ort", 280, Fassung::ort),
                 new Tafel.Spalte<Fassung>("Größe", 90, f -> Zahlen.groesse(f.bytes())).zahl(Fassung::bytes)));

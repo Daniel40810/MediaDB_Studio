@@ -1,0 +1,12 @@
+[
+ ["s00", "Wie viel ist da, wo liegt es, und ist alles in Ordnung? Das zeigt das Dashboard.", "Wie viel ist da, wo liegt es, und ist alles in Ordnung? Das zeigt das Dashboard."],
+ ["s10", "Die Übersicht fasst alles in vier Kacheln zusammen. Ein Klick öffnet den Bereich dazu.", "Die Übersicht fasst alles in vier Kacheln zusammen. Ein Klick öffnet den Bereich dazu."],
+ ["s20", "Der Bestand zählt Medien, Fassungen und Formate.", "Der Bestand zählt Medien, Fassungen und Formate."],
+ ["s21", "Jede Zahl führt weiter. Ein Klick auf Eingelagert zeigt genau diese Fassungen.", "Jede Zahl führt weiter: Ein Klick auf „Eingelagert“ zeigt genau diese Fassungen."],
+ ["s30", "Beim Speicher siehst du, was in der Datenbank liegt und was in den Ordnern.", "Beim Speicher siehst du, was in der Datenbank liegt und was in den Ordnern."],
+ ["s31", "Darunter stehen die größten Fassungen. Ein Doppelklick führt in die Bibliothek.", "Darunter stehen die größten Fassungen. Ein Doppelklick führt in die Bibliothek."],
+ ["s40", "Die Läufe zeigen jedes Laden, Abgleichen und Umlagern mit Ergebnis.", "Die Läufe zeigen jedes Laden, Abgleichen und Umlagern mit Ergebnis."],
+ ["s50", "Und der Zustand prüft sieben Bereiche. Ist ein Ring ganz grün, gibt es nichts zu tun.", "Und der Zustand prüft sieben Bereiche. Ist ein Ring ganz grün, gibt es nichts zu tun."],
+ ["s60", "Bericht speichern schreibt den ganzen Stand in eine Textdatei.", "„Bericht speichern“ schreibt den ganzen Stand in eine Textdatei."],
+ ["s90", "Das war das letzte Video der Reihe. Viel Freude mit deiner Mediendatenbank!", "Das war das letzte Video der Reihe. Viel Freude mit deiner Mediendatenbank!"]
+]

@@ -343,6 +343,12 @@ public final class F3SmokeTest {
             ziele.add(spuren.letzter());
             F3Zugang.doppelklick(m, "DOPPELTE", "BRANDUNG_2");
             ziele.add(spuren.letzter());
+            List<String> gross = new ArrayList<>(F3Zugang.zeilen(m, "GROESSTE"));
+            gross.addAll(F3Zugang.bericht(m).lines().filter(z -> z.startsWith("| ") && z.contains(" | Original | ")).toList());
+            p.pruefe("eine einzelne Fassung ist ein „Verweis“, keine „Verweise“ – in der Tabelle und im Bericht (seit"
+                    + " 0.14.9)", gross.stream().anyMatch(z -> z.contains(" | Verweis | ")) && gross.stream().noneMatch(
+                    z -> z.contains(" | Verweise | ") || z.contains(" | Adressen | ")), gross.get(0));
+
             F3Zugang.kennzahlKlick(m, "Speicher", "Eingelagert");
             ziele.add(spuren.letzter());
             p.gleich("Speicher: Ordner, Mediatabelle, große und doppelte Fassung, Kennzahl", "[Abgleich ERKLAERVIDEO"

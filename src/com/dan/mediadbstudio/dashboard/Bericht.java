@@ -128,7 +128,7 @@ final class Bericht {
                 + "|---|---|---|---|---|---|---:|\n");
         for (Fassung f : l.subList(0, Math.min(hoechstens, l.size()))) {
             t.append("| ").append(f.tabelle()).append(" | ").append(z(f.kennung())).append(" | ").append(z(f.titel()))
-                    .append(" | ").append(z(f.bezeichnung())).append(" | ").append(DashboardDienst.speicherText(f
+                    .append(" | ").append(z(f.bezeichnung())).append(" | ").append(DashboardDienst.speicherEine(f
                             .speicherart())).append(" | ").append(z(f.ort())).append(" | ").append(Zahlen.groesse(f
                                     .bytes())).append(" |\n");
         }

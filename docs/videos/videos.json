@@ -12,7 +12,7 @@
       "hoehe": 1080,
       "bildrate": 30,
       "sprache": "de",
-      "stand": "MediaDB_Studio 0.14.3",
+      "stand": "MediaDB_Studio 0.14.9",
       "erstellt": "2026-12-25",
       "schlagworte": [
         "Rundgang",
@@ -61,21 +61,21 @@
       "video": {
         "datei": "e01_mediadb_rundgang.mp4",
         "mime": "video/mp4",
-        "bytes": 18419148,
-        "sha256": "f1cb9ff77bf7ac35da4a506335755eb621dd865bbf2a8f0b125a3830ed96c300"
+        "bytes": 18439365,
+        "sha256": "c06db99f6bdab1b085428a9f1c7a053cd0bb7c8970bdb7b93631cd241a60f61d"
       },
       "beschreibung": {
         "datei": "e01_mediadb_rundgang.txt",
         "mime": "text/plain",
         "zeichensatz": "UTF-8",
         "bytes": 3473,
-        "sha256": "d55e5d52f4e66bbc548629868dc1e66da4422f0de3f4acbd9187a3df77b6d25b"
+        "sha256": "0c21e1c017953337fa36a30ded2a8ca3fad6ff4e632d28b67a8177f1e9f80910"
       },
       "ohne_stimme": {
         "datei": "e01_mediadb_rundgang_ohne_stimme.mp4",
         "mime": "video/mp4",
-        "bytes": 18336305,
-        "sha256": "b95908310844aebf1133ea319cd690119d98ff0f36f2cd168becb8d0af44a777"
+        "bytes": 18356522,
+        "sha256": "3489b4b62e89d38602c384e2457246aa8fc9a68238a04a127b33165537aa02af"
       }
     },
     {
@@ -87,7 +87,7 @@
       "hoehe": 1080,
       "bildrate": 30,
       "sprache": "de",
-      "stand": "MediaDB_Studio 0.14.3",
+      "stand": "MediaDB_Studio 0.14.9",
       "erstellt": "2026-12-25",
       "schlagworte": [
         "Betrachter",
@@ -133,21 +133,21 @@
       "video": {
         "datei": "e02_mediadb_filme_ansehen.mp4",
         "mime": "video/mp4",
-        "bytes": 17572772,
-        "sha256": "b89b1c21c2af0e41f4000bd57c8208667ea65f154cf6152bf2d60c468db11d57"
+        "bytes": 18581199,
+        "sha256": "182340d9896ec718a6d5b2a4fa3f814ba9d6c8ceea0eff06ecccb810fb8cd792"
       },
       "beschreibung": {
         "datei": "e02_mediadb_filme_ansehen.txt",
         "mime": "text/plain",
         "zeichensatz": "UTF-8",
         "bytes": 3788,
-        "sha256": "50b24a8d1ed9c215c07b351765b4607eecfaab8f578995c631b662a90a7e1c9c"
+        "sha256": "78ff59d1730a772f06c11f4f6007249f3ec52bfb9fb15a2c0f2133c9ec7abd01"
       },
       "ohne_stimme": {
         "datei": "e02_mediadb_filme_ansehen_ohne_stimme.mp4",
         "mime": "video/mp4",
-        "bytes": 17495774,
-        "sha256": "3639e83a183f748d14243793c4da6c39fb4bbe4984d5b2f3b0e8083d953bcccd"
+        "bytes": 18504201,
+        "sha256": "690d869d2f62579daeca0268380fd9f0eb24db4fe3bfde31c9886f614aa07c2c"
       }
     },
     {
@@ -663,6 +663,84 @@
         "mime": "video/mp4",
         "bytes": 12893628,
         "sha256": "9068752e32fc86ae478a57fa8be705746d5afabd16e8f598193c40bff3e378c6"
+      }
+    },
+    {
+      "id": "E10",
+      "titel": "Dashboard",
+      "staffel": "3 - Vertiefen",
+      "dauer_ms": 60800,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.9",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Dashboard",
+        "Übersicht",
+        "Bestand",
+        "Speicher",
+        "Läufe",
+        "Zustand",
+        "Kennzahl",
+        "Formate",
+        "Speicherart",
+        "Quelle",
+        "Laden",
+        "Abgleich",
+        "Umlagern",
+        "Bericht",
+        "Markdown"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 8074,
+          "titel": "Übersicht"
+        },
+        {
+          "ab_ms": 12710,
+          "titel": "Bestand"
+        },
+        {
+          "ab_ms": 23158,
+          "titel": "Speicher"
+        },
+        {
+          "ab_ms": 33149,
+          "titel": "Läufe und Zustand"
+        },
+        {
+          "ab_ms": 44878,
+          "titel": "Bericht"
+        },
+        {
+          "ab_ms": 51533,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e10_mediadb_dashboard.mp4",
+        "mime": "video/mp4",
+        "bytes": 13413326,
+        "sha256": "4af5ea35c6088d7f26593aeec39bf93effdc73176d6d02631803e0aa43154f55"
+      },
+      "beschreibung": {
+        "datei": "e10_mediadb_dashboard.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3280,
+        "sha256": "292d8a930e559bae31ec34b8ebd34d34196d92fd95a2ab7f1ca1d1bc070961e9"
+      },
+      "ohne_stimme": {
+        "datei": "e10_mediadb_dashboard_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 13346736,
+        "sha256": "4272f4285a78ebaef8221142ed103f76862eb98dd6217acec9fc40bd3da5f4a9"
       }
     }
   ]

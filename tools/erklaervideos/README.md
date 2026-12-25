@@ -22,6 +22,7 @@ Baut die Videos in `docs/videos/`. Nichts davon gehört zum Programm; `build.xml
 | E07 Bilder und Dokumente | `e07_mediadb_bilder_dokumente` | 1:03 |
 | E08 Abgleich | `e08_mediadb_abgleich` | 1:01 |
 | E09 Umlagern | `e09_mediadb_umlagern` | 1:05 |
+| E10 Dashboard | `e10_mediadb_dashboard` | 1:01 |
 
 `stand.py e01 12.5` malt ein einzelnes Bild. Einen Abschnitt neu: `bauen.py e01 NAME 4`. Was die Drehbücher teilen, steht in `helfer.py`.
 

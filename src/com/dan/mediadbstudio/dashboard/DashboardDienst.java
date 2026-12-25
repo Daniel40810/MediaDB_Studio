@@ -719,6 +719,11 @@ public final class DashboardDienst {
         }
     }
 
+    /** Die Speicherart einer einzelnen Fassung; {@link #speicherText} nennt alle einer Art. */
+    static String speicherEine(String art) {
+        return BFILE.equals(art) ? "Verweis" : URL.equals(art) ? "Adresse" : speicherText(art);
+    }
+
     /** „Verweise“, „Eingelagert“, „Adressen“ – wie überall im Studio. */
     public static String speicherText(String speicherart) {
         switch (speicherart == null ? "" : speicherart) {

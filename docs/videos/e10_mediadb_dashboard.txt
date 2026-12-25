@@ -1,0 +1,65 @@
+KENNUNG: E10
+TITEL: Dashboard
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 3 - Vertiefen
+DATEI: e10_mediadb_dashboard.mp4
+DATEI_OHNE_STIMME: e10_mediadb_dashboard_ohne_stimme.mp4
+DAUER: 1:01
+DAUER_S: 60.8
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.9
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Dashboard, Übersicht, Bestand, Speicher, Läufe, Zustand, Kennzahl, Formate, Speicherart, Quelle, Laden, Abgleich, Umlagern, Bericht, Markdown
+
+== KURZBESCHREIBUNG ==
+Das Video geht durch die fünf Bereiche des Dashboards: Übersicht, Bestand, Speicher, Läufe und Zustand.
+Ein Klick auf eine Zahl führt zu den Medien dahinter, und der ganze Stand lässt sich als Bericht speichern.
+
+== KAPITEL ==
+0:00  Vorspann
+0:08  Übersicht
+0:12  Bestand
+0:23  Speicher
+0:33  Läufe und Zustand
+0:44  Bericht
+0:51  Kurz gemerkt
+
+== SCHRITTE ==
+1. Im Modul Dashboard zeigt die Übersicht vier Kacheln. Ein Klick auf eine Kachel öffnet ihren Reiter.
+2. Bestand: Kennzahlen, Medien je Art, Fassungen je Speicherart, Formate und wie der Bestand gewachsen ist.
+3. Ein Klick auf Kennzahlen, Balken und Ringe führt weiter, etwa zur Bibliothek, zur Suche oder zum Umlagern.
+4. Speicher: links der Platz in der Datenbank, rechts der Platz in den Ordnern der Quellen. Darunter stehen die größten Fassungen.
+5. Läufe: jedes Laden, Abgleichen und Umlagern mit Dauer und Ergebnis. Rechts steht der gewählte Lauf im Einzelnen.
+6. Zustand: Schema, Quellen, Volltextsuche, Abgleich, Adressen, Eigenschaften und Prüfsummen. „Was offen ist“ nennt, was nachzuholen wäre.
+7. „Bericht speichern …“ in der Übersicht schreibt alles in eine Markdown-Datei. Im Menü Dashboard lässt er sich auch kopieren.
+8. Das Dashboard liest nur und ändert nichts. Neu gelesen wird beim Öffnen und mit F5.
+
+== TASTEN ==
+Alt+7  Dashboard öffnen
+F5     Neu lesen
+
+== GESPROCHENER TEXT ==
+0:01  Wie viel ist da, wo liegt es, und ist alles in Ordnung? Das zeigt das Dashboard.
+0:07  Die Übersicht fasst alles in vier Kacheln zusammen. Ein Klick öffnet den Bereich dazu.
+0:13  Der Bestand zählt Medien, Fassungen und Formate.
+0:17  Jede Zahl führt weiter: Ein Klick auf „Eingelagert“ zeigt genau diese Fassungen.
+0:23  Beim Speicher siehst du, was in der Datenbank liegt und was in den Ordnern.
+0:28  Darunter stehen die größten Fassungen. Ein Doppelklick führt in die Bibliothek.
+0:33  Die Läufe zeigen jedes Laden, Abgleichen und Umlagern mit Ergebnis.
+0:39  Und der Zustand prüft sieben Bereiche. Ist ein Ring ganz grün, gibt es nichts zu tun.
+0:45  „Bericht speichern“ schreibt den ganzen Stand in eine Textdatei.
+0:52  Das war das letzte Video der Reihe. Viel Freude mit deiner Mediendatenbank!
+
+== SIEHE AUCH ==
+E01 Rundgang
+E08 Abgleich
+E09 Umlagern
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.9; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Alle Zahlen sind echt, nachgespielt ist nichts. Der Dialog zum Speichern ist unter Linux aufgenommen; unter Windows zeigt er deine
+Laufwerke und Ordner.
