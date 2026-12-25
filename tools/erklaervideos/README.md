@@ -19,6 +19,7 @@ Baut die Videos in `docs/videos/`. Nichts davon gehört zum Programm; `build.xml
 | E04 Mediatabelle anlegen | `e04_mediadb_mediatabelle_anlegen` | 1:03 |
 | E05 Medien anlegen | `e05_mediadb_medien_anlegen` | 1:14 |
 | E06 Die Textdatei | `e06_mediadb_textdatei` | 1:04 |
+| E07 Bilder und Dokumente | `e07_mediadb_bilder_dokumente` | 1:03 |
 
 `stand.py e01 12.5` malt ein einzelnes Bild. Einen Abschnitt neu: `bauen.py e01 NAME 4`. Was die Drehbücher teilen, steht in `helfer.py`.
 
@@ -55,5 +56,6 @@ Liegen die vier Projekte nicht neben diesem, nennt `FILM_NACHBARN` ihren gemeins
 **Rechte**
 - **Musik:** Walzer für Violine und Klavier in d-Moll, für diese Videos komponiert; Noten in `walzer.noten`, Klang MuseScore_General (MIT)
 - **Bilder im Bild:** Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio
-- **Die drei Bilder in E05 und E06** (`bilder/`): für diese Videos gemalt mit `bilder.py`
+- **Die drei Bilder in E05, E06 und E07** (`bilder/`): für diese Videos gemalt mit `bilder.py`
+- **Heft, Liste und Rundweg in E07** (`dokumente/`): für diese Videos geschrieben, erzeugt mit `dokumente.py` (ReportLab); Schrift im Heft: Selawik (OFL)
 - **Stimme:** Thorsten (CC0)

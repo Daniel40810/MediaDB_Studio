@@ -4,6 +4,7 @@ import com.dan.ordx.dokument.PdfDatei;
 import com.dan.ordx.dokument.PdfParser;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -295,7 +296,10 @@ public final class PdfDokument {
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setColor(Color.WHITE);
-            g2.fillRect(0, 0, (int) Math.ceil(s.breite() * skala), (int) Math.ceil(s.hoehe() * skala));
+            // genau so groß wie die Seite: aufgerundet bliebe neben randlosen Bildern ein weißer Strich
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+            g2.fill(new Rectangle2D.Double(0, 0, s.breite() * skala, s.hoehe() * skala));
             if (verschluesselt) {
                 return;
             }

@@ -1,0 +1,73 @@
+KENNUNG: E07
+TITEL: Bilder und Dokumente
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 2 - Arbeiten
+DATEI: e07_mediadb_bilder_dokumente.mp4
+DATEI_OHNE_STIMME: e07_mediadb_bilder_dokumente_ohne_stimme.mp4
+DAUER: 1:03
+DAUER_S: 62.6
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.6
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Betrachter, Bild, Foto, Zoom, Einpassen, PDF, Blättern, Suche, Treffer, CSV, Summe, Mittelwert, XML, Baum, Speichern unter, SHA-256
+
+== KURZBESCHREIBUNG ==
+Das Video öffnet ein Foto, ein PDF, eine CSV-Datei und eine XML-Datei im Betrachter, ohne ein anderes Programm.
+Danach holt „Speichern unter …“ das PDF aus der Datenbank wieder heraus und vergleicht die Prüfsumme mit dem Katalog.
+
+== KAPITEL ==
+0:00  Vorspann
+0:05  Bild
+0:17  PDF
+0:31  CSV und XML
+0:46  Speichern
+0:53  Kurz gemerkt
+
+== SCHRITTE ==
+1. In der Bibliothek ein Medium doppelt anklicken. Es öffnet sich im Betrachter in einem eigenen Reiter.
+2. Bild: Das Mausrad zoomt um die Stelle unter dem Mauszeiger, Ziehen mit gedrückter Maustaste verschiebt den Ausschnitt.
+3. „Einpassen“ zeigt das ganze Bild, „100 %“ jeden Bildpunkt.
+4. PDF: Die Pfeile links in der Leiste blättern, „Breite“ füllt die Breite der Fläche.
+5. Das Suchfeld zeigt, wie oft der Begriff vorkommt. Die Pfeile daneben springen von Treffer zu Treffer, auch über Seiten.
+6. CSV: Ein Klick auf den Spaltenkopf sortiert, ein zweiter dreht die Folge um. Unten stehen je Zahlenspalte Summe (Σ) und Mittelwert (Ø).
+7. XML: „Baum“ und „Klartext“ schalten die Ansicht um.
+8. „Speichern unter …“ schreibt die Fassung als Datei. Darunter steht, ob die Prüfsumme (SHA-256) mit der im Katalog übereinstimmt.
+
+== TASTEN ==
+Alt+4          Betrachter öffnen
+Strg+0         Einpassen
+Strg+1         100 %
+Strg+F         Im Dokument suchen
+F3             Nächster Treffer
+Umschalt+F3    Voriger Treffer
+Bild↓ / Bild↑  Im PDF blättern
+Strg+S         Speichern unter …
+Strg+W         Reiter schließen
+
+== GESPROCHENER TEXT ==
+0:01  Auch Bilder und Dokumente siehst du direkt im Studio.
+0:05  Ein Doppelklick in der Bibliothek öffnet das Foto.
+0:09  Das Mausrad zoomt. Mit gedrückter Maustaste verschiebst du den Ausschnitt.
+0:14  „Einpassen“ zeigt wieder das ganze Bild.
+0:20  Ein PDF blätterst du Seite für Seite durch.
+0:25  Die Suche darüber springt von Treffer zu Treffer.
+0:32  Eine CSV-Datei wird zur Tabelle. Ein Klick auf den Spaltenkopf sortiert sie.
+0:37  Unten stehen Summe und Mittelwert.
+0:42  Und eine XML-Datei öffnet sich als Baum.
+0:46  „Speichern unter“ holt die Datei wieder heraus und prüft, ob sie unverändert ist.
+0:55  Viel Freude beim Blättern! Im nächsten Video gleichen wir die Ordner ab.
+
+== SIEHE AUCH ==
+E02 Filme ansehen
+E03 Suchen
+E05 Medien anlegen
+E08 Abgleich
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.6; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Fotos, Heft, Liste und Rundweg sind für den Film gemacht. Die Medien dazu sind nachgespielt: In der Datenbank gibt es sie nicht.
+Der Dialog zum Speichern ist unter Linux aufgenommen; unter Windows zeigt er deine Laufwerke und Ordner.

@@ -107,7 +107,8 @@ public class Bildflaeche extends JComponent implements com.dan.mediadbstudio.bet
 
             @Override
             public void mouseWheelMoved(MouseWheelEvent e) {
-                zoomUm(e.getX(), e.getY(), e.getPreciseWheelRotation() < 0 ? SCHRITT : 1 / SCHRITT);
+                // eine Rastung ist eine Stufe; feine Räder und Touchpads melden Bruchteile und zoomen anteilig
+                zoomUm(e.getX(), e.getY(), Math.pow(SCHRITT, -e.getPreciseWheelRotation()));
             }
         };
         addMouseListener(maus);

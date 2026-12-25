@@ -7,11 +7,13 @@ import com.dan.mediadbstudio.betrachter.bild.Bildleser;
 import com.dan.mediadbstudio.betrachter.dokument.Dokumentart;
 import com.dan.mediadbstudio.betrachter.dokument.Dokumentdaten;
 import com.dan.mediadbstudio.betrachter.dokument.Dokumentleser;
+import com.dan.mediadbstudio.betrachter.dokument.pdf.PdfDokument;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Fassung;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Medium;
 import com.dan.mediadbstudio.bibliothek.C1Zugang.Melder;
 import com.dan.mediadbstudio.oberflaeche.Dateiwahl;
+import com.dan.mediadbstudio.oberflaeche.Look;
 import com.dan.mediadbstudio.tabellen.TabellenDienst.Mediatabelle;
 import com.dan.mediadbstudio.verbindung.Sitzung;
 import com.sun.net.httpserver.HttpServer;
@@ -87,6 +89,13 @@ public final class D1Zugang {
     private static final String T = "ERKLAERVIDEO";
     /** Der Grund auf der Karte, wenn eine Prüfung die Wiedergabe abschaltet. */
     static final String OHNE_VLC = "in dieser Prüfung ist die Wiedergabe abgeschaltet";
+
+    /** Eine TrueType-Schrift mit einem Glyphen, für die Prüfung gebaut (Deflate, Base64). */
+    private static final String PROBESCHRIFT = "eNpjYGRgYOBiaGBgZlDwD9Y3cvjmrMPAwKgBFE1Izk0sYJjEqAvkTwBirfScyjS1bjOgHNMRoLxERmpiiuFytelA9hogNssA"
+            + "CrBzMSsB2U+AWCUjt6SC+QWQxcDYASTYcvKTExl4QHymPSB+bmJFAQMLAxtQngPIV8hLzE1lShXaDJS/A+T7FOQXlwDdBQTM"
+            + "IPcoMIDcCsTh/lqh8fw2XxmYIaY/DykMgtIrwapfgM1nZmBigACgHmaF/xYgGYg82CRkwAgWYQK6BiLDxIAOgHYBQ4EVqIJE"
+            + "YA8EBJQowFyG5BYGYEixMcqB+V0Y7h0FsBDhgbHBsQ5MLYaCioIg9l8XoCALgxlQjJGFE6iGA5wmQGwmBj4gD8JmQRJnA7PD"
+            + "GPIZcoAwiCGVIZ2hFMhKZCiCpEPcAABlUTqa";
 
     private D1Zugang() {
     }
@@ -326,6 +335,100 @@ public final class D1Zugang {
         Dokumentdaten gelogen = Dokumentleser.lesen("gelogen.pdf", "nur Text".getBytes(StandardCharsets.UTF_8));
         p.pruefe("der Inhalt entscheidet, nicht die Endung: Text mit der Endung .pdf bleibt Text", gelogen.art()
                 == Dokumentart.TEXT && !gelogen.warnungen().isEmpty(), gelogen.art() + " · " + gelogen.warnungen());
+        schriften(p);
+        feineRaeder(p);
+    }
+
+    /**
+     * Eine eingebettete Schrift, deren Codes nur ihre eigene Tafel kennt – so betten Satzprogramme Umlaute ein. Die
+     * Probeschrift hat einen einzigen Glyphen, ein volles Rechteck, unter den Codes 1 und 138 (MacRoman „ä“).
+     */
+    private static void schriften(Melder p) throws Exception {
+        String tt = "<< /Type /Font /Subtype /TrueType /BaseFont /AAAAAA+Voll /FirstChar 1 /LastChar 1 /Widths [1000]"
+                + " /FontDescriptor 6 0 R /ToUnicode 8 0 R >>";
+        String kod = "<< /Type /Font /Subtype /TrueType /BaseFont /AAAAAA+Voll /FirstChar 228 /LastChar 228 /Widths [1000]"
+                + " /FontDescriptor 6 0 R /Encoding /WinAnsiEncoding >>";
+        String cid = "<< /Type /Font /Subtype /Type0 /BaseFont /AAAAAA+Voll /Encoding /Identity-H /DescendantFonts ["
+                + "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /AAAAAA+Voll /CIDSystemInfo << /Registry (Adobe)"
+                + " /Ordering (Identity) /Supplement 0 >> /DW 1000 /CIDToGIDMap /Identity /FontDescriptor 6 0 R >>] >>";
+        p.gleich("PDF: eingebettete Schriften malen aus ihrer eigenen Tafel – eigene Codes, MacRoman, Glyphennummern",
+                "voll · voll · voll", gemalt(probeschrift(tt, 4, "01")) + " · " + gemalt(probeschrift(kod, 32, "E4"))
+                        + " · " + gemalt(probeschrift(cid, 4, "0001")));
+        p.gleich("PDF: neben einer randlosen Seite bleibt kein weißer Strich", "sauber", randlos());
+        PdfDokument mitText = PdfDokument.lesen(probeschrift(tt, 4, "01"));
+        mitText.alleSeitenLesen();
+        p.gleich("PDF: der Text dazu kommt weiter aus /ToUnicode", "ä", mitText.text().strip());
+    }
+
+    /** Eine Seite, 100,3 Punkte breit, ganz in Dunkelblau: rechts daneben darf kein weißer Strich stehen. */
+    private static String randlos() {
+        String strom = "0.1 0.1 0.3 rg 0 0 101 50 re f\n";
+        PdfDokument d = PdfDokument.lesen(pdfAus("<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100.3 50] /Contents 4 0 R /Resources << >> >>",
+                "<< /Length " + strom.length() + " >>\nstream\n" + strom + "endstream"));
+        BufferedImage b = new BufferedImage(210, 100, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = b.createGraphics();
+        g.scale(2, 2);
+        d.malen(d.seiten().get(0), g, 1);
+        g.dispose();
+        return (b.getRGB(201, 50) & 0xFF00) >> 8 > 60 ? "weißer Strich" : "sauber";
+    }
+
+    /** Ein Zeichen in 100 Punkt aus der Probeschrift, mitten auf einem Blatt von 200 × 200. */
+    private static byte[] probeschrift(String schrift, int flags, String code) {
+        String strom = "BT /F1 100 Tf 50 60 Td <" + code + "> Tj ET\n";
+        String tounicode = "/CIDInit /ProcSet findresource begin 12 dict begin begincmap 1 begincodespacerange <00> <FF>"
+                + " endcodespacerange 1 beginbfchar <01> <00E4> endbfchar endcmap end end\n";
+        String ttf = new String(java.util.Base64.getDecoder().decode(PROBESCHRIFT), StandardCharsets.ISO_8859_1);
+        return pdfAus("<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+                "<< /Length " + strom.length() + " >>\nstream\n" + strom + "endstream", schrift,
+                "<< /Type /FontDescriptor /FontName /AAAAAA+Voll /Flags " + flags + " /FontBBox [0 0 1000 700] /ItalicAngle 0"
+                        + " /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 /FontFile2 7 0 R >>",
+                "<< /Filter /FlateDecode /Length " + ttf.length() + " >>\nstream\n" + ttf + "\nendstream",
+                "<< /Length " + tounicode.length() + " >>\nstream\n" + tounicode + "endstream");
+    }
+
+    /** Was in der Mitte des Zeichens steht: „voll“, wenn es gemalt ist. */
+    private static String gemalt(byte[] pdf) {
+        PdfDokument d = PdfDokument.lesen(pdf);
+        BufferedImage b = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = b.createGraphics();
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, 200, 200);
+        d.malen(d.seiten().get(0), g, 1);
+        g.dispose();
+        return (b.getRGB(100, 105) & 0xFF) < 40 && (b.getRGB(60, 80) & 0xFF) < 40 ? "voll" : "leer";
+    }
+
+    /** Touchpads melden Bruchteile einer Rastung: zehn Zehntel sind eine Stufe, nicht zehn. */
+    private static void feineRaeder(Melder p) throws Exception {
+        if (GraphicsEnvironment.isHeadless()) {
+            return;
+        }
+        Bildleser.Ergebnis bild = Bildleser.lesen(png(320, 200, "Rad"), "rad.png");
+        double[] z = new double[3];
+        SwingUtilities.invokeAndWait(() -> {
+            com.dan.mediadbstudio.betrachter.bild.Bildflaeche f = new com.dan.mediadbstudio.betrachter.bild.BildAnsicht(
+                    bild.daten(), 1000).flaeche();
+            f.setSize(400, 300);
+            f.setzeZoom(1);
+            for (int i = 0; i < 10; i++) {
+                rad(f, -0.1);
+            }
+            z[0] = f.zoom();
+            rad(f, 1);
+            z[1] = f.zoom();
+            rad(f, -2);
+            z[2] = f.zoom();
+        });
+        p.gleich("Mausrad im Bild: zehn Zehntel einer Rastung zoomen eine Stufe, zwei Rastungen zwei", "1,19 · 1,00 · 1,41",
+                String.format(java.util.Locale.GERMANY, "%.2f · %.2f · %.2f", z[0], z[1], z[2]));
+    }
+
+    private static void rad(java.awt.Component c, double rastung) {
+        c.dispatchEvent(new java.awt.event.MouseWheelEvent(c, java.awt.event.MouseEvent.MOUSE_WHEEL, System.currentTimeMillis(),
+                0, 200, 150, 200, 150, 0, false, java.awt.event.MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, (int) rastung, rastung));
     }
 
     // ================================================================ 3 Modul
@@ -462,10 +565,41 @@ public final class D1Zugang {
                 && r2.dokument().tabelle().kopf() && r2.dokument().tabelle().zeilen() == 3, r2.dokument() == null
                 ? String.valueOf(r2.ansicht()) : r2.dokument().modus() + " · " + r2.dokument().tabelle().zeilen()
                 + " Zeilen");
+        ausgelegt(r2.dokument().tabelle());
+        String[] neben = new String[1];
+        SwingUtilities.invokeAndWait(() -> {
+            java.awt.Container t = r2.dokument().tabelle();
+            BufferedImage b = abbild(t);
+            int spalten = r2.dokument().tabelle().tabelle().getColumnModel().getTotalColumnWidth();
+            neben[0] = spalten + 40 >= b.getWidth() ? "keine Fläche neben den Spalten" : dunkel(b.getRGB(spalten + 40, 12));
+        });
+        com.dan.mediadbstudio.betrachter.dokument.CsvTabelle ct = r2.dokument().tabelle();
+        int eng = 0;
+        for (int i = 0; i < ct.tabelle().getColumnCount(); i++) {
+            int breit = Look.masse(ct, Look.mono(11.5f)).stringWidth(ct.fusstext(i));
+            eng += breit > ct.tabelle().getColumnModel().getColumn(i).getWidth() - 12 ? 1 : 0;
+        }
+        p.gleich("CSV: Summe und Mittel passen in jede Spalte", 0, eng);
+        p.gleich("CSV: neben der letzten Spalte ist der Tabellenkopf so dunkel wie das Studio", "dunkel", neben[0]);
         waehle(m[0], r2, fassung(zwei, id.get("xml")));
         p.pruefe("XML: als Baum, umschaltbar auf Klartext", r2.dokument() != null && r2.dokument().modi().equals(List.of(
                 "baum", "klartext")) && "baum".equals(r2.dokument().modus()) && r2.dokument().baum().zeilen() > 0,
                 r2.dokument() == null ? String.valueOf(r2.ansicht()) : r2.dokument().modus());
+        ausgelegt(r2.dokument().baum());
+        double[] rot = new double[1];
+        SwingUtilities.invokeAndWait(() -> {
+            BufferedImage b = abbild(r2.dokument().baum());
+            for (int y = 0; y < b.getHeight(); y++) {
+                for (int x = 0; x < b.getWidth(); x++) {
+                    Color c = new Color(b.getRGB(x, y));
+                    if (c.getRed() > 1.5 * c.getGreen() && c.getRed() > 1.3 * c.getBlue()) {
+                        rot[0] = Math.max(rot[0], Look.kontrast(c, Look.grund()));
+                    }
+                }
+            }
+        });
+        p.pruefe("XML: die Attribute heben sich mit mindestens 4,5 : 1 vom Grund ab", rot[0] >= 4.5, String.format(
+                java.util.Locale.GERMANY, "%.1f : 1", rot[0]));
         waehle(m[0], r2, fassung(zwei, id.get("html")));
         String gerendert = r2.dokument() == null || r2.dokument().html() == null ? "" : r2.dokument().html().text();
         p.pruefe("HTML: gerendert, ohne Skript; geladen wird nichts von außen", r2.dokument() != null
@@ -724,12 +858,15 @@ public final class D1Zugang {
     public static byte[] pdf(String ueberschrift) {
         String strom = "BT /F1 24 Tf 72 760 Td (" + ueberschrift + ") Tj ET\nBT /F1 12 Tf 72 730 Td (Zweite Zeile mit dem"
                 + " Wort Hafen) Tj ET\n";
-        String[] objekte = {
-            "<< /Type /Catalog /Pages 2 0 R >>",
+        return pdfAus("<< /Type /Catalog /Pages 2 0 R >>",
             "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
             "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
             "<< /Length " + strom.length() + " >>\nstream\n" + strom + "endstream",
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"};
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+    }
+
+    /** Ein PDF 1.4 aus fertigen Objekten; das erste ist der Katalog. */
+    private static byte[] pdfAus(String... objekte) {
         ByteArrayOutputStream aus = new ByteArrayOutputStream();
         int[] lage = new int[objekte.length];
         schreibe(aus, "%PDF-1.4\n");
@@ -751,6 +888,19 @@ public final class D1Zugang {
     private static void schreibe(ByteArrayOutputStream aus, String s) {
         byte[] b = s.getBytes(StandardCharsets.ISO_8859_1);
         aus.write(b, 0, b.length);
+    }
+
+    private static BufferedImage abbild(java.awt.Component c) {
+        BufferedImage b = new BufferedImage(Math.max(1, c.getWidth()), Math.max(1, c.getHeight()), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = b.createGraphics();
+        c.paint(g);
+        g.dispose();
+        return b;
+    }
+
+    private static String dunkel(int rgb) {
+        Color c = new Color(rgb);
+        return Look.kontrast(c, Color.WHITE) > 7 ? "dunkel" : "hell (" + c.getRed() + ", " + c.getGreen() + ", " + c.getBlue() + ")";
     }
 
     /** {@code n} Bytes nach festem Muster – ein „Film“ für die Prüfung. */

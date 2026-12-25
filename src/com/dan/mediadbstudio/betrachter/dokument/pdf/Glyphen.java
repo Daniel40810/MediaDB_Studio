@@ -142,6 +142,18 @@ final class Glyphen {
         return k == null ? null : k.clone();
     }
 
+    /** Der Code eines Glyphennamens in MacRoman oder −1. */
+    static int macCode(String glyph) {
+        laden();
+        String[] k = kodierungen.get("MacRomanEncoding");
+        for (int c = 0; glyph != null && k != null && c < k.length; c++) {
+            if (glyph.equals(k[c])) {
+                return c;
+            }
+        }
+        return -1;
+    }
+
     /**
      * Unicode eines Glyphennamens: Adobe Glyph List, dann {@code uniXXXX}, {@code uXXXX[XX]},
      * Endungen wie {@code .sc} oder {@code _} für Ligaturen; ZapfDingbats {@code aNN} angenähert.

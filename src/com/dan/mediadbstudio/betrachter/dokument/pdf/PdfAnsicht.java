@@ -385,7 +385,7 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
     public BufferedImage seitenbild(int i, double skala) {
         PdfSeite s = dok.seiten().get(i);
         BufferedImage bi = new BufferedImage(Math.max(1, (int) Math.ceil(s.breite() * skala)),
-                Math.max(1, (int) Math.ceil(s.hoehe() * skala)), BufferedImage.TYPE_INT_RGB);
+                Math.max(1, (int) Math.ceil(s.hoehe() * skala)), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = bi.createGraphics();
         try {
             dok.malen(s, g, skala);
@@ -407,9 +407,10 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
             setOpaque(true);
             addMouseWheelListener(e -> {
                 if ((e.getModifiersEx() & InputEvent.CTRL_DOWN_MASK) != 0) {
+                    // feine Räder und Touchpads melden Bruchteile; erst eine ganze Rastung ist eine Stufe
                     if (e.getWheelRotation() < 0) {
                         groesser();
-                    } else {
+                    } else if (e.getWheelRotation() > 0) {
                         kleiner();
                     }
                     e.consume();
@@ -462,13 +463,17 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
                     g2.setColor(new Color(0, 0, 0, 10 + (6 - i) * 4));
                     g2.fillRoundRect(x - i + 3, y - i + 5, w + 2 * i - 2, h + 2 * i - 2, 6 + i, 6 + i);
                 }
-                if ((long) w * h <= CACHE_PIXEL) {
-                    if (cache == null || cacheSeite != seite || cacheSkala != k) {
-                        cache = seitenbild(seite, k);
+                // bei vergrößerter Anzeige in Windows (125 %, 150 % …) in deren Auflösung, sonst wäre die Schrift unscharf
+                double geraet = Math.max(1, g2.getTransform().getScaleX());
+                if ((double) w * h * geraet * geraet <= CACHE_PIXEL) {
+                    if (cache == null || cacheSeite != seite || cacheSkala != k * geraet) {
+                        cache = seitenbild(seite, k * geraet);
                         cacheSeite = seite;
-                        cacheSkala = k;
+                        cacheSkala = k * geraet;
                     }
-                    g2.drawImage(cache, x, y, null);
+                    AffineTransform t = AffineTransform.getTranslateInstance(x, y);
+                    t.scale(1 / geraet, 1 / geraet);
+                    g2.drawImage(cache, t, null);
                 } else {
                     Graphics2D gs = (Graphics2D) g2.create();
                     try {

@@ -38,7 +38,11 @@ final class Inhalte implements Abspieler.Inhalte {
 
     /** Wird zuerst gefragt: Inhalte, die erst im Film entstehen. */
     void ergaenze(Abspieler.Inhalte quelle) {
-        sonst = quelle;
+        Abspieler.Inhalte davor = sonst;
+        sonst = (tabelle, fassungId) -> {
+            byte[] b = davor.von(tabelle, fassungId);
+            return b != null ? b : quelle.von(tabelle, fassungId);
+        };
     }
 
     File datei(long fassungId) {

@@ -1,0 +1,13 @@
+[
+ ["s00", "Auch Bilder und Dokumente siehst du direkt im Studio.", "Auch Bilder und Dokumente siehst du direkt im Studio."],
+ ["s10", "Ein Doppelklick in der Bibliothek öffnet das Foto.", "Ein Doppelklick in der Bibliothek öffnet das Foto."],
+ ["s11", "Das Mausrad zoomt. Mit gedrückter Maustaste verschiebst du den Ausschnitt.", "Das Mausrad zoomt. Mit gedrückter Maustaste verschiebst du den Ausschnitt."],
+ ["s12", "Einpassen zeigt wieder das ganze Bild.", "„Einpassen“ zeigt wieder das ganze Bild."],
+ ["s20", "Ein PDF blätterst du Seite für Seite durch.", "Ein PDF blätterst du Seite für Seite durch."],
+ ["s21", "Die Suche darüber springt von Treffer zu Treffer.", "Die Suche darüber springt von Treffer zu Treffer."],
+ ["s30", "Eine C S V Datei wird zur Tabelle. Ein Klick auf den Spaltenkopf sortiert sie.", "Eine CSV-Datei wird zur Tabelle. Ein Klick auf den Spaltenkopf sortiert sie."],
+ ["s31", "Unten stehen Summe und Mittelwert.", "Unten stehen Summe und Mittelwert."],
+ ["s32", "Und eine XML-Datei öffnet sich als Baum.", "Und eine XML-Datei öffnet sich als Baum."],
+ ["s40", "Speichern unter holt die Datei wieder heraus und prüft, ob sie unverändert ist.", "„Speichern unter“ holt die Datei wieder heraus und prüft, ob sie unverändert ist."],
+ ["s90", "Viel Freude beim Blättern! Im nächsten Video gleichen wir die Ordner ab.", "Viel Freude beim Blättern! Im nächsten Video gleichen wir die Ordner ab."]
+]

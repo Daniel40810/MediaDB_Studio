@@ -439,6 +439,81 @@
         "bytes": 14818062,
         "sha256": "432eec26b2e5520daf91e42048ec6ea3ef49add0c94fea5b5cc558bf04526ba3"
       }
+    },
+    {
+      "id": "E07",
+      "titel": "Bilder und Dokumente",
+      "staffel": "2 - Arbeiten",
+      "dauer_ms": 62600,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.6",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Betrachter",
+        "Bild",
+        "Foto",
+        "Zoom",
+        "Einpassen",
+        "PDF",
+        "Blättern",
+        "Suche",
+        "Treffer",
+        "CSV",
+        "Summe",
+        "Mittelwert",
+        "XML",
+        "Baum",
+        "Speichern unter",
+        "SHA-256"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 5933,
+          "titel": "Bild"
+        },
+        {
+          "ab_ms": 17668,
+          "titel": "PDF"
+        },
+        {
+          "ab_ms": 31818,
+          "titel": "CSV und XML"
+        },
+        {
+          "ab_ms": 46108,
+          "titel": "Speichern"
+        },
+        {
+          "ab_ms": 53615,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e07_mediadb_bilder_dokumente.mp4",
+        "mime": "video/mp4",
+        "bytes": 13110199,
+        "sha256": "750d7de673503562a28cc77bd5ff484242dc553b8ef5976952fcc07d55db0c63"
+      },
+      "beschreibung": {
+        "datei": "e07_mediadb_bilder_dokumente.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3423,
+        "sha256": "e408a9694beee46f86baa6ec4910e6ab08157ab16fee00bf40ed92fe79f5d000"
+      },
+      "ohne_stimme": {
+        "datei": "e07_mediadb_bilder_dokumente_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 13048573,
+        "sha256": "9b3b37639c33d9405bc800e1362a0cacd88130bdd6350cf19371c9a106e13d15"
+      }
     }
   ]
 }

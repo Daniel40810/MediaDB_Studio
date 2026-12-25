@@ -308,7 +308,7 @@ final class Medienspiel {
         return switch (endung(name)) {
             case "jpg", "jpeg", "png" -> "BILD";
             case "mp4" -> "FILM";
-            case "pdf", "txt", "docx" -> "DOKUMENT";
+            case "pdf", "txt", "csv" -> "DOKUMENT";
             default -> "SONSTIGES";
         };
     }
@@ -320,6 +320,7 @@ final class Medienspiel {
             case "mp4" -> "video/mp4";
             case "pdf" -> "application/pdf";
             case "txt" -> "text/plain";
+            case "csv" -> "text/csv";
             default -> "application/octet-stream";
         };
     }

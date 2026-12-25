@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rundweg name="Dünenrunde" laenge="7,5 km" dauer="2:30">
+  <station nr="1" km="0,0">
+    <name>Seebrücke</name>
+    <hinweis>Start am Kiosk, Blick auf den Leuchtturm</hinweis>
+  </station>
+  <station nr="2" km="1,8">
+    <name>Südstrand</name>
+    <hinweis>Bei Flut den Weg hinter der Düne nehmen</hinweis>
+  </station>
+  <station nr="3" km="4,2">
+    <name>Leuchtturm</name>
+    <hinweis>Am Abend leuchtet er alle zehn Sekunden zweimal</hinweis>
+  </station>
+  <station nr="4" km="6,1">
+    <name>Nordspitze</name>
+    <hinweis>Hier liegt nach Sturm der meiste Bernstein</hinweis>
+  </station>
+</rundweg>

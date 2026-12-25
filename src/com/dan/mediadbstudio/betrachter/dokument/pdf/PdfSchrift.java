@@ -48,6 +48,12 @@ final class PdfSchrift {
     private float fehlbreite = -1;
     private Font jfont;
     private boolean eingebettet;
+    /** Die Zeichentafel der eingebetteten TrueType-Schrift, sonst {@code null}. */
+    private Zeichentafel tafel;
+    /** Der Glyph je CID aus {@code /CIDToGIDMap}; {@code null} heißt: derselbe. */
+    private byte[] cidZuGlyph;
+    private boolean kodiert;
+    private boolean symbolisch;
 
     private PdfSchrift(String name, String typ, boolean zweiByte) {
         this.name = name == null ? "?" : name;
@@ -132,9 +138,19 @@ final class PdfSchrift {
                 }
             }
             beschreibung = d.verzeichnis(cid.get("FontDescriptor"));
+            if (d.aufloesen(cid.get("CIDToGIDMap")) instanceof PdfParser.Strom m) {
+                try {
+                    s.cidZuGlyph = d.daten(m);
+                } catch (IllegalArgumentException e) {
+                    hinweise.add("CIDToGIDMap von " + s.kurzname() + " nicht lesbar");
+                }
+            }
         }
         s.toUnicodeLesen(d, f);
         s.javaSchrift(d, beschreibung, hinweise);
+        if (kod == null || !kod.startsWith("Identity")) {
+            s.tafel = null;
+        }
         return s;
     }
 
@@ -152,6 +168,8 @@ final class PdfSchrift {
             vorgabe = "StandardEncoding";
         }
         Object e = d.aufloesen(f.get("Encoding"));
+        kodiert = e != null;
+        symbolisch = beschreibung != null && (d.zahl(beschreibung.get("Flags"), 0) & 4) != 0;
         String basis = vorgabe;
         List<?> unterschiede = null;
         if (e instanceof PdfParser.Name n) {
@@ -317,6 +335,9 @@ final class PdfSchrift {
                     }
                     jfont = Font.createFont(art, new ByteArrayInputStream(b)).deriveFont(GROESSE);
                     eingebettet = true;
+                    if (k.equals("FontFile2")) {
+                        tafel = Zeichentafel.lesen(b);
+                    }
                     return;
                 } catch (Exception | Error e) {
                     hinweise.add("eingebettete Schrift " + kurzname() + " nicht ladbar, Ersatzschrift");
@@ -435,6 +456,26 @@ final class PdfSchrift {
             return toUnicode.get(code);
         }
         return code >= 0 && code < 256 ? uni[code] : null;
+    }
+
+    /** Der Glyph eines Codes in der eingebetteten TrueType-Schrift oder −1: dann malt das Studio über Unicode. */
+    int glyph(int code) {
+        if (tafel == null) {
+            return -1;
+        }
+        if (!zweiByte) {
+            if (code < 0 || code > 255) {
+                return -1;
+            }
+            // ohne Kodierung gelten die Codes nur in der Schrift selbst
+            int mac = kodiert && !symbolisch ? Glyphen.macCode(glyph[code]) : code;
+            return tafel.glyph(code, kodiert ? Glyphen.unicode(glyph[code]) : null, mac);
+        }
+        int g = code;
+        if (cidZuGlyph != null) {
+            g = 2 * code + 1 < cidZuGlyph.length ? (cidZuGlyph[2 * code] & 0xFF) << 8 | cidZuGlyph[2 * code + 1] & 0xFF : 0;
+        }
+        return g > 0 && g < tafel.glyphen() ? g : -1;
     }
 
     /** Wirkt {@code Tw} auf diesen Code (nur Einzelbyte 32)? */

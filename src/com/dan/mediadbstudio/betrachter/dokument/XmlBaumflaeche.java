@@ -289,8 +289,7 @@ public class XmlBaumflaeche extends JPanel implements Durchsuchbar {
                 g2.drawString(kopf, x, y);
                 x += fm.stringWidth(kopf);
                 String a = attribute();
-                Color akz = Look.akzent();
-                g2.setColor(akz);
+                g2.setColor(Look.lesbar(Look.akzent(), Look.grund()));
                 g2.drawString(a, x, y);
                 x += fm.stringWidth(a);
                 g2.setColor(Look.primaer());

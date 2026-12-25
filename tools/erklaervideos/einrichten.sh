@@ -25,7 +25,7 @@ def ergaenze(t,fett):
     such=lambda n: TTFont(glob.glob('/usr/share/fonts/**/'+n,recursive=True)[0])
     for q in(such('Inter-Bold.otf' if fett else 'Inter-Regular.otf'),such('DejaVuSans-Bold.ttf' if fett else 'DejaVuSans.ttf')):
         g=q.getGlyphSet(); c=q.getBestCmap(); f=t['head'].unitsPerEm/q['head'].unitsPerEm
-        for z in '→○●↻≥≤✓✗─◀▶⚠':
+        for z in '→○●↻≥≤✓✗─◀▶⚠−':
             if ord(z) in t.getBestCmap() or ord(z) not in c: continue
             n='film%04X'%ord(z); stift=TTGlyphPen(None); g[c[ord(z)]].draw(TransformPen(Cu2QuPen(stift,1.,reverse_direction=q.sfntVersion=='OTTO'),(f,0,0,f,0,0)))
             t.setGlyphOrder(t.getGlyphOrder()+[n]); b=stift.glyph(); t['glyf'].glyphs[n]=b; b.recalcBounds(t['glyf']); t['hmtx'].metrics[n]=(round(g[c[ord(z)]].width*f),getattr(b,'xMin',0))

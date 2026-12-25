@@ -78,6 +78,7 @@ public class CsvTabelle extends JPanel implements Durchsuchbar {
         tabelle.setFillsViewportHeight(true);
         tabelle.getTableHeader().setReorderingAllowed(false);
         FontMetrics fm = Look.masse(this, Look.schrift(FFontRole.BODY).deriveFont(12.5f));
+        FontMetrics unten = Look.masse(this, Look.mono(11.5f));
         for (int s = 0; s < arten.length; s++) {
             TableColumn c = tabelle.getColumnModel().getColumn(s);
             c.setHeaderValue(csv.name(s, this.kopf));
@@ -85,6 +86,8 @@ public class CsvTabelle extends JPanel implements Durchsuchbar {
             for (int z = this.kopf ? 1 : 0; z < Math.min(csv.zeilen().size(), 200); z++) {
                 w = Math.max(w, fm.stringWidth(csv.feld(z, s)) + 20);
             }
+            // auch die Fußzeile mit Summe und Mittel soll hineinpassen
+            w = Math.max(w, unten.stringWidth(fusstext(s)) + 20);
             c.setPreferredWidth(Math.min(360, Math.max(70, w)));
             sortierer.setComparator(s, vergleicher(arten[s]));
         }
@@ -157,6 +160,11 @@ public class CsvTabelle extends JPanel implements Durchsuchbar {
         tabelle.getTableHeader().setBackground(Look.flaeche());
         rollen.getViewport().setBackground(bg);
         rollen.setBodyColor(bg);
+        // die Spalten füllen die Breite nicht immer; daneben steht der Kopf im Rahmen, nicht im Weiß von Swing
+        if (rollen.getColumnHeader() != null) {
+            rollen.getColumnHeader().setOpaque(true);
+            rollen.getColumnHeader().setBackground(Look.flaeche());
+        }
         fussRahmen.setBackground(Look.flaeche());
         repaint();
     }

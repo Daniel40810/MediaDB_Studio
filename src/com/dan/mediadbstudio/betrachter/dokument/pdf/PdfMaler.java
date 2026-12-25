@@ -654,6 +654,8 @@ final class PdfMaler {
         float th = z.skalierung;
         float[] x = new float[n + 1];
         String[] uni = new String[n];
+        int[] glyph = new int[n];
+        int bekannt = 0;
         float[] w = new float[n];
         boolean einfach = z.zeichenabstand == 0 && z.wortabstand == 0;
         for (int i = 0; i < n; i++) {
@@ -661,6 +663,8 @@ final class PdfMaler {
             float vor = w[i] * fs + z.zeichenabstand + (f.wortabstand(codes[i]) ? z.wortabstand : 0);
             x[i + 1] = x[i] + vor * th;
             uni[i] = f.unicode(codes[i]);
+            glyph[i] = f.glyph(codes[i]);
+            bekannt += glyph[i] >= 0 ? 1 : 0;
         }
         AffineTransform t0 = new AffineTransform(z.ctm);
         t0.concatenate(tm);
@@ -678,18 +682,26 @@ final class PdfMaler {
                 g.clip(z.clip);
                 g.transform(t0);
                 Font jf = f.java();
-                if (einfach && n > 1) {
+                if (einfach && n > 1 && bekannt == n) {
+                    float pdf = 0;
+                    for (float b : w) {
+                        pdf += b;
+                    }
+                    glyphen(g, jf.createGlyphVector(FRC, glyph), 0, pdf, fs, th, modus);
+                } else if (einfach && n > 1 && bekannt == 0) {
                     StringBuilder sb = new StringBuilder();
                     float pdf = 0;
                     for (int i = 0; i < n; i++) {
                         sb.append(uni[i] == null ? " " : uni[i]);
                         pdf += w[i];
                     }
-                    glyphen(g, jf, sb.toString(), 0, pdf, fs, th, modus);
+                    glyphen(g, jf.createGlyphVector(FRC, sb.toString()), 0, pdf, fs, th, modus);
                 } else {
                     for (int i = 0; i < n; i++) {
-                        if (uni[i] != null && !uni[i].isBlank()) {
-                            glyphen(g, jf, uni[i], x[i], w[i], fs, th, modus);
+                        if (glyph[i] >= 0) {
+                            glyphen(g, jf.createGlyphVector(FRC, new int[] {glyph[i]}), x[i], w[i], fs, th, modus);
+                        } else if (uni[i] != null && !uni[i].isBlank()) {
+                            glyphen(g, jf.createGlyphVector(FRC, uni[i]), x[i], w[i], fs, th, modus);
                         }
                     }
                 }
@@ -701,11 +713,10 @@ final class PdfMaler {
     }
 
     /**
-     * Malt Text an Stelle {@code x0} (Textraum), so gestreckt, dass er {@code pdfBreite}
-     * Geviert breit ist.
+     * Malt Glyphen an Stelle {@code x0} (Textraum), so gestreckt, dass sie {@code pdfBreite}
+     * Geviert breit sind.
      */
-    private void glyphen(Graphics2D g, Font jf, String s, float x0, float pdfBreite, float fs, float th, int modus) {
-        GlyphVector gv = jf.createGlyphVector(FRC, s);
+    private void glyphen(Graphics2D g, GlyphVector gv, float x0, float pdfBreite, float fs, float th, int modus) {
         double java = gv.getGlyphPosition(gv.getNumGlyphs()).getX() / PdfSchrift.GROESSE;
         double sx = java > 1e-6 && pdfBreite > 0 ? pdfBreite / java : 1;
         Graphics2D t = (Graphics2D) g.create();
