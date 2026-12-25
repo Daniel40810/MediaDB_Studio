@@ -22,6 +22,32 @@ public final class Auslegung {
     private Auslegung() {
     }
 
+    /** Nennt die Spalten unter den genannten, deren Kopf oder Werte bei dieser Fenstergröße gekürzt sind. */
+    public static List<String> gekuerzt(JFrame fenster, int breite, int hoehe, com.dan.ftable.FTable t, int... spalten)
+            throws Exception {
+        SwingUtilities.invokeAndWait(() -> fenster.setSize(breite, hoehe));
+        for (int i = 0; i < 6; i++) {
+            Thread.sleep(80);
+            SwingUtilities.invokeAndWait(() -> {
+            });
+        }
+        List<String> l = new ArrayList<>();
+        SwingUtilities.invokeAndWait(() -> {
+            for (int s : spalten) {
+                int braucht = t.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(t, t.getColumnName(s),
+                        false, false, -1, s).getPreferredSize().width;
+                for (int z = 0; z < t.getRowCount(); z++) {
+                    braucht = Math.max(braucht, t.prepareRenderer(t.getCellRenderer(z, s), z, s).getPreferredSize().width);
+                }
+                int hat = t.getColumnModel().getColumn(s).getWidth();
+                if (hat < braucht) {
+                    l.add(t.getColumnName(s) + " " + hat + " statt " + braucht);
+                }
+            }
+        });
+        return l;
+    }
+
     /** Stellt das Fenster auf die Größe, wartet das Auslegen ab und nennt, was nicht frei steht. */
     public static List<String> pruefe(JFrame fenster, int breite, int hoehe, JComponent wurzel, JComponent... flaechen)
             throws Exception {

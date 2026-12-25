@@ -83,7 +83,7 @@ final class Medienspiel {
         this.zeit = zeit;
         this.spaeter = zeit;
         datenbank.ergaenze(this::antworte);
-        inhalte.ergaenze((t, id) -> tabelle.equals(t) ? alleFassungen().filter(f -> f.id == id).map(f -> f.inhalt).findFirst().orElse(null) : null);
+        inhalte.ergaenze((t, id) -> tabelle.equals(t) ? inhalt(id) : null);
     }
 
     /** Wann geschieht, was im Film geschieht. */
@@ -115,6 +115,70 @@ final class Medienspiel {
 
     void adresse(long medium, String bezeichnung, String url) throws java.io.IOException {
         lies(fassung(liste(tabelle, medium, bezeichnung), "URL", null, null, url));
+    }
+
+    /** Gibt einem Medium seine Textdatei in MEDIEN, wie „Textdatei anlegen …“. */
+    String textdatei(long medium, String text) {
+        return textAnlegen(medium(medium), text);
+    }
+
+    // ------------------------------------------------------------------ für den Abgleich
+
+    /**
+     * Was die Mediatabelle von einer Datei weiß, auf die sie zeigt.
+     *
+     * @param fassungId {@code null} für eine Textdatei
+     */
+    record Verweis(String datei, long mediumId, Long fassungId, String kennung, String bezeichnung, Long bytes, String sha256) {
+    }
+
+    /** Die Textdateien (nur in MEDIEN) und Verweise in eine Quelle, nach Kennung. */
+    List<Verweis> verweise(String quelle) {
+        List<Verweis> l = new ArrayList<>();
+        List<Medium> sortiert = medien.stream().sorted(java.util.Comparator.comparing(m -> m.kennung)).toList();
+        for (Medium m : sortiert) {
+            if (m.textdatei != null && "MEDIEN".equals(quelle)) {
+                l.add(new Verweis(m.textdatei, m.id, null, m.kennung, null, null, sha256(m.text.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+            }
+        }
+        for (Medium m : sortiert) {
+            for (Fassung f : m.fassungen) {
+                if ("BFILE".equals(f.speicherart) && quelle.equals(f.quelle)) {
+                    l.add(new Verweis(f.datei, m.id, f.id, m.kennung, f.bezeichnung, (long) f.inhalt.length, sha256(f.inhalt)));
+                }
+            }
+        }
+        return l;
+    }
+
+    /** Wie {@code mdb_abgleich.medium_aus_datei}: ein Medium mit einem Verweis, benannt nach der Datei. */
+    long ausDatei(String quelle, String datei) throws java.io.IOException {
+        String stamm = datei.lastIndexOf('.') > 0 ? datei.substring(0, datei.lastIndexOf('.')) : datei;
+        vorgemerkt.clear();
+        long m = anlegen(liste(tabelle, quelle + "/" + stamm, stamm.replaceAll("[_-]+", " ").trim(), art(datei), null, null, null));
+        verwiesen(m, "Original", quelle, datei);
+        return m;
+    }
+
+    /** Wie {@code mdb_abgleich.fassung_auffrischen}: Größe, SHA-256 und Eigenschaften neu aus der Datei. */
+    void auffrischen(long fassungId) throws java.io.IOException {
+        Fassung f = alleFassungen().filter(y -> y.id == fassungId).findFirst().orElseThrow();
+        f.inhalt = dateien.von(f.quelle, f.datei);
+        lies(fassungId);
+    }
+
+    static String pruefsumme(byte[] b) {
+        return sha256(b);
+    }
+
+    static String artVon(String datei) {
+        return art(datei);
+    }
+
+    /** Ein Verweis liefert, was jetzt in seiner Datei steht, nicht, was beim Lesen darin stand. */
+    private byte[] inhalt(long id) throws java.io.IOException {
+        Fassung f = alleFassungen().filter(y -> y.id == id).findFirst().orElse(null);
+        return f == null ? null : "BFILE".equals(f.speicherart) ? dateien.von(f.quelle, f.datei) : f.inhalt;
     }
 
     private java.util.stream.Stream<Fassung> alleFassungen() {

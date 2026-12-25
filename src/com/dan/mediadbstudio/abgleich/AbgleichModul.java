@@ -20,6 +20,7 @@ import com.dan.mediadbstudio.oberflaeche.Auswahlpille;
 import com.dan.mediadbstudio.oberflaeche.Kippschalter;
 import com.dan.mediadbstudio.oberflaeche.Look;
 import com.dan.mediadbstudio.oberflaeche.Schalterleiste;
+import com.dan.mediadbstudio.oberflaeche.Spaltenbreite;
 import com.dan.mediadbstudio.oberflaeche.Umbruchleiste;
 import com.dan.mediadbstudio.oberflaeche.Wahlknopf;
 import com.dan.mediadbstudio.protokoll.Protokoll;
@@ -93,7 +94,7 @@ public final class AbgleichModul implements Modul {
     final Auswahlpille zuordnenwahl = new Auswahlpille("Quelle zuordnen");
     final Kippschalter gruendlich = new Kippschalter();
     final Schalterleiste befunde = new Schalterleiste(true);
-    final FTable tabelle = new FTable();
+    final FTable tabelle = Spaltenbreite.lesbar();
     /** Die zwei Blätter des Moduls (seit F2): der Abgleich und das Umlagern zwischen den Speicherarten. */
     static final String ABGLEICH = "ABGLEICH";
     static final String UMLAGERN = "UMLAGERN";
@@ -543,11 +544,12 @@ public final class AbgleichModul implements Modul {
             }
         }
         tabelle.setData(KOPF, daten);
-        int[] breite = {60, 124, 280, 110, 220, 160, 120, 500};
-        for (int i = 0; i < breite.length && i < tabelle.getColumnModel().getColumnCount(); i++) {
-            tabelle.getColumnModel().getColumn(i).setPreferredWidth(breite[i]);
-        }
         if (tabelle.getColumnModel().getColumnCount() > 0) {
+            // Befund, Was, Größe und Quelle ganz; Datei, Medium und Hinweis teilen sich den Rest
+            Spaltenbreite.festhalten(tabelle, 1, 3, 5, 6);
+            Spaltenbreite.wuenschen(tabelle, 2, 340);
+            Spaltenbreite.wuenschen(tabelle, 4, 300);
+            Spaltenbreite.wuenschen(tabelle, 7, 420);
             // die Spalte der Wahl bleibt schmal und ganz zu sehen, auch wenn die übrigen sich den Platz teilen
             tabelle.getColumnModel().getColumn(0).setMinWidth(60);
             tabelle.getColumnModel().getColumn(0).setMaxWidth(60);
@@ -964,6 +966,7 @@ public final class AbgleichModul implements Modul {
                 gewaehlteTabelle = t;
                 markiert.clear();
                 alle = List.of();
+                melde(null, false); // was unten steht, galt der vorigen Mediatabelle
                 lies(null);
             }
         });

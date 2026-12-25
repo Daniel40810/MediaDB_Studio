@@ -684,6 +684,10 @@ public final class F1SmokeTest {
             p.gleich("niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder"
                     + " Pillen", "[]", F1Zugang.auslegung(m, fenster[0], 1426, 640).toString());
             D2Ansicht.bild(fenster[0].getRootPane(), "f1_abgleich_klein.png", melder);
+            p.gleich("Fenster von 1250 Punkten: Befund, Was, Größe und Quelle sind ganz zu lesen (seit 0.14.7)", "[]",
+                    F1Zugang.gekuerzt(m, fenster[0], 1250, 640).toString());
+            p.gleich("über einem gekürzten Hinweis zeigt die Sprechblase den ganzen Text",
+                    "Die Datei liegt nicht im Ordner der Quelle MEDIEN.", F1Zugang.sprechblase(m, "weg.mp4", 7, 60));
             p.gleich("schmales Fenster (1010 × 560): ebenso", "[]", F1Zugang.auslegung(m, fenster[0], 1010, 560)
                     .toString());
             p.gleich("großes Fenster (1600 × 900): ebenso", "[]", F1Zugang.auslegung(m, fenster[0], 1600, 900)
@@ -736,6 +740,16 @@ public final class F1SmokeTest {
             F1Zugang.druecke(m, "loesen");
             p.pruefe("an einer unbenutzten: gelöst", !F1Zugang.quellen(m).contains("VIDEOS_ORD") && F1Zugang.meldung(m)
                     .equals("Die Quelle VIDEOS_ORD gehört nicht mehr zu ERKLAERVIDEO."), F1Zugang.meldung(m));
+
+            fake.antwort("mdb_tabellen.anzahl(name)", (s2, b) -> FakeJdbc.zeilen(
+                    new Object[] {T, "Erklärvideos", null, "ANGELEGT", new BigDecimal(40)},
+                    new Object[] {"FOTO", "Fotos", null, "ANGELEGT", new BigDecimal(0)}));
+            F1Zugang.gelesen(m);
+            F1Zugang.druecke(m, "adressen");
+            String davor = F1Zugang.meldung(m);
+            F1Zugang.waehleTabelle(m, "FOTO");
+            p.gleich("eine andere Mediatabelle: Die Meldung der vorigen verschwindet (seit 0.14.7)", "Adressen: | ",
+                    davor.substring(0, 9) + " | " + F1Zugang.meldung(m).strip());
         } finally {
             F1Zugang.schliessen(m, fenster[0]);
             v.schliessen();

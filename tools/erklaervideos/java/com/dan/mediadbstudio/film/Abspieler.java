@@ -193,7 +193,9 @@ final class Abspieler {
         try {
             b = inhalte.von(tabelle.toUpperCase(java.util.Locale.ROOT), fassungId);
         } catch (IOException e) {
-            throw new SQLException("Inhalt nicht lesbar: " + e.getMessage(), e);
+            // eine Datei, die im Film fehlt, meldet sich wie bei der Datenbank
+            Matcher ora = Pattern.compile("^ORA-(\\d+)").matcher(String.valueOf(e.getMessage()));
+            throw ora.find() ? new SQLException(e.getMessage(), "99999", Integer.parseInt(ora.group(1))) : new SQLException("Inhalt nicht lesbar: " + e.getMessage(), e);
         }
         if (b == null) {
             synchronized (this) {

@@ -1,0 +1,65 @@
+MEDIUM: VIDEOS_CTX/E04
+KENNUNG: E04
+TITEL: Dokumente
+REIHE: CTX Studio - Erklärvideos
+STAFFEL: 2 - Arbeiten
+DATEI: VIDEOS_CTX/e04_ctx_dokumente.mp4
+DATEI_OHNE_STIMME: VIDEOS_CTX/e04_ctx_dokumente_ohne_stimme.mp4
+DAUER: 1:06
+DAUER_S: 66.0
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: CTX Studio Deluxe 1.0
+ERSTELLT: 2026-12-24
+SCHLAGWORTE: Oracle Text, CTX_DOC, Dokumente, Word, PDF, AUTO_FILTER, FILTER, TOKENS, MARKUP, HIGHLIGHT, SNIPPET, Komposita, Status, Live-SQL
+
+== KURZBESCHREIBUNG ==
+Das Video öffnet im Modul „Dokumente“ von CTX Studio eine Word- und eine PDF-Datei, zeigt den Text, den
+Oracle Text daraus liest, die Wörter im Index und die Fundstellen einer Suche.
+
+== KAPITEL ==
+0:00  Vorspann
+0:08  Dokument öffnen
+0:22  Wörter im Index
+0:28  Fundstellen
+0:45  Prüfen
+0:56  Kurz gemerkt
+
+== SCHRITTE ==
+1. Links „Dokumente“ wählen und oben den Index einstellen, hier DOKUMENT_IX. Darunter stehen seine Dateien mit ihrem Status.
+2. Eine Datei anklicken: Der Reiter „Text“ zeigt, was Oracle Text liest. „HTML“ zeigt es mit Überschrift und Absätzen.
+3. Der Reiter „Tokens“ zeigt die Wörter im Index. Zusammengesetzte Wörter stehen ganz und in Teilen darin: HAFENORDNUNG, HAFEN, ORDNUNG.
+4. Oben ein Suchwort eintippen und die Eingabetaste drücken. Mit „Liste filtern“ bleiben nur die Treffer stehen.
+5. „Markup“ hebt die Fundstellen hervor; die Pfeile springen von einer zur nächsten.
+6. „Snippet“ schneidet kurze Stücke rund um die Treffer heraus.
+7. Rechts stehen der Steckbrief des Index und der fertige Befehl; „Kopieren“ legt ihn in die Zwischenablage.
+8. „Nur Probleme“ zeigt Dateien, die ausstehen, fehlen oder Fehler haben.
+
+== TASTEN ==
+Eingabe  im Suchfeld: suchen
+
+== GESPROCHENER TEXT ==
+0:01  Oracle Text liest auch Word und PDF. Dieses Video zeigt, was davon im Index ankommt.
+0:08  Unter Dokumente wählst du zuerst den Index. Darunter stehen seine Dateien.
+0:13  Klicke auf die Datei aus Word: Rechts steht ihr Text, so wie Oracle ihn liest.
+0:17  Mit HTML bleiben auch Überschrift und Absätze erhalten.
+0:22  „Tokens“ zeigt die Wörter im Index. Aus „Hafenordnung“ werden zusätzlich „Hafen“ und „Ordnung“.
+0:28  Auch die PDF-Datei ist lesbar.
+0:31  Ein Suchwort filtert die Liste. „Leuchtturm“ kommt in zwei Dateien vor.
+0:35  „Markup“ zeigt jede Fundstelle. Die Pfeile führen von einer zur anderen.
+0:40  „Snippet“ schneidet kurze Stücke rund um die Treffer heraus, gut für eine Trefferliste.
+0:45  Rechts steht der Steckbrief des Index, und darunter der fertige Befehl zum Kopieren.
+0:50  „Nur Probleme“ zeigt Dateien, die fehlen oder Fehler haben. Hier ist alles in Ordnung.
+0:58  Viel Freude mit deinen Dokumenten! Im nächsten Video geht es um die Preferences.
+
+== SIEHE AUCH ==
+E02 Suchen im Query-Labor
+E05 Preferences
+E07 Index pflegen
+
+== NACHWEISE ==
+Bilder: CTX Studio Deluxe 1.0; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema CTX_DEMO
+(Oracle Database 21c, Oracle Text 21.3).
+Musik: G. Puccini, Turandot, „Nessun dorma“ (1926), gemeinfrei. Noten nach Ricordi 1926, Platte 120205, für diese
+Videos gesetzt, neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

@@ -1,0 +1,13 @@
+[
+ ["s00", "Stimmt die Datenbank noch mit den Ordnern überein? Das prüft der Abgleich.", "Stimmt die Datenbank noch mit den Ordnern überein? Das prüft der Abgleich."],
+ ["s10", "Abgleichen sichtet alle Ordner, die zu einer Mediatabelle gehören.", "„Abgleichen“ sichtet alle Ordner, die zu einer Mediatabelle gehören."],
+ ["s11", "Bei den Erklärvideos ist alles unverändert.", "Bei den Erklärvideos ist alles unverändert."],
+ ["s13", "Weitere Ordner nimmst du über Quelle zuordnen dazu.", "Weitere Ordner nimmst du über „Quelle zuordnen“ dazu."],
+ ["s12", "Bei den Fotos nicht. Eine Datei fehlt, eine ist geändert, zwei sind neu.", "Bei den Fotos nicht: Eine Datei fehlt, eine ist geändert, zwei sind neu."],
+ ["s20", "Neue Dateien sind schon gewählt. Was nicht dazugehört, nimmst du mit einem Klick heraus.", "Neue Dateien sind schon gewählt. Was nicht dazugehört, nimmst du mit einem Klick heraus."],
+ ["s21", "Neue laden legt für das Foto ein Medium an.", "„Neue laden“ legt für das Foto ein Medium an."],
+ ["s22", "Geänderte auffrischen liest Größe und Prüfsumme neu.", "„Geänderte auffrischen“ liest Größe und Prüfsumme neu."],
+ ["s23", "Fehlt eine Datei, bleibt das Medium trotzdem stehen. Die Bibliothek zeigt dir, welches es ist.", "Fehlt eine Datei, bleibt das Medium trotzdem stehen. Die Bibliothek zeigt dir, welches es ist."],
+ ["s30", "Gründlich liest jede Datei ganz. So fällt auch auf, was bei gleicher Größe anders ist.", "„Gründlich“ liest jede Datei ganz. So fällt auch auf, was bei gleicher Größe anders ist."],
+ ["s90", "Viel Freude beim Aufräumen! Im nächsten Video lagern wir Medien um.", "Viel Freude beim Aufräumen! Im nächsten Video lagern wir Medien um."]
+]

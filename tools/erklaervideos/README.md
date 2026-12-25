@@ -20,6 +20,7 @@ Baut die Videos in `docs/videos/`. Nichts davon gehört zum Programm; `build.xml
 | E05 Medien anlegen | `e05_mediadb_medien_anlegen` | 1:14 |
 | E06 Die Textdatei | `e06_mediadb_textdatei` | 1:04 |
 | E07 Bilder und Dokumente | `e07_mediadb_bilder_dokumente` | 1:03 |
+| E08 Abgleich | `e08_mediadb_abgleich` | 1:01 |
 
 `stand.py e01 12.5` malt ein einzelnes Bild. Einen Abschnitt neu: `bauen.py e01 NAME 4`. Was die Drehbücher teilen, steht in `helfer.py`.
 
@@ -40,8 +41,9 @@ Beim Filmen antwortet `Abspieler.java` aus dieser Datei. Fehlt dort eine Antwort
 `medien/standbilder`. Statt VLC spielt `Bildabspieler.java`: Er liest den Film aus demselben Strom, zerlegt ihn mit `ffmpeg` und zeigt
 Bild für Bild im Takt der Aufnahme. Einen eigenen Ton hat er dabei nicht. Java und VLC im Umgebungscheck sind die aus dem Mitschnitt.
 
-**Schreiben im Film:** Der Mitschnitt liest nur. Wo ein Film etwas anlegt, spielen zwei Klassen die Datenbank nach:
-`Katalogspiel.java` die Mediatabellen, `Medienspiel.java` die Medien, Fassungen und Textdateien. Sie nehmen entgegen, was das Studio schickt, und
+**Schreiben im Film:** Der Mitschnitt liest nur. Wo ein Film etwas anlegt, spielen drei Klassen die Datenbank nach:
+`Katalogspiel.java` die Mediatabellen, `Medienspiel.java` die Medien, Fassungen und Textdateien, `Abgleichspiel.java` den Abgleich mit den
+Ordnern. Diese Ordner liegen beim Dreh unter dem Heimordner des Films. Die Klassen nehmen entgegen, was das Studio schickt, und
 antworten danach mit dem neuen Stand. Größe, SHA-256 und Eigenschaften der Dateien sind echt. In der Datenbank entsteht dabei nichts; die
 Beschreibung des Films sagt es unter `NACHWEISE`.
 
@@ -56,6 +58,6 @@ Liegen die vier Projekte nicht neben diesem, nennt `FILM_NACHBARN` ihren gemeins
 **Rechte**
 - **Musik:** Walzer für Violine und Klavier in d-Moll, für diese Videos komponiert; Noten in `walzer.noten`, Klang MuseScore_General (MIT)
 - **Bilder im Bild:** Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio
-- **Die drei Bilder in E05, E06 und E07** (`bilder/`): für diese Videos gemalt mit `bilder.py`
+- **Die drei Bilder in E05 bis E08** (`bilder/`): für diese Videos gemalt mit `bilder.py`
 - **Heft, Liste und Rundweg in E07** (`dokumente/`): für diese Videos geschrieben, erzeugt mit `dokumente.py` (ReportLab); Schrift im Heft: Selawik (OFL)
 - **Stimme:** Thorsten (CC0)

@@ -180,6 +180,12 @@ public final class F2Zugang {
                 u(m).arten, a(m).tabellenwahl, u(m).zielwahl);
     }
 
+    /** Was bei dieser Fenstergröße in den kurzen Spalten gekürzt ist – der Fassungen oder, wenn es gezeigt ist, des Protokolls. */
+    public static List<String> gekuerzt(Modul m, JFrame fenster, int breite, int hoehe) throws Exception {
+        return u(m).protokollSicht() ? Auslegung.gekuerzt(fenster, breite, hoehe, u(m).tabelle, 0, 2, 3, 6, 7)
+                : Auslegung.gekuerzt(fenster, breite, hoehe, u(m).tabelle, 2, 3, 5);
+    }
+
     /** Der Text, mit dem das Blatt einen Lauf meldet. */
     public static String text(AbgleichDienst.Ergebnis e, boolean ein, String quelle) {
         return UmlagerBlatt.text(e, ein, quelle);

@@ -1,5 +1,5 @@
 MediaDB_Studio · F1 SmokeTest – Abgleich mit den Ordnern, ohne Datenbank
-Lauf 25.12.2026 12:25:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
+Lauf 25.12.2026 21:16:20 · Java 21.0.8 · MediaDB_Studio 0.14.7 (Stufe F3)
 
 == 1 Sichten und Adressen, ohne Datenbank
   ok      der Ordner: Dateien mit Größe und der Unterordner, nach Namen – anders.txt:320 bekannt.txt:300 bild1.jpg:900 bild2.png:950 doppelt.jpg:77 film_a.mp4:5000 film_b.mp4:6100 kaputt.txt:30 neu.txt:280 neu_film.mp4:7000 notiz.xyz:12 standbild.jpg:640 unter/
@@ -16,7 +16,7 @@ Lauf 25.12.2026 12:25:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      ohne Ordner, alles in Ordnung – MEDIEN: Ordner nicht gesichtet, 5 geprüft – alles unverändert · 7 ms
 
 == 2 Der Dienst gegen den Stellvertreter
-  ok      die Quellen der Mediatabelle: Vorher ordnet der Dienst zu, was die Medien benutzen, und schließt ab – [Quelle[name=MEDIEN, titel=Quelle MEDIEN, art=SCHREIBEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-8589087369843746681, letzterAbgleich=null], Quelle[name=VIDEOS_CTX, titel=Quelle VIDEOS_CTX, art=LESEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-8589087369843746681\gibt-es-nicht-VIDEOS_CTX, letzterAbgleich=null]]
+  ok      die Quellen der Mediatabelle: Vorher ordnet der Dienst zu, was die Medien benutzen, und schließt ab – [Quelle[name=MEDIEN, titel=Quelle MEDIEN, art=SCHREIBEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-1940363598833879387, letzterAbgleich=null], Quelle[name=VIDEOS_CTX, titel=Quelle VIDEOS_CTX, art=LESEN, pfad=C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-f1-ordner-1940363598833879387\gibt-es-nicht-VIDEOS_CTX, letzterAbgleich=null]]
   ok      alle Quellen des Katalogs – [MEDIEN, STANDBILDER, VIDEOS_CTX, VIDEOS_ORD]
   ok      Abgleich mit Ordner: Art ORDNER, nicht gründlich – [ERKLAERVIDEO, MEDIEN, ORDNER, N, Studio]
   ok      jeder Eintrag des Ordners wird der Datenbank genannt – 12 Dateien und der Unterordner – 13
@@ -31,9 +31,9 @@ Lauf 25.12.2026 12:25:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      das Studio sieht andere Dateien als die Datenbank: ebenso – und nach der ersten Abweichung ist Schluss
   ok      Adressen: je Adresse ein Befund an die Datenbank – [9101 UNVERAENDERT 1000, 9102 GEAENDERT 1200, 9103 FEHLT null]
   ok      Lauf ADRESSEN ohne Quelle, mit beenden und Abschluss – Adressen: 3 geprüft – 1 geändert, 1 fehlt · 12 ms
-  ok      neue Textdateien: ein Ladelauf, je Datei ein Aufruf des Laders; ein Fehler hält die übrigen nicht auf – Ergebnis[gut=1, fehler=[MEDIEN/kaputt.txt: ORA-20921: Die Textdatei kaputt.txt hat keine Kopfzeilen (NAME: Wert).], ms=8]
-  ok      neue Mediendateien: je Datei ein Medium, jedes für sich abgeschlossen; der Fehler wird zurückgerollt – Ergebnis[gut=2, fehler=[MEDIEN/doppelt.jpg: ORA-20926: Die Kennung MEDIEN/doppelt gibt es in ERKLAERVIDEO schon.], ms=8]
-  ok      geänderter Verweis: auffrischen mit der Nummer der Fassung – Ergebnis[gut=1, fehler=[], ms=1]
+  ok      neue Textdateien: ein Ladelauf, je Datei ein Aufruf des Laders; ein Fehler hält die übrigen nicht auf – Ergebnis[gut=1, fehler=[MEDIEN/kaputt.txt: ORA-20921: Die Textdatei kaputt.txt hat keine Kopfzeilen (NAME: Wert).], ms=6]
+  ok      neue Mediendateien: je Datei ein Medium, jedes für sich abgeschlossen; der Fehler wird zurückgerollt – Ergebnis[gut=2, fehler=[MEDIEN/doppelt.jpg: ORA-20926: Die Kennung MEDIEN/doppelt gibt es in ERKLAERVIDEO schon.], ms=7]
+  ok      geänderter Verweis: auffrischen mit der Nummer der Fassung – Ergebnis[gut=1, fehler=[], ms=2]
   ok      zuordnen schließt ab; lösen einer benutzten Quelle verweigert die Datenbank, und es wird zurückgerollt – ORA-20908: Die Quelle MEDIEN bleibt der Mediatabelle ERKLAERVIDEO zugeordnet: 5 Textdateien und Verweise ihrer Medien liegen dort.
   ok      ein Name, der keiner Mediatabelle gehören kann, kommt nicht in eine Anweisung
 
@@ -54,6 +54,8 @@ Lauf 25.12.2026 12:25:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      was fehlt: „In der Bibliothek zeigen“ führt zum Medium – [ERKLAERVIDEO/1]
   ok      niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder Pillen – []
   info    Bild: docs/pruefung/f1_abgleich_klein.png
+  ok      Fenster von 1250 Punkten: Befund, Was, Größe und Quelle sind ganz zu lesen (seit 0.14.7) – []
+  ok      über einem gekürzten Hinweis zeigt die Sprechblase den ganzen Text – Die Datei liegt nicht im Ordner der Quelle MEDIEN.
   ok      schmales Fenster (1010 × 560): ebenso – []
   ok      großes Fenster (1600 × 900): ebenso – []
   ok      „Neue laden“: die gewählte Textdatei über den Lader, die zwei gewählten Mediendateien als Medien – und gleich danach noch einmal abgeglichen – [neu.txt] · 2 · 1
@@ -66,9 +68,10 @@ Lauf 25.12.2026 12:25:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      „Quelle zuordnen“: Die Quelle gehört jetzt dazu und steht nicht mehr zur Wahl – [alle 3 der Tabelle, MEDIEN · schreibbar, VIDEOS_CTX, VIDEOS_ORD] · Die Quelle VIDEOS_ORD gehört jetzt zu ERKLAERVIDEO – „Abgleichen“ sichtet ihren Ordner.
   ok      „Zuordnung lösen“ an einer benutzten Quelle: Die Datenbank weigert sich, die Meldung sagt warum – Zuordnung von MEDIEN lösen gescheitert: ORA-20908: Die Quelle MEDIEN bleibt der Mediatabelle ERKLAERVIDEO zugeordnet: 5 Textdateien und Verweise ihrer Medien liegen dort.
   ok      an einer unbenutzten: gelöst – Die Quelle VIDEOS_ORD gehört nicht mehr zu ERKLAERVIDEO.
+  ok      eine andere Mediatabelle: Die Meldung der vorigen verschwindet (seit 0.14.7) – Adressen: | 
 
 == 4 Versionen und Skripte
-  ok      Studio ab 0.12.0, Schema ab 0.6.0 – 0.14.0 · 0.6.2 · F3-1
+  ok      Studio ab 0.12.0, Schema ab 0.6.0 – 0.14.7 · 0.6.2 · F3-2
   ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
   ok      es gibt genau einen Nachtrag, der etwas tut – den neuesten; die älteren verweisen auf ihn – nachtrag_0.6.2.sql
   ok      db/install.sql: jede der 40 aufgerufenen Dateien ist da – []
@@ -82,4 +85,4 @@ Lauf 25.12.2026 12:25:51 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   ok      wo der Stand F1-1 gelaufen ist, räumt der Nachtrag ihn ab – nur dann, und bevor er anlegt
   ok      jeden Befund, den das Studio kennt, kennen auch die Tabelle und das Paket – []
 
-71 bestanden, 0 fehlgeschlagen, 2 Hinweise · 3938 ms
+74 bestanden, 0 fehlgeschlagen, 2 Hinweise · 4771 ms

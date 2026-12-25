@@ -11,6 +11,7 @@ import com.dan.mediadbstudio.oberflaeche.Auswahlpille;
 import com.dan.mediadbstudio.oberflaeche.Look;
 import com.dan.mediadbstudio.oberflaeche.Rueckfrage;
 import com.dan.mediadbstudio.oberflaeche.Schalterleiste;
+import com.dan.mediadbstudio.oberflaeche.Spaltenbreite;
 import com.dan.mediadbstudio.oberflaeche.Umbruchleiste;
 import com.dan.mediadbstudio.protokoll.Protokoll;
 import com.dan.mediadbstudio.verbindung.Sitzung;
@@ -62,7 +63,7 @@ final class UmlagerBlatt extends JPanel {
     final FButton alleWaehlen = new FButton("Alle wählen");
     final FButton abbrechen = new FButton("Abbrechen");
     final FButton protokoll = new FButton("Protokoll");
-    final FTable tabelle = new FTable();
+    final FTable tabelle = Spaltenbreite.lesbar();
 
     private final transient Melder melder;
     private final transient Runnable geaendert;
@@ -310,9 +311,13 @@ final class UmlagerBlatt extends JPanel {
                 e.bytes()), e.gut() ? "in Ordnung" : "gescheitert", e.meldung() == null ? "" : e.meldung()};
         }
         tabelle.setData(KOPF_PROTOKOLL, daten);
-        int[] breite = {150, 150, 130, 170, 230, 230, 90, 100, 520};
-        for (int i = 0; i < breite.length && i < tabelle.getColumnModel().getColumnCount(); i++) {
-            tabelle.getColumnModel().getColumn(i).setPreferredWidth(breite[i]);
+        if (tabelle.getColumnModel().getColumnCount() > 0) {
+            // Zeit, Fassung, Weg, Größe und Ergebnis ganz; Medium, Von, Nach und Meldung teilen sich den Rest
+            Spaltenbreite.festhalten(tabelle, 0, 2, 3, 6, 7);
+            Spaltenbreite.wuenschen(tabelle, 1, 260);
+            Spaltenbreite.wuenschen(tabelle, 4, 300);
+            Spaltenbreite.wuenschen(tabelle, 5, 300);
+            Spaltenbreite.wuenschen(tabelle, 8, 420);
         }
         schalter();
     }
@@ -347,11 +352,12 @@ final class UmlagerBlatt extends JPanel {
                 + h.substring(1) + "."};
         }
         tabelle.setData(KOPF, daten);
-        int[] breite = {60, 260, 170, 110, 330, 100, 420};
-        for (int i = 0; i < breite.length && i < tabelle.getColumnModel().getColumnCount(); i++) {
-            tabelle.getColumnModel().getColumn(i).setPreferredWidth(breite[i]);
-        }
         if (tabelle.getColumnModel().getColumnCount() > 0) {
+            // Fassung, Speicherart und Größe ganz; Medium, Ort und Hinweis teilen sich den Rest
+            Spaltenbreite.festhalten(tabelle, 2, 3, 5);
+            Spaltenbreite.wuenschen(tabelle, 1, 340);
+            Spaltenbreite.wuenschen(tabelle, 4, 380);
+            Spaltenbreite.wuenschen(tabelle, 6, 420);
             tabelle.getColumnModel().getColumn(0).setMinWidth(60);
             tabelle.getColumnModel().getColumn(0).setMaxWidth(60);
         }

@@ -514,6 +514,82 @@
         "bytes": 13048573,
         "sha256": "9b3b37639c33d9405bc800e1362a0cacd88130bdd6350cf19371c9a106e13d15"
       }
+    },
+    {
+      "id": "E08",
+      "titel": "Abgleich",
+      "staffel": "3 - Vertiefen",
+      "dauer_ms": 61433,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.7",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Abgleich",
+        "Abgleichen",
+        "Quelle",
+        "Ordner",
+        "Befund",
+        "Fehlt",
+        "Geändert",
+        "Neu",
+        "Hinweis",
+        "Unverändert",
+        "Neue laden",
+        "Auffrischen",
+        "Gründlich",
+        "SHA-256",
+        "Prüfsumme",
+        "Adressen prüfen",
+        "Quelle zuordnen"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 7079,
+          "titel": "Abgleichen"
+        },
+        {
+          "ab_ms": 18358,
+          "titel": "Befunde"
+        },
+        {
+          "ab_ms": 31082,
+          "titel": "Auffrischen"
+        },
+        {
+          "ab_ms": 45697,
+          "titel": "Gründlich"
+        },
+        {
+          "ab_ms": 52381,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e08_mediadb_abgleich.mp4",
+        "mime": "video/mp4",
+        "bytes": 13110505,
+        "sha256": "1741b6f4a8f5ee7b1a2c23d9215cf8d1ba891b890f72922c5d37bc17405f5a8b"
+      },
+      "beschreibung": {
+        "datei": "e08_mediadb_abgleich.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3668,
+        "sha256": "8262e4dac3c2c10f990a836564550792bf92da2b78eb6b7c1e9b0ec0a41937e6"
+      },
+      "ohne_stimme": {
+        "datei": "e08_mediadb_abgleich_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 13041505,
+        "sha256": "a41ee5a79b9eafce90467a3f0632a6ca64dcf4375df51805d013423bec740ef6"
+      }
     }
   ]
 }

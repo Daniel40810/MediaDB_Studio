@@ -132,6 +132,13 @@ public final class F1Zugang {
         warte(m, vorher);
     }
 
+    /** Liest neu, wie „Aktualisieren“. */
+    public static void gelesen(Modul m) throws Exception {
+        int vorher = a(m).ladungen();
+        SwingUtilities.invokeAndWait(() -> a(m).aktualisieren());
+        warte(m, vorher);
+    }
+
     public static void quelle(Modul m, String name) throws Exception {
         SwingUtilities.invokeAndWait(() -> a(m).quellenwahl.waehle(name));
     }
@@ -238,6 +245,25 @@ public final class F1Zugang {
         AbgleichModul x = a(m);
         return Auslegung.pruefe(fenster, breite, hoehe, x.ansicht(), x.tabelle, x.tabelle.getTableHeader(), x.befunde,
                 x.tabellenwahl, x.quellenwahl);
+    }
+
+    /** Was bei dieser Fenstergröße in Befund, Was, Größe und Quelle gekürzt ist. */
+    public static List<String> gekuerzt(Modul m, JFrame fenster, int breite, int hoehe) throws Exception {
+        return Auslegung.gekuerzt(fenster, breite, hoehe, a(m).tabelle, 1, 3, 5, 6);
+    }
+
+    /** Was die Sprechblase über einer Zelle zeigt, wenn der Hinweis nur noch so breit ist: der ganze Text. */
+    public static String sprechblase(Modul m, String datei, int spalte, int breite) throws Exception {
+        waehleZeile(m, datei);
+        String[] s = new String[1];
+        SwingUtilities.invokeAndWait(() -> {
+            AbgleichModul x = a(m);
+            x.tabelle.getColumnModel().getColumn(spalte).setWidth(breite);
+            java.awt.Rectangle r = x.tabelle.getCellRect(x.tabelle.getSelectedRow(), spalte, true);
+            s[0] = x.tabelle.getToolTipText(new java.awt.event.MouseEvent(x.tabelle, java.awt.event.MouseEvent.MOUSE_MOVED, 0, 0,
+                    r.x + 5, r.y + 5, 0, false));
+        });
+        return s[0];
     }
 
     public static void schliessen(Modul m, JFrame fenster) throws Exception {

@@ -576,6 +576,8 @@ public final class F2SmokeTest {
             p.gleich("niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder"
                     + " Pillen", "[]", F2Zugang.auslegung(m, fenster[0], 1426, 640).toString());
             D2Ansicht.bild(fenster[0].getRootPane(), "f2_umlagern_klein.png", melder);
+            p.gleich("Fenster von 1250 Punkten: Fassung, Speicherart und Größe sind ganz zu lesen (seit 0.14.7)", "[]",
+                    F2Zugang.gekuerzt(m, fenster[0], 1250, 640).toString());
             p.gleich("schmales Fenster (1010 × 560): ebenso", "[]", F2Zugang.auslegung(m, fenster[0], 1010, 560)
                     .toString());
             p.gleich("großes Fenster (1600 × 900): ebenso", "[]", F2Zugang.auslegung(m, fenster[0], 1600, 900)
@@ -594,6 +596,8 @@ public final class F2SmokeTest {
                     "Fassungen", F2Zugang.schalter(m));
             p.gleich("auch das Protokoll steht im niedrigen Fenster frei", "[]", F2Zugang.auslegung(m, fenster[0], 1426,
                     640).toString());
+            p.gleich("im Protokoll sind Zeit, Fassung, Weg, Größe und Ergebnis ganz zu lesen (seit 0.14.7)", "[]",
+                    F2Zugang.gekuerzt(m, fenster[0], 1250, 640).toString());
             F2Zugang.auslegung(m, fenster[0], 1600, 900);
             F2Zugang.protokoll(m);
             p.gleich("zurück: wieder die acht Fassungen", "false · 8 · Alle wählen · Protokoll", F2Zugang.protokollSicht(m)
