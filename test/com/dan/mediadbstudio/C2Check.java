@@ -41,7 +41,7 @@ import java.util.Map;
  *   <li>Nichts geblieben, ERKLAERVIDEO unverändert.</li>
  * </ol>
  *
- * <p>Voraussetzung: {@code db/nachtrag_0.4.0.sql} ist als MEDIADB gelaufen. Der Lauf legt die Mediatabelle
+ * <p>Voraussetzung: {@code db/nachtrag_0.4.1.sql} ist als MEDIADB gelaufen. Der Lauf legt die Mediatabelle
  * {@code C2CHECK} an und entfernt sie wieder; an ERKLAERVIDEO ändert er nichts.</p>
  *
  * <p>Start in NetBeans: Rechtsklick → Run File (Umschalt+F6), im Passwort-Dialog des Studios als MEDIADB anmelden.
@@ -81,11 +81,11 @@ public final class C2Check {
             String stand = eins("SELECT mdb_info.stand FROM dual");
             p.gleich("mdb_info.version", Version.SCHEMA_ERWARTET, eins("SELECT mdb_info.version FROM dual"));
             if (!p.gleich("Stand der Datenbank = Stand der Skripte (mdb_info.stand)", Version.SCHEMA_STAND, stand)) {
-                p.info("Die Datenbank ist älter als die Skripte unter db/. Bitte als MEDIADB @db/nachtrag_0.4.0.sql"
+                p.info("Die Datenbank ist älter als die Skripte unter db/. Bitte als MEDIADB @db/nachtrag_0.4.1.sql"
                         + " ausführen und den Check wiederholen.");
                 return p.ende(PROTOKOLL);
             }
-            p.gleich("MDB_MEDIEN: elf Unterprogramme", "11", eins("SELECT COUNT(DISTINCT procedure_name) FROM"
+            p.gleich("MDB_MEDIEN: die elf Unterprogramme aus C2", "11", eins("SELECT COUNT(DISTINCT procedure_name) FROM"
                     + " user_procedures WHERE object_name = 'MDB_MEDIEN' AND procedure_name IN ('WERT', 'WERTE_VERWERFEN',"
                     + " 'ANLEGEN', 'AENDERN', 'LOESCHEN', 'FASSUNG_VERWEIS', 'FASSUNG_ADRESSE', 'FASSUNG_INHALT',"
                     + " 'FASSUNG_AENDERN', 'FASSUNG_HAUPT', 'FASSUNG_ENTFERNEN')"));
@@ -397,9 +397,10 @@ public final class C2Check {
 
     private void textdatei() throws Exception {
         long id = id("K2");
-        // wie nach einem Ladelauf: das Medium hat eine Textdatei und einen Verweis aus ihr
+        // wie nach einem Ladelauf: das Medium hat eine Textdatei, die eine Datei nennt, und den Verweis aus ihr
         aendere("UPDATE c2check SET text_quelle_id = (SELECT quelle_id FROM mdb_quelle WHERE name = 'MEDIEN'),"
-                + " text_datei = 'c2check_k2.txt' WHERE medium_id = ?", id);
+                + " text_datei = 'c2check_k2.txt', text = 'TITEL: Zweites' || CHR(10) || 'DATEI: c2check_k2.mp4'"
+                + " WHERE medium_id = ?", id);
         aendere("INSERT INTO c2check_fassung (medium_id, bezeichnung, hauptfassung, speicherart, quelle_id, datei,"
                 + " dateiname, position) SELECT ?, 'Original', 'J', 'BFILE', quelle_id, 'c2check_k2.mp4', 'c2check_k2.mp4', 1"
                 + " FROM mdb_quelle WHERE name = 'MEDIEN'", id);

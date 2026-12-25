@@ -207,6 +207,78 @@ public final class MedienDienst {
         });
     }
 
+    // ------------------------------------------------------------------ Textdatei (seit C3)
+
+    /** Der Text, der zu einem Medium ohne Textdatei passt: Kopfzeilen aus Kern und eigenen Spalten. */
+    public static String textVorschlag(Abfrage a, String tabelle, long mediumId) throws SQLException {
+        return a.text("SELECT mdb_medien.text_vorschlag(?, ?) FROM dual", tabelle, mediumId);
+    }
+
+    /** Gibt einem Medium ohne Textdatei eine in der Quelle MEDIEN und nennt ihren Namen. */
+    public static String textAnlegen(Abfrage a, String tabelle, long mediumId, String text)
+            throws SQLException, IOException {
+        return vorgang(a, () -> mitText(a, "BEGIN ? := mdb_medien.text_anlegen(?, ?, ?); END;", tabelle, mediumId, text));
+    }
+
+    /** Ersetzt die Textdatei eines Mediums und lädt es daraus neu; nennt das Ergebnis des Laders. */
+    public static String textSpeichern(Abfrage a, String tabelle, long mediumId, String text)
+            throws SQLException, IOException {
+        return vorgang(a, () -> mitText(a, "BEGIN ? := mdb_medien.text_speichern(?, ?, ?); END;", tabelle, mediumId,
+                text));
+    }
+
+    /**
+     * Legt von der Textdatei eine Kopie an und hängt das Medium um (Entscheidung 12).
+     *
+     * @param quelle die Quelle zum Schreiben, {@code null} für MEDIEN
+     * @param datei  der Name der Kopie, {@code null} für den des Originals
+     * @return der Name der Kopie
+     */
+    public static String textKopieren(Abfrage a, String tabelle, long mediumId, String quelle, String datei)
+            throws SQLException, IOException {
+        return vorgang(a, () -> a.aufruf("BEGIN ? := mdb_medien.text_kopieren(?, ?, NVL(?, 'MEDIEN'), ?); END;", cs -> {
+            cs.registerOutParameter(1, Types.VARCHAR);
+            cs.setString(2, tabelle);
+            cs.setLong(3, mediumId);
+            cs.setString(4, quelle);
+            cs.setString(5, datei);
+            cs.execute();
+            return cs.getString(1);
+        }, tabelle, mediumId, quelle, datei));
+    }
+
+    /** Ein Aufruf mit einem Text als CLOB: kurze Texte als Zeichenkette, lange als Strom. */
+    /** Bis zu dieser Länge wird ein Text als Zeichenkette gebunden, darüber als CLOB. */
+    private static final int ALS_ZEICHENKETTE = 4000;
+
+    private static String mitText(Abfrage a, String sql, String tabelle, long mediumId, String text)
+            throws SQLException {
+        return a.aufruf(sql, cs -> {
+            cs.registerOutParameter(1, Types.VARCHAR);
+            cs.setString(2, tabelle);
+            cs.setLong(3, mediumId);
+            if (text == null || text.length() <= ALS_ZEICHENKETTE) {
+                cs.setString(4, text);
+                cs.execute();
+                return cs.getString(1);
+            }
+            // ein langer Text geht als CLOB hinüber – unabhängig davon, wie viele Bytes seine Zeichen brauchen
+            java.sql.Clob c = a.verbindung().createClob();
+            try {
+                c.setString(1, text);
+                cs.setClob(4, c);
+                cs.execute();
+                return cs.getString(1);
+            } finally {
+                try {
+                    c.free();
+                } catch (SQLException ignoriert) {
+                    // die Sitzung räumt ihn sonst selbst ab
+                }
+            }
+        }, tabelle, mediumId, text == null ? null : text.length() + " Zeichen");
+    }
+
     // ------------------------------------------------------------------ Bausteine
 
     private interface Arbeit<T> {

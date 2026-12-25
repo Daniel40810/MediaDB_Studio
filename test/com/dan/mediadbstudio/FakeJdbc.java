@@ -156,6 +156,8 @@ final class FakeJdbc {
     FakeJdbc medien(int anzahl) {
         medien = fakemedien(anzahl);
         neueFassungen.clear();
+        texte.clear();
+        textdateien.clear();
         return this;
     }
 
@@ -252,13 +254,18 @@ final class FakeJdbc {
         antwort("FROM erklaervideo_v WHERE medium_id", (s, b) -> {
             Fakemedium m = fakemedium(b);
             if (m != null && m.datei() == null) {
-                // über MDB_MEDIEN angelegt: ohne Textdatei
+                // über MDB_MEDIEN angelegt: ohne Textdatei – bis text_anlegen ihm eine gibt (C3)
+                String[] td = textdateien.get(m.id());
+                String text = texte.get(m.id());
                 return zeilen(new Object[] {bd(m.id()), m.kennung(), m.titel(), "SONSTIGES", m.schlagworte(), null,
-                    m.dauerMs() == 0 ? null : bd(m.dauerMs()), null, null, null, null, null, "24.12.2026 23:30", null,
-                    m.reihe(), null, null, null});
+                    m.dauerMs() == 0 ? null : bd(m.dauerMs()), td == null ? null : td[0], td == null ? null : td[1],
+                    td == null ? null : "7a7a".repeat(16), td == null ? null : "25.12.2026 00:40",
+                    text == null ? null : bd(text.length()), "24.12.2026 23:30", null, m.reihe(), null, null, null});
             }
+            String[] um = m == null ? null : textdateien.get(m.id());
             return m == null ? zeilen() : zeilen(new Object[] {bd(m.id()), m.kennung(), m.titel(), "FILM",
-                m.schlagworte(), "de", bd(m.dauerMs()), m.quelle(), m.datei() + ".txt",
+                m.schlagworte(), "de", bd(m.dauerMs()), um == null ? m.quelle() : um[0], um == null ? m.datei() + ".txt"
+                : um[1],
                 "5f2c".repeat(16), "24.12.2026 21:42", bd(faketext(m).length()), "24.12.2026 21:42", null,
                 m.reihe(), "1 - Einstieg", null, "24.12.2026"});
         });
@@ -276,9 +283,13 @@ final class FakeJdbc {
                 new Object[] {"KAPITEL", bd(63_000), "Kurz gemerkt"}));
         antwort("SELECT text FROM erklaervideo WHERE medium_id", (s, b) -> {
             Fakemedium m = fakemedium(b);
+            if (m != null && texte.containsKey(m.id())) {
+                return zeilen(new Object[] {texte.get(m.id())});
+            }
             return m == null || m.datei() == null ? zeilen() : zeilen(new Object[] {faketext(m)});
         });
         medienpaket();
+        textpaket();
     }
 
     /** Die Fassungen eines Mediums: die der Probedaten und die, die über MDB_MEDIEN dazukamen. */
@@ -419,6 +430,66 @@ final class FakeJdbc {
     }
 
     private final Map<String, String> gemerkt = Collections.synchronizedMap(new HashMap<>());
+    /** Texte, die über MDB_MEDIEN geschrieben wurden, und wo die Textdatei jetzt liegt (seit C3). */
+    private final Map<Long, String> texte = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<Long, String[]> textdateien = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private Fakemedium medium(long id) {
+        for (Fakemedium m : medien) {
+            if (m.id() == id) {
+                return m;
+            }
+        }
+        throw new IllegalStateException("ORA-20924: kein Medium mit der Nummer " + id);
+    }
+
+    /** Setzt den Titel eines Mediums aus der Kopfzeile TITEL – das Laden aus der Textdatei im Kleinen. */
+    private void ausText(long id, String text) {
+        texte.put(id, text);
+        java.util.regex.Matcher t = java.util.regex.Pattern.compile("(?m)^TITEL:\\s*(.+)$").matcher(text);
+        if (t.find()) {
+            String titel = t.group(1).trim();
+            List<Fakemedium> l = new ArrayList<>();
+            for (Fakemedium m : medien) {
+                l.add(m.id() != id ? m : new Fakemedium(m.id(), m.kennung(), titel, m.schlagworte(), m.dauerMs(),
+                        m.reihe(), m.quelle(), m.datei()));
+            }
+            medien = Collections.unmodifiableList(l);
+        }
+    }
+
+    /** Antworten zur Textdatei (C3): Vorschlag, Anlegen, Speichern, Kopie nach MEDIEN. */
+    private void textpaket() {
+        antwort("mdb_medien.text_vorschlag(", (s, b) -> {
+            Fakemedium m = medium(zahl(b.get(1)));
+            return zeilen(new Object[] {"MEDIUM: " + m.kennung() + "\nTITEL: " + m.titel() + "\nART: SONSTIGES\n"
+                + (m.reihe() == null ? "" : "REIHE: " + m.reihe() + "\n") + "\n== KURZBESCHREIBUNG ==\n"});
+        });
+        antwort("mdb_medien.text_anlegen(", (s, b) -> {
+            Fakemedium m = medium(zahl(b.get(1)));
+            String name = m.kennung().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "_") + ".txt";
+            textdateien.put(m.id(), new String[] {"MEDIEN", name});
+            ausText(m.id(), text(b.get(2)));
+            return zeilen(new Object[] {name});
+        });
+        antwort("mdb_medien.text_speichern(", (s, b) -> {
+            Fakemedium m = medium(zahl(b.get(1)));
+            String bisher = texte.containsKey(m.id()) ? texte.get(m.id()) : m.datei() == null ? null : faketext(m);
+            if (text(b.get(2)).equals(bisher)) {
+                return zeilen(new Object[] {"UNVERAENDERT"});
+            }
+            ausText(m.id(), text(b.get(2)));
+            return zeilen(new Object[] {"AKTUALISIERT"});
+        });
+        antwort("mdb_medien.text_kopieren(", (s, b) -> {
+            Fakemedium m = medium(zahl(b.get(1)));
+            String name = b.get(3) != null ? text(b.get(3)) : m.datei() + ".txt";
+            textdateien.put(m.id(), new String[] {b.get(2) == null ? "MEDIEN" : text(b.get(2)), name});
+            texte.put(m.id(), "MEDIUM: " + m.kennung() + "\n" + faketext(m).replace("DATEI: ", "DATEI: " + m.quelle() + "/")
+                    .replace("DATEI_OHNE_STIMME: ", "DATEI_OHNE_STIMME: " + m.quelle() + "/"));
+            return zeilen(new Object[] {name});
+        });
+    }
     /** Der Ordner, den die Quelle MEDIEN im Stellvertreter hat – die Prüfklasse setzt einen echten. */
     volatile String quellordner = "C:\\NetBeansProjects\\MediaDB_Studio\\medien";
 
@@ -586,6 +657,31 @@ final class FakeJdbc {
                 case "prepareCall":
                     pruefeOffen();
                     return proxy(CallableStatement.class, new AnweisungsHandler((String) a[0]));
+                case "createClob": {
+                    StringBuilder inhalt = new StringBuilder();
+                    return proxy(java.sql.Clob.class, (q, mm, aa) -> {
+                        switch (mm.getName()) {
+                            case "setString":
+                                inhalt.setLength(0);
+                                inhalt.append((String) aa[1]);
+                                return inhalt.length();
+                            case "length":
+                                return (long) inhalt.length();
+                            case "getSubString":
+                                return inhalt.toString();
+                            case "free":
+                                return null;
+                            case "toString":
+                                return "Clob(" + inhalt.length() + " Zeichen)";
+                            case "hashCode":
+                                return System.identityHashCode(q);
+                            case "equals":
+                                return q == aa[0];
+                            default:
+                                return leer(mm.getReturnType());
+                        }
+                    });
+                }
                 case "createBlob": {
                     long[] bytes = {0};
                     java.io.OutputStream aus = new java.io.OutputStream() {
@@ -676,7 +772,19 @@ final class FakeJdbc {
         public Object invoke(Object p, Method m, Object[] a) throws Throwable {
             String n = m.getName();
             if (n.startsWith("set") && a != null && a.length >= 2 && a[0] instanceof Integer) {
-                binde.put((Integer) a[0], n.equals("setNull") ? null : a[1]);
+                Object wert = n.equals("setNull") ? null : a[1];
+                if (wert instanceof java.io.Reader r) {
+                    // ein Text als Strom (CLOB): ganz lesen
+                    StringBuilder b = new StringBuilder();
+                    char[] puffer = new char[4096];
+                    for (int k = r.read(puffer); k > 0; k = r.read(puffer)) {
+                        b.append(puffer, 0, k);
+                    }
+                    wert = b.toString();
+                } else if (wert instanceof java.sql.Clob c) {
+                    wert = c.getSubString(1, (int) c.length());
+                }
+                binde.put((Integer) a[0], wert);
                 return null;
             }
             switch (n) {
@@ -688,6 +796,8 @@ final class FakeJdbc {
                 case "execute":
                     letzte = ausfuehren();
                     return false;
+                case "getString":
+                    return letzte.isEmpty() || letzte.get(0)[0] == null ? null : letzte.get(0)[0].toString();
                 case "getLong":
                     // der Rückgabewert einer Funktion: BEGIN ? := … END;
                     return letzte.isEmpty() || !(letzte.get(0)[0] instanceof Number) ? 0L

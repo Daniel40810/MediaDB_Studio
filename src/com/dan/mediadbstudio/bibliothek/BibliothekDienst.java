@@ -109,6 +109,14 @@ public final class BibliothekDienst {
             return textDatei != null;
         }
 
+        /**
+         * Nennt die Textdatei Dateien (Kopfzeilen DATEI…)? Dann kommen Verweise und Hauptfassung aus ihr und
+         * lassen sich nicht von Hand ändern (seit C3; vorher galt das für jedes Medium mit Textdatei).
+         */
+        public boolean verweiseAusTextdatei() {
+            return mitTextdatei() && Textdatei.lesen(text).nenntDateien();
+        }
+
         public long kapitel() {
             return marken.stream().filter(k -> "KAPITEL".equals(k.art())).count();
         }

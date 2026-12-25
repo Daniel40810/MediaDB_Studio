@@ -503,15 +503,13 @@ public final class C2Zugang {
             aus[1] = m[0].fassungName.isEnabled() + " " + m[0].fassungHaupt.isEnabled() + " " + m[0].fassungWeg.isEnabled();
             m[0].fassungenTabelle.getSelectionModel().setSelectionInterval(2, 2);
             aus[2] = m[0].fassungName.isEnabled() + " " + m[0].fassungHaupt.isEnabled() + " " + m[0].fassungWeg.isEnabled();
-            m[0].aendern.doClick();
-            aus[3] = m[0].meldung();
+            aus[3] = m[0].textKnopf.getText() + " · " + m[0].textKnopf.isEnabled();
         });
         p.gleich("Medium mit Textdatei: Neu, Ändern, Löschen, Fassung hinzufügen frei", "true true true true", aus[0]);
         p.gleich("sein Verweis „Original“: umbenennen, Hauptfassung, entfernen gesperrt", "false false false", aus[1]);
         p.gleich("sein eingelagertes Standbild: umbenennen und entfernen frei, Hauptfassung bleibt die der Textdatei",
                 "true false true", aus[2]);
-        p.pruefe("„Ändern“ bei einem Medium mit Textdatei: Hinweis statt Maske", aus[3].contains("hat die Textdatei"
-                + " e01_ctx_rundgang.txt") && aus[3].contains("C3"), aus[3]);
+        p.gleich("Schalter für die Textdatei (seit C3)", "Textdatei … · true", aus[3]);
         p.gleich("Rückfrage vor dem Löschen: was mitgeht und was bleibt", "Das Medium VIDEOS_CTX/E01 – „Rundgang“ löschen?\n"
                 + "Mit ihm gehen 4 Fassungen und 9 Marken.\n1 eingelagerter Inhalt ist dann endgültig weg (26,5 KB).\n"
                 + "Dateien in den Ordnern bleiben. Auch die Textdatei e01_ctx_rundgang.txt bleibt; ein Ladelauf legt das"

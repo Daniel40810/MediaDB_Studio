@@ -1,0 +1,71 @@
+MediaDB_Studio · C3 Check – Textdatei gegen PDBORCL
+Lauf 25.12.2026 00:57:54 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema-Nachtrag 0.4.1
+  ok      mdb_info.version – 0.4.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C3-1
+  ok      MDB_MEDIEN: die vier Unterprogramme zur Textdatei – 4
+  ok      alle Objekte im Schema sind gültig – 0
+
+== 2 Kopie nach MEDIEN
+  ok      die Folge aus der Quelle VIDEOS_CTX geladen (nur lesen) – GELADEN · VIDEOS_CTX · e01_ctx_rundgang.txt · FILM · 2
+  ok      abgelehnt mit ORA-20905: die Textdatei in einer Quelle speichern, die nur gelesen wird – ORA-20905: Die Quelle VIDEOS_CTX ist nur zum Lesen eingetragen - dort wird nichts geschrieben.
+  ok      Kopie angelegt, das Medium hängt an ihr; Kennung, Titel und Art bleiben – c3check_e01.txt · MEDIEN · c3check_e01.txt · VIDEOS_CTX/E01 · Rundgang · FILM
+  ok      die Kopie nennt ihr Medium und ihre Dateien mit Quelle – [MEDIUM: VIDEOS_CTX/E01, KENNUNG: E01]
+  ok      die Fassungen sind dieselben geblieben: Nummern, Quelle, Größe – 1:Original/BFILE/true/VIDEOS_CTX/22838380, 2:Ohne Stimme/BFILE/false/VIDEOS_CTX/22753228
+  ok      Marken und eigene Spalten wie vorher – 20 · Reihe=CTX Studio - Erklärvideos, Erstellt am=24.12.2026, Betrag=null, Fertig=null
+  ok      die Datei liegt in MEDIEN, ihre SHA-256 steht beim Medium – 1 · 4134d692e91cc9b1bba5df7afefede9b1c27514d2f4ba291711039a331374e98
+  ok      abgelehnt mit ORA-20906: die Kopie auf sich selbst kopieren – ORA-20906: Die Kopie braucht eine andere Quelle oder einen anderen Dateinamen als MEDIEN/c3check_e01.txt.
+  ok      abgelehnt mit ORA-20905: in eine Quelle kopieren, die nur gelesen wird – ORA-20905: Die Quelle VIDEOS_CTX ist nur zum Lesen eingetragen - dort wird nichts geschrieben.
+  ok      der Lader lässt das umgehängte Medium in Ruhe, wenn er die alte Datei wieder liest – UNVERAENDERT · MEDIEN · c3check_e01.txt · 1
+
+== 3 Speichern
+  ok      gespeichert und neu geladen: Titel mit Umlauten, eigene Spalten aus den Kopfzeilen – AKTUALISIERT · Rundgang für Überflieger – äöüß € · C3 Check · 25.12.2026 · 12,5 · Ja
+  ok      der Text beim Medium ist der gespeicherte; die Datei hat dieselbe SHA-256 – 3444 Zeichen
+  ok      ein Kapitel mehr, die Fassungen unberührt – 8 · 1:Original/BFILE/true/VIDEOS_CTX/22838380, 2:Ohne Stimme/BFILE/false/VIDEOS_CTX/22753228
+  info    Textdatei gespeichert und Medium neu geladen in 199 ms (zwei Filme mit zusammen 43,5 MB neu vermessen)
+  ok      derselbe Text noch einmal: unverändert – UNVERAENDERT
+  ok      abgelehnt mit ORA-20930: ein Text, der nach seinen Kopfzeilen zu einem anderen Medium gehört – ORA-20930: Der Text gehoert nach seinen Kopfzeilen zum Medium VIDEOS_CTX/E99, nicht zu VIDEOS_CTX/E01 - die Kopfzeile MEDIUM: VIDEOS_CTX/E01 stellt das klar.
+  ok      abgelehnt mit ORA-20922: ein Datum, das keines ist – ORA-20922: Kopfzeile ERSTELLT: "bald" ist kein Datum (JJJJ-MM-TT oder TT.MM.JJJJ).
+  ok      abgelehnt mit ORA-20923: eine Datei, die es nicht gibt – ORA-20923: Die Datei c3check_gibt_es_nicht.mp4 der Fassung "Original" gibt es in der Quelle VIDEOS_CTX nicht.
+  ok      abgelehnt mit ORA-20901: eine Datei in einer Quelle, die es nicht gibt – ORA-20901: Die Quelle GIBTSNICHT ist nicht eingetragen.
+  ok      abgelehnt mit ORA-20921: ein leerer Text – ORA-20921: Der Text ist leer - es gibt nichts zu schreiben.
+  ok      nach den abgelehnten Versuchen: Medium unverändert, und die Datei ist wieder, wie sie war – Rundgang für Überflieger – äöüß €
+  ok      ein langer Text (über 60 000 Zeichen) geht ganz hinüber und kommt gleich zurück – 63461 Zeichen
+
+== 4 Textdatei anlegen
+  ok      Vorschlag aus dem Datensatz – MEDIUM: c3check_neu
+TITEL: Mole im Nebel
+ART: BILD
+DAUER_S: 72.3
+SPRACHE: de
+SCHLAGWORTE: hafen, nebel
+REIHE: Hafen
+ERSTELLT: 2026-12-24
+BETRAG: 12.5
+FERTIG: N
+
+== KURZBESCHREIBUNG ==
+
+  ok      abgelehnt mit ORA-20932: speichern, bevor es eine Textdatei gibt – ORA-20932: Das Medium c3check_neu hat keine Textdatei - erst mdb_medien.text_anlegen.
+  ok      abgelehnt mit ORA-20932: kopieren, bevor es eine Textdatei gibt – ORA-20932: Das Medium c3check_neu hat keine Textdatei - erst mdb_medien.text_anlegen.
+  ok      Textdatei angelegt: Name aus der Kennung, Quelle MEDIEN – c3check_neu.txt · MEDIEN · c3check_neu.txt · 1
+  ok      der Datensatz ist derselbe geblieben: Kern und eigene Spalten – c3check_neu/Mole im Nebel/BILD/hafen, nebel/de/72300 · Reihe=Hafen, Erstellt am=24.12.2026, Betrag=12,5, Fertig=Nein
+  ok      seine Fassung auch – 3:Original/URL/true/null/null
+  ok      abgelehnt mit ORA-20932: noch einmal anlegen – ORA-20932: Das Medium c3check_neu hat schon die Textdatei MEDIEN/c3check_neu.txt.
+  ok      abgelehnt mit ORA-20931: auf eine Datei kopieren, die es am Ziel schon gibt – ORA-20931: In der Quelle MEDIEN gibt es schon eine Datei c3check_e01.txt.
+  ok      abgelehnt mit ORA-20927: den Kern jetzt noch von Hand ändern – ORA-20927: Das Medium c3check_neu hat die Textdatei c3check_neu.txt - Kern und eigene Spalten kommen aus ihr. Geaendert wird in der Textdatei.
+  ok      die Textdatei nennt keine Dateien: Hauptfassung und Fassungen bleiben frei – Klein
+  ok      und die neue Textdatei lässt sich speichern – AKTUALISIERT · Mole am Abend · Ja · BILD · Klein
+
+== 5 Der Editor an der Datenbank
+  ok      Editor zum Bearbeiten: Titel im Formular geändert, gespeichert – BEARBEITEN|Textdatei gespeichert, c3check_editor neu geladen. · Im Editor geändert · TON
+
+== 6 Nichts geblieben
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 70 Objekte
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
+  ok      die Dateien des Laufs sind aus dem Ordner der Quelle MEDIEN gelöscht – 0/0/0
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+41 bestanden, 0 fehlgeschlagen, 2 Hinweise · 8525 ms

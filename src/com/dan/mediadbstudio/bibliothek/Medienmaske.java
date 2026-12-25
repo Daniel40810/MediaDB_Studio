@@ -130,10 +130,10 @@ final class Medienmaske extends JPanel {
         this.medium = medium;
         this.quellen = quellen == null ? List.of() : quellen;
         this.fertig = fertig == null ? id -> { } : fertig;
-        boolean mitTextdatei = medium != null && medium.mitTextdatei();
+        boolean mitTextdatei = medium != null && medium.verweiseAusTextdatei();
         List<Weg> l = new ArrayList<>(List.of(Weg.EINLAGERN, Weg.VERWEIS, Weg.ADRESSE));
         if (mitTextdatei) {
-            // die Verweise eines Mediums mit Textdatei stehen in der Textdatei
+            // nennt die Textdatei Dateien, stehen die Verweise des Mediums dort
             l.remove(Weg.VERWEIS);
         }
         if (modus == Modus.NEU) {

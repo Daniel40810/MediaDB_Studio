@@ -62,9 +62,9 @@ import javax.swing.Timer;
  *
  * <p>Seit C2 legt das Modul Medien und Fassungen an, ändert und löscht sie –
  * über {@link MedienDienst}, also über das Paket {@code MDB_MEDIEN}. Hat ein
- * Medium eine Textdatei, kommen Kern, eigene Spalten, Verweise und
- * Hauptfassung aus ihr; der Editor dafür kommt in C3. Passt die Version des
- * Schemas nicht zu diesem Studio, zeigt das Modul nur an.</p>
+ * Medium eine Textdatei, kommen Kern und eigene Spalten aus ihr; geändert wird
+ * dann im {@link Texteditor} (seit C3). Passt die Version des Schemas nicht zu
+ * diesem Studio, zeigt das Modul nur an.</p>
  *
  * <p>Gelesen wird erst, wenn das Modul zu sehen ist, und neu, sobald es wieder
  * nach vorn kommt – so stimmt die Liste auch nach einem Besuch im Modul
@@ -86,6 +86,7 @@ public final class BibliothekModul implements Modul {
     final FButton aktualisieren = new FButton("Aktualisieren");
     final FButton aendern = new FButton("Ändern …");
     final FButton loeschen = new FButton("Löschen …");
+    final FButton textKnopf = new FButton("Textdatei …");
     final FButton fassungDazu = new FButton("Fassung hinzufügen …");
     final FButton fassungName = new FButton("Umbenennen …");
     final FButton fassungHaupt = new FButton("Zur Hauptfassung");
@@ -535,7 +536,7 @@ public final class BibliothekModul implements Modul {
         stelltEin = true;
         try {
             liste.setData(KOPF_LISTE, zeilen);
-            breiten(liste, 180, 225, 60, 72, 155);
+            breiten(liste, 172, 213, 80, 72, 155);
             if (stand == null) {
                 tabellenwahl.setzen(List.of());
             }
@@ -734,8 +735,11 @@ public final class BibliothekModul implements Modul {
         boolean frei = !gesperrt() && !beschaeftigt;
         Medium m = medium;
         Fassung f = gewaehlteFassung();
-        boolean ausDatei = m != null && m.mitTextdatei();
+        // Verweise und Hauptfassung kommen nur dann aus der Textdatei, wenn sie Dateien nennt (seit C3)
+        boolean ausDatei = m != null && m.verweiseAusTextdatei();
         boolean verweisAusDatei = ausDatei && f != null && "BFILE".equals(f.speicherart());
+        textKnopf.setEnabled(sitzung != null && !beschaeftigt && m != null && stand != null && stand.passt());
+        textKnopf.setText(m != null && !m.mitTextdatei() ? "Textdatei anlegen …" : "Textdatei …");
         neu.setEnabled(frei && tabelle != null);
         aendern.setEnabled(frei && m != null);
         loeschen.setEnabled(frei && m != null);
@@ -885,8 +889,8 @@ public final class BibliothekModul implements Modul {
             return;
         }
         if (modus == Medienmaske.Modus.AENDERN && m.mitTextdatei()) {
-            melde(m.kennung() + " hat die Textdatei " + m.textDatei() + " – Kern und eigene Spalten kommen aus ihr und"
-                    + " werden dort geändert. Der Editor dafür kommt mit C3.", true);
+            // Kern und eigene Spalten kommen aus der Textdatei: dort wird geändert
+            texteditor();
             return;
         }
         Sitzung s = sitzung;
@@ -894,6 +898,41 @@ public final class BibliothekModul implements Modul {
                 id -> nachAenderung(id, modus == Medienmaske.Modus.NEU ? "Medium angelegt." : modus
                         == Medienmaske.Modus.AENDERN ? "Medium gespeichert." : "Fassung hinzugefügt.",
                         modus == Medienmaske.Modus.NEU)));
+    }
+
+    /** Wie der Editor die Textdatei des Mediums öffnet: zum Bearbeiten, nur zum Lesen oder zum Anlegen. */
+    static Texteditor.Modus editorModus(Medium m, List<Quelle> quellen) {
+        if (!m.mitTextdatei()) {
+            return Texteditor.Modus.ANLEGEN;
+        }
+        for (Quelle q : quellen) {
+            if (q.name().equals(m.textQuelle())) {
+                return q.schreibbar() ? Texteditor.Modus.BEARBEITEN : Texteditor.Modus.NUR_LESEN;
+            }
+        }
+        return Texteditor.Modus.NUR_LESEN;
+    }
+
+    /** Öffnet den Editor für die Textdatei des gewählten Mediums; ohne Textdatei mit einem Vorschlag. */
+    private void texteditor() {
+        Mediatabelle t = mediatabelle();
+        Medium m = medium;
+        Sitzung s = sitzung;
+        if (gesperrt() || beschaeftigt || t == null || m == null) {
+            return;
+        }
+        Consumer<String> danach = wie -> nachAenderung(m.id(), wie, false);
+        mitQuellen(q -> {
+            Texteditor.Modus modus = editorModus(m, q);
+            if (modus != Texteditor.Modus.ANLEGEN) {
+                Texteditor.zeigen(fenster(), s, t.name(), m, modus, m.text(), danach);
+                return;
+            }
+            s.auftrag("Bibliothek: Vorschlag für die Textdatei von " + m.kennung(),
+                    a -> MedienDienst.textVorschlag(a, t.name(), m.id()),
+                    vorschlag -> Texteditor.zeigen(fenster(), s, t.name(), m, modus, vorschlag, danach),
+                    x -> melde(Protokoll.kurz(x), true));
+        });
     }
 
     private void frageLoeschen() {
@@ -1016,7 +1055,9 @@ public final class BibliothekModul implements Modul {
         aktionen.setOpaque(false);
         aendern.setVariant(FButtonVariant.GHOST);
         loeschen.setVariant(FButtonVariant.DANGER);
+        textKnopf.setVariant(FButtonVariant.GHOST);
         aktionen.add(aendern);
+        aktionen.add(textKnopf);
         aktionen.add(loeschen);
         for (JComponent c : new JComponent[] {kopfName, kopfZeile, aktionen, reiterZeile}) {
             c.setAlignmentX(JComponent.LEFT_ALIGNMENT);
@@ -1075,6 +1116,7 @@ public final class BibliothekModul implements Modul {
         neu.addActionListener(e -> dialog(Medienmaske.Modus.NEU));
         aendern.addActionListener(e -> dialog(Medienmaske.Modus.AENDERN));
         loeschen.addActionListener(e -> frageLoeschen());
+        textKnopf.addActionListener(e -> texteditor());
         fassungDazu.addActionListener(e -> dialog(Medienmaske.Modus.FASSUNG));
         fassungName.addActionListener(e -> frageFassungName());
         fassungHaupt.addActionListener(e -> fassungZurHaupt());

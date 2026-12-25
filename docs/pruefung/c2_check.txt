@@ -1,11 +1,11 @@
 MediaDB_Studio · C2 Check – Medien und Fassungen gegen PDBORCL
-Lauf 24.12.2026 23:54:49 · Java 21.0.8 · MediaDB_Studio 0.4.0 (Stufe C2)
+Lauf 25.12.2026 01:00:27 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema-Nachtrag 0.4.0
-  ok      mdb_info.version – 0.4.0
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C2-1
-  ok      MDB_MEDIEN: elf Unterprogramme – 11
+  ok      mdb_info.version – 0.4.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C3-1
+  ok      MDB_MEDIEN: die elf Unterprogramme aus C2 – 11
   ok      alle Objekte im Schema sind gültig – 0
 
 == 2 Medium anlegen
@@ -34,7 +34,7 @@ Lauf 24.12.2026 23:54:49 · Java 21.0.8 · MediaDB_Studio 0.4.0 (Stufe C2)
 == 3 Medium ändern
   ok      Kern neu gesetzt – K1B · Mole im Nebel, früh · BILD · null · de · 60000
   ok      nur die genannten eigenen Spalten: Ort geleert, Betrag neu, der Rest bleibt – Ort=null, Betrag=7, Tag=24.12.2026, Fertig=Ja, Stimmung=bewegt, Muss sein=ja
-  ok      geändert am ist gesetzt – 24.12.2026 23:54
+  ok      geändert am ist gesetzt – 25.12.2026 01:00
   ok      ohne Art bleibt die Art – BILD
   ok      abgelehnt mit ORA-20926: auf eine Kennung, die es schon gibt – ORA-20926: Die Mediatabelle C2CHECK hat schon ein Medium mit der Kennung K2.
   ok      abgelehnt mit ORA-20922: die Pflichtspalte leeren – ORA-20922: Spalte MUSS (Muss sein) ist Pflicht und braucht einen Wert.
@@ -46,7 +46,7 @@ Lauf 24.12.2026 23:54:49 · Java 21.0.8 · MediaDB_Studio 0.4.0 (Stufe C2)
   ok      eingelagert: Größe und SHA-256 der Datenbank wie die der Datei – BLOB · false · c2check_bild.png · image/png · 2300000 · 09e7524e4ecffc1ab4a7d26686d8e6d6aadbeb35374e9d60ad57a90ebfd85c80
   ok      der Inhalt steht in der Tabelle – 2300000
   ok      Fortschritt in Stücken bis zur ganzen Datei – 3 Stücke
-  info    2,2 MB eingelagert in 57 ms (hochladen, übernehmen, SHA-256 rechnen)
+  info    2,2 MB eingelagert in 53 ms (hochladen, übernehmen, SHA-256 rechnen)
   ok      eine leere Datei wird nicht eingelagert – Die Datei c2check_leer.bin ist leer – es gibt nichts einzulagern. | 
   ok      Verweis: Quelle, Datei, Größe und SHA-256 wie MDB_DATEI sie nennt – BFILE · STANDBILDER · e01_ctx_rundgang.jpg · image/jpeg · 27148 · 062f7061f7cefa0ddb8e0bb98a735e8deb1100e0fb463c337d97af146a635366
   ok      abgelehnt mit ORA-20923: Verweis auf eine Datei, die es nicht gibt – ORA-20923: Die Datei c2check_gibt_es_nicht.mp4 gibt es in der Quelle MEDIEN nicht.
@@ -92,4 +92,4 @@ Lauf 24.12.2026 23:54:49 · Java 21.0.8 · MediaDB_Studio 0.4.0 (Stufe C2)
   ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
   ok      keine offene Transaktion in der Studio-Sitzung
 
-73 bestanden, 0 fehlgeschlagen, 2 Hinweise · 8258 ms
+73 bestanden, 0 fehlgeschlagen, 2 Hinweise · 8403 ms

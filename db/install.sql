@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MediaDB_Studio - Schema MEDIADB 0.4.0 (Stufe C2) - Installation
+-- MediaDB_Studio - Schema MEDIADB 0.4.1 (Stufe C3) - Installation
 --
 -- Legt an: den Tablespace MEDIADB_DATA, den Benutzer MEDIADB mit seinen
 -- Rechten, die sechs Verzeichnisobjekte MEDIADB_* (vier Videoordner und die
@@ -43,7 +43,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT MediaDB_Studio - Schema MEDIADB 0.4.0 (Stufe C2) - Installation
+PROMPT MediaDB_Studio - Schema MEDIADB 0.4.1 (Stufe C3) - Installation
 PROMPT ================================================================
 PROMPT Ein vorhandener Benutzer MEDIADB, die Verzeichnisobjekte MEDIADB_* und der
 PROMPT Tablespace MEDIADB_DATA werden geloescht und neu angelegt - mit allen Mediatabellen.
@@ -58,7 +58,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL docs/pruefung/install.txt
 
 PROMPT
-PROMPT Start: Installation MEDIADB 0.4.0
+PROMPT Start: Installation MEDIADB 0.4.1
 SELECT USER AS angemeldet,
        SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
@@ -116,7 +116,7 @@ END;
 @db/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation MEDIADB 0.4.0 abgeschlossen.
+PROMPT Installation MEDIADB 0.4.1 abgeschlossen.
 PROMPT Naechster Schritt: als MEDIADB die Probedaten laden:  sqlplus mediadb@pdborcl  und  @db/laden.sql
 
 SPOOL OFF

@@ -8,6 +8,9 @@
 --               eigene Spalte der Mediatabelle ist, fuellt diese Spalte.
 --   Kennung     Quelle/KENNUNG, z. B. VIDEOS_CTX/E01; ohne die Kopfzeile
 --               KENNUNG der Dateiname ohne Endung (Entscheidung 2 zu A3).
+--               Seit C3: Die Kopfzeile MEDIUM nennt die ganze Kennung und geht
+--               vor - so gehoert eine Textdatei zu ihrem Medium, auch wenn sie
+--               in einer anderen Quelle liegt als beim ersten Laden.
 --   Fassungen   Jede Kopfzeile, die mit DATEI beginnt, wird eine Fassung als
 --               BFILE in derselben Quelle, mit Groesse und SHA-256. DATEI ist
 --               die Hauptfassung "Original", DATEI_OHNE_STIMME heisst
@@ -15,7 +18,13 @@
 --               Eine Fassung, die inzwischen nicht mehr BFILE ist (eingelagert
 --               oder auf eine URL umgestellt), laesst der Lader, wie sie ist.
 --   Marken      aus den Abschnitten KAPITEL und GESPROCHENER TEXT.
---   Art, MIME   aus der Endung der Hauptdatei.
+--               Seit C3: Ein Wert QUELLE/datei zeigt in eine andere Quelle
+--               als die der Textdatei.
+--   Art, MIME   aus der Endung der Hauptdatei; seit C3 geht die Kopfzeile ART vor.
+--
+-- Umgehaengt (seit C3): Hat das Medium inzwischen eine andere Textdatei - etwa
+-- eine Kopie in MEDIEN -, laesst der Lader es unberuehrt (UNVERAENDERT mit
+-- Hinweis). Nur mdb_laden.medium(..., p_umhaengen => 'J') haengt es um.
 --
 -- Erneutes Laden (Entscheidung 4): Hat die Textdatei dieselbe SHA-256 wie beim
 -- letzten Mal, bleibt das Medium unberuehrt (UNVERAENDERT). Sonst wird es
@@ -58,6 +67,11 @@ CREATE OR REPLACE PACKAGE mdb_laden AUTHID DEFINER AS
   -- UNVERAENDERT. Wirft bei jedem Fehler und laesst dann alles, wie es war.
   FUNCTION medium(p_tabelle VARCHAR2, p_quelle VARCHAR2, p_textdatei VARCHAR2) RETURN VARCHAR2;
 
+  -- Wie medium; mit p_umhaengen = 'J' auch dann, wenn das Medium bisher eine
+  -- andere oder keine Textdatei hat - es haengt danach an dieser (seit C3).
+  FUNCTION medium(p_tabelle VARCHAR2, p_quelle VARCHAR2, p_textdatei VARCHAR2, p_umhaengen VARCHAR2)
+    RETURN VARCHAR2;
+
   -- Beginnt einen Ladelauf und nennt seine Nummer.
   FUNCTION lauf_beginnen(p_tabelle VARCHAR2, p_bemerkung VARCHAR2 DEFAULT NULL) RETURN NUMBER;
 
@@ -96,7 +110,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
   TYPE t_werte IS TABLE OF VARCHAR2(4000) INDEX BY VARCHAR2(100);
 
   -- Kopfzeilen, die der feste Kern verbraucht
-  c_kern CONSTANT VARCHAR2(200) := ',KENNUNG,TITEL,SCHLAGWORTE,SPRACHE,DAUER,DAUER_S,';
+  c_kern CONSTANT VARCHAR2(200) := ',KENNUNG,MEDIUM,ART,TITEL,SCHLAGWORTE,SPRACHE,DAUER,DAUER_S,';
 
   -- ------------------------------------------------------------------ Hilfen
 
@@ -312,6 +326,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
   PROCEDURE lade_medium(p_tabelle   IN  VARCHAR2,
                         p_quelle    IN  VARCHAR2,
                         p_textdatei IN  VARCHAR2,
+                        p_umhaengen IN  VARCHAR2,
                         p_ergebnis  OUT VARCHAR2,
                         p_kennung   OUT VARCHAR2,
                         p_fassungen OUT NUMBER,
@@ -324,6 +339,14 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
     l_text       CLOB;
     l_sha        VARCHAR2(64);
     l_alt_sha    VARCHAR2(64);
+    l_alt_quelle NUMBER;
+    l_alt_datei  VARCHAR2(255 CHAR);
+    l_alt_art    VARCHAR2(10);
+    l_gleich_ort BOOLEAN;
+    l_fremd      VARCHAR2(4000);
+    l_fq         VARCHAR2(4000);
+    l_fq_id      NUMBER;
+    l_fd         VARCHAR2(4000);
     l_kopf       t_werte;
     l_kennung    VARCHAR2(4000);
     l_id         NUMBER;
@@ -382,21 +405,32 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
         'Die Textdatei ' || p_textdatei || ' hat keine Kopfzeilen (NAME: Wert).');
     END IF;
 
-    l_kennung := l_quelle || '/' ||
-                 NVL(kopfwert('KENNUNG'),
-                     CASE WHEN INSTR(p_textdatei, '.', -1) > 1
-                          THEN SUBSTR(p_textdatei, 1, INSTR(p_textdatei, '.', -1) - 1)
-                          ELSE p_textdatei END);
+    l_kennung := TRIM(kopfwert('MEDIUM'));
+    IF l_kennung IS NULL THEN
+      l_kennung := l_quelle || '/' ||
+                   NVL(kopfwert('KENNUNG'),
+                       CASE WHEN INSTR(p_textdatei, '.', -1) > 1
+                            THEN SUBSTR(p_textdatei, 1, INSTR(p_textdatei, '.', -1) - 1)
+                            ELSE p_textdatei END);
+    END IF;
     IF LENGTH(l_kennung) > 60 THEN
       RAISE_APPLICATION_ERROR(mdb_fehler.c_text_ungueltig,
         'Die Kennung hat mehr als 60 Zeichen: ' || SUBSTR(l_kennung, 1, 80));
     END IF;
     p_kennung := l_kennung;
 
-    EXECUTE IMMEDIATE 'SELECT MAX(medium_id), MAX(text_sha256) FROM ' || n || ' WHERE kennung = :1'
-      INTO l_id, l_alt_sha USING l_kennung;
+    EXECUTE IMMEDIATE 'SELECT MAX(medium_id), MAX(text_sha256), MAX(text_quelle_id), MAX(text_datei), MAX(art)' ||
+                      ' FROM ' || n || ' WHERE kennung = :1'
+      INTO l_id, l_alt_sha, l_alt_quelle, l_alt_datei, l_alt_art USING l_kennung;
+    l_gleich_ort := l_alt_datei IS NOT NULL AND l_alt_quelle = l_quelle_id AND l_alt_datei = p_textdatei;
 
-    IF l_id IS NOT NULL AND l_alt_sha = l_sha THEN
+    IF l_id IS NOT NULL AND l_alt_datei IS NOT NULL AND NOT l_gleich_ort AND NVL(UPPER(p_umhaengen), 'N') <> 'J' THEN
+      -- das Medium haengt inzwischen an einer anderen Textdatei (seit C3)
+      p_ergebnis := c_unveraendert;
+      SELECT MAX(name) INTO l_fremd FROM mdb_quelle WHERE quelle_id = l_alt_quelle;
+      l_fremd := 'Das Medium ' || l_kennung || ' hat inzwischen die Textdatei ' || l_fremd || '/' || l_alt_datei ||
+                 ' - diese Datei wird nicht mehr geladen.';
+    ELSIF l_id IS NOT NULL AND l_alt_sha = l_sha AND l_gleich_ort THEN
       p_ergebnis := c_unveraendert;
     ELSE
       p_ergebnis := CASE WHEN l_id IS NULL THEN c_geladen ELSE c_aktualisiert END;
@@ -436,7 +470,10 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
       DBMS_SQL.PARSE(l_cursor, l_sql, DBMS_SQL.NATIVE);
       DBMS_SQL.BIND_VARIABLE(l_cursor, ':kennung', l_kennung);
       DBMS_SQL.BIND_VARIABLE(l_cursor, ':titel', l_titel);
-      l_wert := CASE WHEN l_haupt IS NULL THEN 'SONSTIGES' ELSE art(l_haupt) END;
+      l_wert := SUBSTR(UPPER(TRIM(kopfwert('ART'))), 1, 20);
+      IF l_wert IS NULL OR l_wert NOT IN ('BILD', 'TON', 'FILM', 'DOKUMENT', 'SONSTIGES') THEN
+        l_wert := CASE WHEN l_haupt IS NULL THEN 'SONSTIGES' ELSE art(l_haupt) END;
+      END IF;
       DBMS_SQL.BIND_VARIABLE(l_cursor, ':art', l_wert);
       l_wert := kopfwert('SCHLAGWORTE');
       DBMS_SQL.BIND_VARIABLE(l_cursor, ':schlagworte', l_wert);
@@ -481,7 +518,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
       EXCEPTION
         WHEN OTHERS THEN
           -- zu lang fuer die Spalte, Pflichtspalte leer, Wert nicht in der Auswahl
-          IF SQLCODE IN (-12899, -1400, -2290) THEN
+          IF SQLCODE IN (-12899, -1400, -1407, -2290) THEN
             RAISE_APPLICATION_ERROR(mdb_fehler.c_wert_ungueltig,
               'Ein Wert der Textdatei passt nicht zur Mediatabelle: ' || einzeilig(SQLERRM));
           END IF;
@@ -496,11 +533,21 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
       FOR k IN (SELECT name, wert FROM TABLE(mdb_text.koepfe(l_text))) LOOP
         IF (k.name = 'DATEI' OR SUBSTR(k.name, 1, 6) = 'DATEI_') AND k.wert IS NOT NULL THEN
           l_position := l_position + 1;
+          -- QUELLE/datei zeigt in eine andere Quelle als die der Textdatei (seit C3)
+          l_fq    := l_quelle;
+          l_fq_id := l_quelle_id;
+          l_fd    := k.wert;
+          IF INSTR(k.wert, '/') > 0 THEN
+            l_fq := UPPER(TRIM(SUBSTR(k.wert, 1, INSTR(k.wert, '/') - 1)));
+            l_fd := TRIM(SUBSTR(k.wert, INSTR(k.wert, '/') + 1));
+            l_wert := mdb_quellen.verzeichnis(l_fq);      -- ORA-20901, wenn die Quelle unbekannt ist
+            SELECT quelle_id INTO l_fq_id FROM mdb_quelle WHERE name = l_fq;
+          END IF;
           fassung_bfile(t.name, l_id,
                         CASE WHEN k.name = 'DATEI' THEN 'Original'
                              ELSE INITCAP(REPLACE(SUBSTR(k.name, 7), '_', ' ')) END,
                         CASE WHEN k.name = 'DATEI' THEN 'J' ELSE 'N' END,
-                        l_quelle_id, l_quelle, k.wert, l_position);
+                        l_fq_id, l_fq, l_fd, l_position);
         END IF;
       END LOOP;
 
@@ -530,7 +577,9 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
       END IF;
       l_wert := l_kopf.NEXT(l_wert);
     END LOOP;
-    IF l_ohne IS NOT NULL THEN
+    IF l_fremd IS NOT NULL THEN
+      p_hinweis := SUBSTR(l_fremd, 1, 4000);
+    ELSIF l_ohne IS NOT NULL THEN
       p_hinweis := SUBSTR('Kopfzeilen ohne Spalte: ' || l_ohne, 1, 4000);
     END IF;
 
@@ -556,7 +605,20 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
     l_marken    NUMBER;
     l_hinweis   VARCHAR2(4000);
   BEGIN
-    lade_medium(p_tabelle, p_quelle, p_textdatei, l_ergebnis, l_kennung, l_fassungen, l_marken, l_hinweis);
+    lade_medium(p_tabelle, p_quelle, p_textdatei, 'N', l_ergebnis, l_kennung, l_fassungen, l_marken, l_hinweis);
+    RETURN l_ergebnis;
+  END medium;
+
+  FUNCTION medium(p_tabelle VARCHAR2, p_quelle VARCHAR2, p_textdatei VARCHAR2, p_umhaengen VARCHAR2)
+    RETURN VARCHAR2 IS
+    l_ergebnis  VARCHAR2(15);
+    l_kennung   VARCHAR2(4000);
+    l_fassungen NUMBER;
+    l_marken    NUMBER;
+    l_hinweis   VARCHAR2(4000);
+  BEGIN
+    lade_medium(p_tabelle, p_quelle, p_textdatei, p_umhaengen, l_ergebnis, l_kennung, l_fassungen, l_marken,
+                l_hinweis);
     RETURN l_ergebnis;
   END medium;
 
@@ -602,7 +664,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_laden AS
     l_beginn    NUMBER := DBMS_UTILITY.GET_TIME;
   BEGIN
     BEGIN
-      lade_medium(l.tabelle, p_quelle, p_textdatei, l_ergebnis, l_kennung, l_fassungen, l_marken, l_hinweis);
+      lade_medium(l.tabelle, p_quelle, p_textdatei, 'N', l_ergebnis, l_kennung, l_fassungen, l_marken, l_hinweis);
     EXCEPTION
       WHEN OTHERS THEN
         l_ergebnis  := c_fehler;

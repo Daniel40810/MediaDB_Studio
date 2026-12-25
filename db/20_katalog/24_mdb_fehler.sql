@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1 bis C2 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
+-- MEDIADB - Stufe A1 bis C3 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
 --
 -- MEDIADB meldet eigene Fehler im Bereich ORA-20900 bis ORA-20949 (ORDX nutzt
 -- 207xx, das Kuestenarchiv 208xx). Der Text nennt immer, was zu tun ist.
@@ -68,6 +68,14 @@ CREATE OR REPLACE PACKAGE mdb_fehler AUTHID DEFINER AS
   c_hauptfassung_bleibt CONSTANT PLS_INTEGER := -20928;
   -- Die Mediatabelle hat keine Fassung mit dieser Nummer
   c_fassung_unbekannt   CONSTANT PLS_INTEGER := -20929;
+
+  -- Textdatei eines Mediums schreiben (Stufe C3)
+  -- Der Text gehoert nach seinen Kopfzeilen zu einem anderen Medium
+  c_text_fremd          CONSTANT PLS_INTEGER := -20930;
+  -- Am Ziel gibt es schon eine Datei dieses Namens
+  c_datei_vorhanden     CONSTANT PLS_INTEGER := -20931;
+  -- Das Medium hat keine Textdatei - oder schon eine, wo keine erwartet wird
+  c_textdatei_falsch    CONSTANT PLS_INTEGER := -20932;
 END mdb_fehler;
 /
 SHOW ERRORS PACKAGE mediadb.mdb_fehler

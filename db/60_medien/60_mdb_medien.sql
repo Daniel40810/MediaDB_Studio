@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MEDIADB - Stufe C2 / 60: Paket MDB_MEDIEN, einzelne Medien und Fassungen
+-- MEDIADB - Stufe C2 und C3 / 60: Paket MDB_MEDIEN, einzelne Medien und Fassungen
 --
 -- Was das Studio in der Bibliothek tut, tut es ueber dieses Paket
 -- (Entscheidung 2 zu Stufe C):
@@ -17,9 +17,20 @@
 --              Fassung eines Mediums wird seine Hauptfassung.
 --
 -- Die Textdatei gewinnt (Entscheidung 10): Hat ein Medium eine Textdatei,
--- kommen Kern, eigene Spalten, BFILE-Fassungen und Hauptfassung aus ihr und
--- lassen sich hier nicht aendern (ORA-20927). Eingelagerte Fassungen und
--- Adressen gehen auch dann; loeschen geht immer.
+-- kommen Kern und eigene Spalten aus ihr und lassen sich hier nicht aendern
+-- (ORA-20927). Nennt die Textdatei Dateien (Kopfzeilen DATEI...), gilt das
+-- auch fuer seine Verweise und seine Hauptfassung. Eingelagerte Fassungen und
+-- Adressen gehen immer, loeschen auch.
+--
+--   Textdatei  (seit C3, Entscheidungen 11 und 12) Der Text wird ueber die
+--              Datenbank geschrieben und das Medium daraus neu geladen:
+--                text_speichern  ersetzt die Textdatei eines Mediums; sie muss
+--                                in einer Quelle zum Schreiben liegen
+--                text_kopieren   legt von der Textdatei eine Kopie in einer
+--                                Quelle zum Schreiben an und haengt das Medium um
+--                text_anlegen    gibt einem Medium ohne Textdatei eine
+--                text_vorschlag  der Text, der zu einem Medium ohne Textdatei passt
+--              Scheitert das Laden, ist die Datei wieder, wie sie war.
 --
 -- Geloescht wird nur der Datensatz mit seinen Fassungen und Marken; Dateien
 -- in den Ordnern bleiben (Entscheidung 9).
@@ -31,7 +42,9 @@
 -- nicht zur Spalte, ORA-20923 Datei einer Fassung fehlt, ORA-20924 Medium
 -- unbekannt, ORA-20925 Bezeichnung oder Adresse ungueltig, ORA-20926 Kennung
 -- vergeben, ORA-20927 kommt aus der Textdatei, ORA-20928 Hauptfassung bleibt,
--- ORA-20929 Fassung unbekannt; dazu die Fehler von MDB_DATEI (20901 bis 20906).
+-- ORA-20929 Fassung unbekannt, ORA-20930 der Text gehoert zu einem anderen
+-- Medium, ORA-20931 die Datei gibt es am Ziel schon, ORA-20932 keine oder schon
+-- eine Textdatei; dazu die Fehler von MDB_DATEI (20901 bis 20906) und des Laders.
 -- AUTHID DEFINER.
 -- ===========================================================================
 
@@ -103,6 +116,31 @@ CREATE OR REPLACE PACKAGE mdb_medien AUTHID DEFINER AS
 
   -- Entfernt eine Fassung. Die Hauptfassung nur, wenn sie die einzige ist.
   PROCEDURE fassung_entfernen(p_tabelle VARCHAR2, p_fassung_id NUMBER);
+
+  -- Der Text, der zu einem Medium ohne Textdatei passt: Kopfzeilen aus Kern und
+  -- eigenen Spalten, MEDIUM nennt die Kennung. Aendert nichts.
+  FUNCTION text_vorschlag(p_tabelle VARCHAR2, p_medium_id NUMBER) RETURN CLOB;
+
+  -- Gibt einem Medium ohne Textdatei eine: schreibt p_text in die Quelle und
+  -- laedt das Medium daraus. Nennt den Dateinamen (Vorgabe: aus der Kennung).
+  FUNCTION text_anlegen(p_tabelle   VARCHAR2,
+                        p_medium_id NUMBER,
+                        p_text      CLOB,
+                        p_quelle    VARCHAR2 DEFAULT 'MEDIEN',
+                        p_datei     VARCHAR2 DEFAULT NULL) RETURN VARCHAR2;
+
+  -- Ersetzt die Textdatei eines Mediums durch p_text und laedt das Medium
+  -- daraus neu. Ergebnis des Laders: AKTUALISIERT oder UNVERAENDERT.
+  FUNCTION text_speichern(p_tabelle VARCHAR2, p_medium_id NUMBER, p_text CLOB) RETURN VARCHAR2;
+
+  -- Legt von der Textdatei eines Mediums eine Kopie in einer Quelle zum
+  -- Schreiben an und haengt das Medium um (Entscheidung 12). Die Kopie nennt
+  -- das Medium (MEDIUM) und ihre Dateien mit Quelle (DATEI: QUELLE/datei).
+  -- Nennt den Dateinamen (Vorgabe: wie das Original).
+  FUNCTION text_kopieren(p_tabelle   VARCHAR2,
+                         p_medium_id NUMBER,
+                         p_quelle    VARCHAR2 DEFAULT 'MEDIEN',
+                         p_datei     VARCHAR2 DEFAULT NULL) RETURN VARCHAR2;
 
 END mdb_medien;
 /
@@ -317,6 +355,34 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
         ' aus ihr. Geaendert wird in der Textdatei.');
     END IF;
   END nicht_aus_textdatei;
+
+  -- Wirft ORA-20927, wenn das Medium eine Textdatei hat, die Dateien nennt
+  -- (Kopfzeilen DATEI...): Dann kommen Verweise und Hauptfassung aus ihr.
+  PROCEDURE nicht_aus_dateizeilen(p_tabelle    mdb_mediatabelle%ROWTYPE,
+                                  p_medium_id  NUMBER,
+                                  p_kennung    VARCHAR2,
+                                  p_text_datei VARCHAR2,
+                                  p_was        VARCHAR2) IS
+    l_text CLOB;
+    n      PLS_INTEGER;
+  BEGIN
+    IF p_text_datei IS NULL THEN
+      RETURN;
+    END IF;
+    EXECUTE IMMEDIATE 'SELECT text FROM ' || LOWER(p_tabelle.name) || ' WHERE medium_id = :1'
+      INTO l_text USING p_medium_id;
+    IF l_text IS NULL THEN
+      RETURN;
+    END IF;
+    SELECT COUNT(*)
+      INTO n
+      FROM TABLE(mdb_text.koepfe(l_text))
+     WHERE (name = 'DATEI' OR SUBSTR(name, 1, 6) = 'DATEI_')
+       AND wert IS NOT NULL;
+    IF n > 0 THEN
+      nicht_aus_textdatei(p_kennung, p_text_datei, p_was);
+    END IF;
+  END nicht_aus_dateizeilen;
 
   -- Geprueft und getrimmt. ORA-20925.
   FUNCTION bezeichnung(p_bezeichnung VARCHAR2) RETURN VARCHAR2 IS
@@ -572,7 +638,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
     PRAGMA EXCEPTION_INIT(e_fehlt, -20904);
   BEGIN
     lies_medium(t, p_medium_id, l_kennung, l_textdatei);
-    nicht_aus_textdatei(l_kennung, l_textdatei, 'seine Verweise (Kopfzeilen DATEI) kommen');
+    nicht_aus_dateizeilen(t, p_medium_id, l_kennung, l_textdatei, 'seine Verweise (Kopfzeilen DATEI) kommen');
     l_wert   := mdb_quellen.verzeichnis(p_quelle);      -- ORA-20901, wenn die Quelle unbekannt ist
     l_quelle := UPPER(TRIM(p_quelle));
     SELECT quelle_id INTO l_quelle_id FROM mdb_quelle WHERE name = l_quelle;
@@ -681,7 +747,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
     END IF;
     lies_medium(t, l_medium, l_kennung, l_textdatei);
     IF l_art = 'BFILE' THEN
-      nicht_aus_textdatei(l_kennung, l_textdatei, 'die Fassung "' || l_alt || '" kommt');
+      nicht_aus_dateizeilen(t, l_medium, l_kennung, l_textdatei, 'die Fassung "' || l_alt || '" kommt');
     END IF;
     neue_fassung(n, l_medium, l_kennung, l_bez, l_position, l_haupt);
     EXECUTE IMMEDIATE 'UPDATE ' || n || ' SET bezeichnung = :1 WHERE fassung_id = :2' USING l_bez, p_fassung_id;
@@ -702,7 +768,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
       RETURN;
     END IF;
     lies_medium(t, l_medium, l_kennung, l_textdatei);
-    nicht_aus_textdatei(l_kennung, l_textdatei, 'seine Hauptfassung (Kopfzeile DATEI) kommt');
+    nicht_aus_dateizeilen(t, l_medium, l_kennung, l_textdatei, 'seine Hauptfassung (Kopfzeile DATEI) kommt');
     -- erst die alte zuruecknehmen: je Medium ist nur eine Hauptfassung erlaubt
     EXECUTE IMMEDIATE 'UPDATE ' || n || ' SET hauptfassung = ''N'' WHERE medium_id = :1 AND hauptfassung = ''J'''
       USING l_medium;
@@ -723,7 +789,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
     lies_fassung(t, p_fassung_id, l_medium, l_bez, l_art, l_haupt);
     lies_medium(t, l_medium, l_kennung, l_textdatei);
     IF l_art = 'BFILE' THEN
-      nicht_aus_textdatei(l_kennung, l_textdatei, 'die Fassung "' || l_bez || '" kommt');
+      nicht_aus_dateizeilen(t, l_medium, l_kennung, l_textdatei, 'die Fassung "' || l_bez || '" kommt');
     END IF;
     IF l_haupt = 'J' THEN
       EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ' || n || ' WHERE medium_id = :1 AND fassung_id <> :2'
@@ -736,6 +802,375 @@ CREATE OR REPLACE PACKAGE BODY mdb_medien AS
     END IF;
     EXECUTE IMMEDIATE 'DELETE FROM ' || n || ' WHERE fassung_id = :1' USING p_fassung_id;
   END fassung_entfernen;
+
+  -- ------------------------------------------------------------------ Textdatei (seit C3)
+
+  -- Name, Verzeichnisobjekt und Art der Quelle. ORA-20901, wenn sie nicht eingetragen ist.
+  PROCEDURE lies_quelle(p_quelle IN VARCHAR2, p_name OUT VARCHAR2, p_verzeichnis OUT VARCHAR2, p_art OUT VARCHAR2) IS
+  BEGIN
+    SELECT name, verzeichnis, art
+      INTO p_name, p_verzeichnis, p_art
+      FROM mdb_quelle
+     WHERE name = UPPER(TRIM(p_quelle));
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_quelle_unbekannt,
+        'Die Quelle ' || NVL(SUBSTR(UPPER(TRIM(p_quelle)), 1, 40), '(leer)') || ' ist nicht eingetragen.');
+  END lies_quelle;
+
+  -- Schreibt einen Text als UTF-8 in eine Quelle zum Schreiben; eine vorhandene
+  -- Datei wird ersetzt. ORA-20905 nur lesen, ORA-20906 Dateiname, ORA-20921 leer.
+  PROCEDURE schreibe_datei(p_quelle VARCHAR2, p_datei VARCHAR2, p_text CLOB) IS
+    l_name   VARCHAR2(100);
+    l_verz   VARCHAR2(200);
+    l_art    VARCHAR2(30);
+    l_datei  UTL_FILE.FILE_TYPE;
+    l_laenge NUMBER := NVL(DBMS_LOB.GETLENGTH(p_text), 0);
+    l_ab     NUMBER := 1;
+    l_stueck VARCHAR2(32767);
+  BEGIN
+    lies_quelle(p_quelle, l_name, l_verz, l_art);
+    IF l_art <> 'SCHREIBEN' THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_nur_lesen,
+        'Die Quelle ' || l_name || ' ist nur zum Lesen eingetragen - dort wird nichts geschrieben.');
+    END IF;
+    IF TRIM(p_datei) IS NULL OR LENGTH(p_datei) > 255 OR INSTR(p_datei, '\') > 0 OR INSTR(p_datei, '/') > 0
+       OR INSTR(p_datei, '..') > 0 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_angabe_ungueltig,
+        'Ein Dateiname ohne Ordneranteil wird erwartet, nicht: ' || NVL(SUBSTR(p_datei, 1, 80), '(leer)'));
+    END IF;
+    IF l_laenge = 0 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_text_ungueltig, 'Der Text ist leer - es gibt nichts zu schreiben.');
+    END IF;
+    BEGIN
+      l_datei := UTL_FILE.FOPEN(l_verz, p_datei, 'wb', 32767);
+      WHILE l_ab <= l_laenge LOOP
+        l_stueck := DBMS_LOB.SUBSTR(p_text, 4000, l_ab);
+        UTL_FILE.PUT_RAW(l_datei, UTL_RAW.CAST_TO_RAW(l_stueck), TRUE);
+        l_ab := l_ab + 4000;
+      END LOOP;
+      UTL_FILE.FCLOSE(l_datei);
+    EXCEPTION
+      WHEN OTHERS THEN
+        IF UTL_FILE.IS_OPEN(l_datei) THEN
+          UTL_FILE.FCLOSE(l_datei);
+        END IF;
+        RAISE_APPLICATION_ERROR(mdb_fehler.c_nicht_lesbar,
+          'Der Datenbankdienst kann ' || p_datei || ' in der Quelle ' || l_name || ' nicht schreiben - Meldung: ' ||
+          einzeilig(SQLERRM));
+    END;
+  END schreibe_datei;
+
+  -- Entfernt eine Datei aus einer Quelle zum Schreiben. Wirft nicht.
+  PROCEDURE loesche_datei(p_quelle VARCHAR2, p_datei VARCHAR2) IS
+    l_name VARCHAR2(100);
+    l_verz VARCHAR2(200);
+    l_art  VARCHAR2(30);
+  BEGIN
+    lies_quelle(p_quelle, l_name, l_verz, l_art);
+    IF l_art = 'SCHREIBEN' THEN
+      UTL_FILE.FREMOVE(l_verz, p_datei);
+    END IF;
+  EXCEPTION
+    WHEN OTHERS THEN
+      NULL;
+  END loesche_datei;
+
+  -- Kennung, Textdatei und Quelle der Textdatei eines Mediums. ORA-20924.
+  PROCEDURE lies_textdatei(p_tabelle    IN  mdb_mediatabelle%ROWTYPE,
+                           p_medium_id  IN  NUMBER,
+                           p_kennung    OUT VARCHAR2,
+                           p_text_datei OUT VARCHAR2,
+                           p_quelle     OUT VARCHAR2) IS
+    l_quelle_id NUMBER;
+  BEGIN
+    BEGIN
+      EXECUTE IMMEDIATE 'SELECT kennung, text_datei, text_quelle_id FROM ' || LOWER(p_tabelle.name) ||
+                        ' WHERE medium_id = :1'
+        INTO p_kennung, p_text_datei, l_quelle_id USING p_medium_id;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(mdb_fehler.c_medium_unbekannt,
+          'Die Mediatabelle ' || p_tabelle.name || ' hat kein Medium mit der Nummer ' ||
+          NVL(TO_CHAR(p_medium_id), '(leer)') || '.');
+    END;
+    SELECT MAX(name) INTO p_quelle FROM mdb_quelle WHERE quelle_id = l_quelle_id;
+  END lies_textdatei;
+
+  -- Der Text muss nach seinen Kopfzeilen zu diesem Medium gehoeren - so, wie der
+  -- Lader die Kennung bildet. ORA-20930.
+  PROCEDURE pruefe_zugehoerig(p_text CLOB, p_quelle VARCHAR2, p_datei VARCHAR2, p_kennung VARCHAR2) IS
+    l_kennung VARCHAR2(4000);
+  BEGIN
+    l_kennung := TRIM(mdb_text.kopf(p_text, 'MEDIUM'));
+    IF l_kennung IS NULL THEN
+      l_kennung := UPPER(TRIM(p_quelle)) || '/' ||
+                   NVL(mdb_text.kopf(p_text, 'KENNUNG'),
+                       CASE WHEN INSTR(p_datei, '.', -1) > 1
+                            THEN SUBSTR(p_datei, 1, INSTR(p_datei, '.', -1) - 1)
+                            ELSE p_datei END);
+    END IF;
+    IF l_kennung <> p_kennung THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_text_fremd,
+        'Der Text gehoert nach seinen Kopfzeilen zum Medium ' || SUBSTR(l_kennung, 1, 80) || ', nicht zu ' ||
+        p_kennung || ' - die Kopfzeile MEDIUM: ' || p_kennung || ' stellt das klar.');
+    END IF;
+  END pruefe_zugehoerig;
+
+  -- Dateiname aus einer Kennung: Kleinbuchstaben, Ziffern, _ und -, dazu .txt
+  FUNCTION dateiname_aus(p_kennung VARCHAR2) RETURN VARCHAR2 IS
+    l_name VARCHAR2(4000) := LOWER(TRIM(p_kennung));
+    l_aus  VARCHAR2(4000);
+    l_z    VARCHAR2(4 CHAR);
+  BEGIN
+    FOR i IN 1 .. LEAST(NVL(LENGTH(l_name), 0), 100) LOOP
+      l_z := SUBSTR(l_name, i, 1);
+      l_aus := l_aus || CASE WHEN INSTR('abcdefghijklmnopqrstuvwxyz0123456789_-', l_z) > 0 THEN l_z ELSE '_' END;
+    END LOOP;
+    RETURN NVL(l_aus, 'medium') || '.txt';
+  END dateiname_aus;
+
+  FUNCTION text_vorschlag(p_tabelle VARCHAR2, p_medium_id NUMBER) RETURN CLOB IS
+    t          mdb_mediatabelle%ROWTYPE := tabelle(p_tabelle);
+    n          VARCHAR2(30) := LOWER(t.name);
+    c_nl       CONSTANT VARCHAR2(2) := CHR(10);
+    -- eine Zahl so, wie der Lader sie liest: mit Punkt, ohne Punkt am Ende
+    c_zahl     CONSTANT VARCHAR2(200) :=
+      q'[RTRIM(TO_CHAR(#, 'FM99999999999999999990D9999999999', 'NLS_NUMERIC_CHARACTERS=''. '''), '.')]';
+    l_kennung  VARCHAR2(4000);
+    l_titel    VARCHAR2(4000);
+    l_art      VARCHAR2(4000);
+    l_worte    VARCHAR2(4000);
+    l_sprache  VARCHAR2(4000);
+    l_dauer    VARCHAR2(4000);
+    l_wert     VARCHAR2(4000);
+    l_kopf     VARCHAR2(32767);
+    l_text     CLOB;
+  BEGIN
+    BEGIN
+      EXECUTE IMMEDIATE 'SELECT kennung, titel, art, schlagworte, sprache, ' || REPLACE(c_zahl, '#', 'dauer_ms / 1000') ||
+                        ' FROM ' || n || ' WHERE medium_id = :1'
+        INTO l_kennung, l_titel, l_art, l_worte, l_sprache, l_dauer USING p_medium_id;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(mdb_fehler.c_medium_unbekannt,
+          'Die Mediatabelle ' || t.name || ' hat kein Medium mit der Nummer ' ||
+          NVL(TO_CHAR(p_medium_id), '(leer)') || '.');
+    END;
+    l_kopf := 'MEDIUM: ' || l_kennung || c_nl || 'TITEL: ' || einzeilig(l_titel) || c_nl || 'ART: ' || l_art || c_nl;
+    IF l_dauer IS NOT NULL THEN
+      l_kopf := l_kopf || 'DAUER_S: ' || l_dauer || c_nl;
+    END IF;
+    IF l_sprache IS NOT NULL THEN
+      l_kopf := l_kopf || 'SPRACHE: ' || l_sprache || c_nl;
+    END IF;
+    IF l_worte IS NOT NULL THEN
+      l_kopf := l_kopf || 'SCHLAGWORTE: ' || einzeilig(l_worte) || c_nl;
+    END IF;
+    FOR s IN (SELECT name, art
+                FROM mdb_spalte
+               WHERE tabelle_id = t.tabelle_id
+                 AND zustand = 'ANGELEGT'
+               ORDER BY position, spalte_id) LOOP
+      EXECUTE IMMEDIATE 'SELECT ' ||
+                        CASE s.art
+                          WHEN 'DATUM' THEN 'TO_CHAR(' || LOWER(s.name) || ', ''YYYY-MM-DD'')'
+                          WHEN 'ZAHL'  THEN REPLACE(c_zahl, '#', LOWER(s.name))
+                          ELSE 'TO_CHAR(' || LOWER(s.name) || ')'
+                        END || ' FROM ' || n || ' WHERE medium_id = :1'
+        INTO l_wert USING p_medium_id;
+      IF l_wert IS NOT NULL THEN
+        l_kopf := l_kopf || s.name || ': ' || einzeilig(l_wert) || c_nl;
+      END IF;
+    END LOOP;
+    l_kopf := l_kopf || c_nl || '== KURZBESCHREIBUNG ==' || c_nl;
+    DBMS_LOB.CREATETEMPORARY(l_text, TRUE, DBMS_LOB.SESSION);
+    DBMS_LOB.WRITEAPPEND(l_text, LENGTH(l_kopf), l_kopf);
+    RETURN l_text;
+  END text_vorschlag;
+
+  FUNCTION text_anlegen(p_tabelle   VARCHAR2,
+                        p_medium_id NUMBER,
+                        p_text      CLOB,
+                        p_quelle    VARCHAR2 DEFAULT 'MEDIEN',
+                        p_datei     VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
+    t          mdb_mediatabelle%ROWTYPE := tabelle(p_tabelle);
+    l_kennung  VARCHAR2(4000);
+    l_alt      VARCHAR2(4000);
+    l_von      VARCHAR2(4000);
+    l_ziel     VARCHAR2(4000) := UPPER(TRIM(NVL(p_quelle, 'MEDIEN')));
+    l_name     VARCHAR2(4000);
+    l_ergebnis VARCHAR2(15);
+  BEGIN
+    lies_textdatei(t, p_medium_id, l_kennung, l_alt, l_von);
+    IF l_alt IS NOT NULL THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_textdatei_falsch,
+        'Das Medium ' || l_kennung || ' hat schon die Textdatei ' || l_von || '/' || l_alt || '.');
+    END IF;
+    IF p_text IS NULL OR DBMS_LOB.GETLENGTH(p_text) = 0 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_text_ungueltig, 'Der Text ist leer - es gibt nichts zu schreiben.');
+    END IF;
+    l_name := NVL(TRIM(p_datei), dateiname_aus(l_kennung));
+    pruefe_zugehoerig(p_text, l_ziel, l_name, l_kennung);
+    IF mdb_datei.vorhanden(l_ziel, l_name) = 1 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_datei_vorhanden,
+        'In der Quelle ' || l_ziel || ' gibt es schon eine Datei ' || SUBSTR(l_name, 1, 255) || '.');
+    END IF;
+    schreibe_datei(l_ziel, l_name, p_text);
+    BEGIN
+      l_ergebnis := mdb_laden.medium(t.name, l_ziel, l_name, 'J');
+    EXCEPTION
+      WHEN OTHERS THEN
+        loesche_datei(l_ziel, l_name);
+        RAISE;
+    END;
+    RETURN l_name;
+  END text_anlegen;
+
+  FUNCTION text_speichern(p_tabelle VARCHAR2, p_medium_id NUMBER, p_text CLOB) RETURN VARCHAR2 IS
+    t          mdb_mediatabelle%ROWTYPE := tabelle(p_tabelle);
+    l_kennung  VARCHAR2(4000);
+    l_datei    VARCHAR2(4000);
+    l_quelle   VARCHAR2(4000);
+    l_alt      CLOB;
+    l_ergebnis VARCHAR2(15);
+  BEGIN
+    lies_textdatei(t, p_medium_id, l_kennung, l_datei, l_quelle);
+    IF l_datei IS NULL THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_textdatei_falsch,
+        'Das Medium ' || l_kennung || ' hat keine Textdatei - erst mdb_medien.text_anlegen.');
+    END IF;
+    IF p_text IS NULL OR DBMS_LOB.GETLENGTH(p_text) = 0 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_text_ungueltig, 'Der Text ist leer - es gibt nichts zu schreiben.');
+    END IF;
+    pruefe_zugehoerig(p_text, l_quelle, l_datei, l_kennung);
+    -- was bisher in der Datei steht, fuer den Fall, dass das Laden scheitert
+    BEGIN
+      l_alt := mdb_datei.text(l_quelle, l_datei);
+    EXCEPTION
+      WHEN OTHERS THEN
+        l_alt := NULL;
+    END;
+    schreibe_datei(l_quelle, l_datei, p_text);
+    BEGIN
+      l_ergebnis := mdb_laden.medium(t.name, l_quelle, l_datei);
+    EXCEPTION
+      WHEN OTHERS THEN
+        BEGIN
+          IF l_alt IS NOT NULL THEN
+            schreibe_datei(l_quelle, l_datei, l_alt);
+          END IF;
+        EXCEPTION
+          WHEN OTHERS THEN
+            NULL;
+        END;
+        RAISE;
+    END;
+    RETURN l_ergebnis;
+  END text_speichern;
+
+  -- Der Text fuer die Kopie: MEDIUM nennt das Medium, jede Datei ohne Quelle
+  -- bekommt die bisherige davor. Geaendert werden nur Kopfzeilen.
+  FUNCTION fuer_die_kopie(p_text CLOB, p_kennung VARCHAR2, p_quelle VARCHAR2) RETURN CLOB IS
+    l_laenge  NUMBER := DBMS_LOB.GETLENGTH(p_text);
+    l_ende    NUMBER := DBMS_LOB.INSTR(p_text, CHR(10) || '==');
+    l_grenze  NUMBER;
+    l_kopf    VARCHAR2(32767);
+    l_aus     VARCHAR2(32767);
+    l_zeile   VARCHAR2(32767);
+    l_rumpf   VARCHAR2(32767);
+    l_schluss VARCHAR2(10);
+    l_name    VARCHAR2(4000);
+    l_wert    VARCHAR2(4000);
+    l_nl      VARCHAR2(2);
+    l_pos     PLS_INTEGER := 1;
+    l_bis     PLS_INTEGER;
+    l_dp      PLS_INTEGER;
+    l_medium  BOOLEAN := FALSE;
+    l_neu     CLOB;
+  BEGIN
+    l_grenze := CASE WHEN l_ende BETWEEN 1 AND 6000 THEN l_ende ELSE LEAST(l_laenge, 6000) END;
+    l_kopf   := DBMS_LOB.SUBSTR(p_text, l_grenze, 1);
+    IF SUBSTR(l_kopf, 1, 1) = UNISTR('\FEFF') THEN
+      l_kopf := SUBSTR(l_kopf, 2);
+    END IF;
+    l_nl := CASE WHEN INSTR(l_kopf, CHR(13) || CHR(10)) > 0 THEN CHR(13) || CHR(10) ELSE CHR(10) END;
+    LOOP
+      l_bis   := INSTR(l_kopf, CHR(10), l_pos);
+      l_zeile := CASE WHEN l_bis = 0 THEN SUBSTR(l_kopf, l_pos) ELSE SUBSTR(l_kopf, l_pos, l_bis - l_pos + 1) END;
+      EXIT WHEN l_zeile IS NULL;
+      l_rumpf   := RTRIM(l_zeile, CHR(13) || CHR(10));
+      l_schluss := SUBSTR(l_zeile, NVL(LENGTH(l_rumpf), 0) + 1);
+      l_dp      := NVL(INSTR(l_rumpf, ':'), 0);
+      IF l_dp > 1 THEN
+        l_name := UPPER(TRIM(SUBSTR(l_rumpf, 1, l_dp - 1)));
+        l_wert := TRIM(SUBSTR(l_rumpf, l_dp + 1));
+        IF l_name = 'MEDIUM' THEN
+          l_medium := TRUE;
+          l_zeile  := 'MEDIUM: ' || p_kennung || l_schluss;
+        ELSIF (l_name = 'DATEI' OR SUBSTR(l_name, 1, 6) = 'DATEI_') AND l_wert IS NOT NULL
+              AND INSTR(l_wert, '/') = 0 THEN
+          l_zeile := SUBSTR(l_rumpf, 1, l_dp) || ' ' || p_quelle || '/' || l_wert || l_schluss;
+        END IF;
+      END IF;
+      l_aus := l_aus || l_zeile;
+      EXIT WHEN l_bis = 0;
+      l_pos := l_bis + 1;
+    END LOOP;
+    IF NOT l_medium THEN
+      l_aus := 'MEDIUM: ' || p_kennung || l_nl || l_aus;
+    END IF;
+    DBMS_LOB.CREATETEMPORARY(l_neu, TRUE, DBMS_LOB.SESSION);
+    DBMS_LOB.WRITEAPPEND(l_neu, LENGTH(l_aus), l_aus);
+    IF l_laenge > l_grenze THEN
+      DBMS_LOB.COPY(l_neu, p_text, l_laenge - l_grenze, DBMS_LOB.GETLENGTH(l_neu) + 1, l_grenze + 1);
+    END IF;
+    RETURN l_neu;
+  END fuer_die_kopie;
+
+  FUNCTION text_kopieren(p_tabelle   VARCHAR2,
+                         p_medium_id NUMBER,
+                         p_quelle    VARCHAR2 DEFAULT 'MEDIEN',
+                         p_datei     VARCHAR2 DEFAULT NULL) RETURN VARCHAR2 IS
+    t          mdb_mediatabelle%ROWTYPE := tabelle(p_tabelle);
+    l_kennung  VARCHAR2(4000);
+    l_datei    VARCHAR2(4000);
+    l_von      VARCHAR2(4000);
+    l_ziel     VARCHAR2(4000) := UPPER(TRIM(NVL(p_quelle, 'MEDIEN')));
+    l_name     VARCHAR2(4000);
+    l_text     CLOB;
+    l_neu      CLOB;
+    l_ergebnis VARCHAR2(15);
+  BEGIN
+    lies_textdatei(t, p_medium_id, l_kennung, l_datei, l_von);
+    IF l_datei IS NULL THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_textdatei_falsch,
+        'Das Medium ' || l_kennung || ' hat keine Textdatei - erst mdb_medien.text_anlegen.');
+    END IF;
+    l_name := NVL(TRIM(p_datei), l_datei);
+    IF l_ziel = l_von AND l_name = l_datei THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_angabe_ungueltig,
+        'Die Kopie braucht eine andere Quelle oder einen anderen Dateinamen als ' || l_von || '/' || l_datei || '.');
+    END IF;
+    IF mdb_datei.vorhanden(l_ziel, l_name) = 1 THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_datei_vorhanden,
+        'In der Quelle ' || l_ziel || ' gibt es schon eine Datei ' || SUBSTR(l_name, 1, 255) || '.');
+    END IF;
+    EXECUTE IMMEDIATE 'SELECT text FROM ' || LOWER(t.name) || ' WHERE medium_id = :1' INTO l_text USING p_medium_id;
+    IF l_text IS NULL THEN
+      RAISE_APPLICATION_ERROR(mdb_fehler.c_text_ungueltig, 'Das Medium ' || l_kennung || ' hat keinen Text.');
+    END IF;
+    l_neu := fuer_die_kopie(l_text, l_kennung, l_von);
+    schreibe_datei(l_ziel, l_name, l_neu);
+    BEGIN
+      l_ergebnis := mdb_laden.medium(t.name, l_ziel, l_name, 'J');
+    EXCEPTION
+      WHEN OTHERS THEN
+        loesche_datei(l_ziel, l_name);
+        RAISE;
+    END;
+    RETURN l_name;
+  END text_kopieren;
 
 END mdb_medien;
 /

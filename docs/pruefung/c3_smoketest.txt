@@ -1,0 +1,68 @@
+MediaDB_Studio · C3 SmokeTest – Editor für die Textdatei, ohne Datenbank
+Lauf 25.12.2026 00:57:05 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
+  info    Ablage und Probedateien für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-c3-1147493449919849001
+
+== 1 Die Textdatei als Modell
+  ok      Kopfzeilen: BOM und CRLF überlesen, Namen groß, was nicht passt, übergangen – [Kopf[name=KENNUNG, wert=E01], Kopf[name=TITEL, wert=Rundgang], Kopf[name=DATEI, wert=e01.mp4], Kopf[name=DATEI_OHNE_STIMME, wert=e01_ohne.mp4], Kopf[name=STAND, wert=]]
+  ok      Abschnitte in ihrer Reihenfolge – KURZBESCHREIBUNG, KAPITEL, GESPROCHENER TEXT
+  ok      Kapitel: eine Zeile ohne Zeit setzt das Kapitel davor fort – [Kapitel[zeit=0:00, titel=Vorspann], Kapitel[zeit=0:08, titel=Verbinden mit der Datenbank], Kapitel[zeit=1:02:03, titel=Ende]]
+  ok      geschrieben: feste Form, Kopfzeile ohne Wert bleibt weg – KENNUNG: E01
+TITEL: Rundgang
+DATEI: e01.mp4
+DATEI_OHNE_STIMME: e01_ohne.mp4
+
+== KURZBESCHREIBUNG ==
+Ein Rundgang.
+Zweite Zeile.
+
+== KAPITEL ==
+0:00  Vorspann
+0:08  Verbinden
+      mit der Datenbank
+1:02:03 Ende
+
+== GESPROCHENER TEXT ==
+0:00  Willkommen.
+
+  ok      gelesen und geschrieben bleibt gleich
+  ok      nennt Dateien: ja; ohne die Kopfzeilen DATEI: nein
+  ok      Kapitel als Text: leere Zeilen bleiben weg – 0:00  Anfang
+1:30  Mitte
+  ok      geprüft: gültig – null
+  ok      geprüft: Kopfzeile doppelt – Die Kopfzeile TITEL steht mehrfach da.
+  ok      geprüft: keine Kopfzeile mit Wert – Die Textdatei braucht Kopfzeilen (NAME: Wert), mindestens den Titel.
+  ok      geprüft: Zeit 0:75 – Kapitel „0:75 Unsinn“: Die Zeit schreibt sich 0:42 oder 1:02:03.
+  ok      geprüft: Kapitel ohne Titel – Kapitel 0:10 braucht einen Titel.
+
+== 2 Datenschicht: Textdatei
+  ok      Vorschlag für ein Medium ohne Textdatei: eine lesende Anweisung – [SELECT mdb_medien.text_vorschlag(?, ?) FROM dual [ERKLAERVIDEO, 9001]]
+  ok      Textdatei anlegen: ein Aufruf mit dem Text, COMMIT; der Name kommt zurück – mole.txt · 2 Aufrufe
+  ok      Speichern: der Text geht ganz hinüber, auch ein langer (als CLOB); Ergebnis des Laders – AKTUALISIERT · UNVERAENDERT · 15478 Zeichen
+  ok      danach: Titel aus der Textdatei, Textdatei in MEDIEN, keine Verweise aus ihr – Mole am Abend · MEDIEN · mole.txt · false
+  ok      Kopie nach MEDIEN: ein Aufruf, COMMIT; das Medium hängt an der Kopie, die Dateien tragen ihre Quelle – e01_ctx_rundgang.txt · [BEGIN ? := mdb_medien.text_kopieren(?, ?, NVL(?, 'MEDIEN'), ?); END; [ERKLAERVIDEO, 2, MEDIEN, anders.txt], COMMIT []]
+  ok      lehnt die Datenbank ab: ROLLBACK – java.sql.SQLException: ORA-20922: Kopfzeile ERSTELLT: "bald" ist kein Datum.
+
+== 3 Editor für die Textdatei
+  ok      Quelle nur zum Lesen: Felder gesperrt, Schalter „Kopie nach MEDIEN“ – Kopie nach MEDIEN · false · false · 10 Kopfzeilen · 7 Kapitel · [KURZBESCHREIBUNG, SCHRITTE, GESPROCHENER TEXT]
+  ok      oben steht, wo die Datei liegt und was der Schalter tut – VIDEOS_CTX / e01_ctx_rundgang.txt · die Quelle wird nur gelesen – „Kopie nach MEDIEN“ legt eine bearbeitbare Kopie an und hängt das Medium um
+  ok      Kopie nach MEDIEN: ein Aufruf, COMMIT, Editor zu, Meldung für das Modul – Kopie e01_ctx_rundgang.txt in MEDIEN angelegt – die Textdatei lässt sich jetzt bearbeiten.
+  ok      Quelle zum Schreiben: „Speichern“, Felder frei – nur MEDIUM und KENNUNG liegen fest – Speichern · true · false · false · VIDEOS_CTX/e01_ctx_rundgang.mp4 · false
+  ok      unverändert schließt der Editor ohne Frage – true false
+  ok      Kapitelzeit 1:75: abgelehnt, bevor die Datenbank gefragt wird – Kapitel „1:75  Abspann“: Die Zeit schreibt sich 0:42 oder 1:02:03.
+  ok      geändert: „Schließen“ fragt; ohne Ja bleibt der Editor offen – false true true
+  info    Bild: docs/pruefung/c3_editor.png
+  ok      Rohtext zeigt, was im Formular steht: Titel, Kapitel, neue Kopfzeile, Abschnitt – MEDIUM: VIDEOS_CTX/E01⏎KENNUNG: E01⏎TITEL: Rundgang, neu ges
+  info    Bild: docs/pruefung/c3_rohtext.png
+  ok      im Rohtext ergänzt, zurück im Formular: die Kopfzeile ist da – Mole · 8 Kapitel · Rundgang, neu geschnitten
+  ok      die Datenbank lehnt ab: der Editor bleibt offen und zeigt die Meldung – ORA-20923: Die Datei e01_ctx_rundgang.mp4 der Fassung "Original" gibt es in der Quelle VIDEOS_CTX nicht.
+  ok      Speichern: ein Aufruf mit dem ganzen Text, COMMIT, Editor zu – Textdatei gespeichert, VIDEOS_CTX/E01 neu geladen.
+  ok      ohne Textdatei: der Editor beginnt mit dem Vorschlag aus dem Datensatz – Anlegen · IMG 1 · Hafen · [KURZBESCHREIBUNG]
+  ok      Anlegen: ein Aufruf, COMMIT, Editor zu – Textdatei img_1.txt in MEDIEN angelegt.
+
+== 4 Modul Bibliothek: Textdatei
+  ok      wie der Editor öffnet: ohne Textdatei anlegen; Quelle nur zum Lesen oder unbekannt: nur lesen – ANLEGEN · NUR_LESEN · NUR_LESEN
+  ok      Medium ohne Textdatei: „Textdatei anlegen …“; sein Verweis ist frei – AAA · Textdatei anlegen … · true true true
+  ok      danach: „Textdatei …“ zum Bearbeiten; die Textdatei nennt keine Dateien, der Verweis bleibt frei – Textdatei … · BEARBEITEN · aaa.txt · true true true · Textdatei aaa.txt in MEDIEN angelegt.
+  info    Bild: docs/pruefung/c3_bibliothek.png
+
+34 bestanden, 0 fehlgeschlagen, 4 Hinweise · 4708 ms
