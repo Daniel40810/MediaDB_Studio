@@ -58,6 +58,8 @@ public final class D2Zugang {
 
     private static final String T = "ERKLAERVIDEO";
     private static final String PROGRAMM = "MediaDB_Studio-Wiedergabe";
+    /** Die Anweisung, mit der das Plakat der Folge E01 kommt: ihr Standbild, über die Sitzung (seit D3). */
+    static final String PLAKAT = "SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? [13]";
 
     private D2Zugang() {
     }
@@ -223,12 +225,10 @@ public final class D2Zugang {
             return;
         }
         p.pruefe("der Abspieler bekommt einen Strom, keine Datei: geöffnet mit einer Anweisung auf einem Faden des"
-                + " Betrachters, über eine zweite Verbindung – die Sitzung bleibt frei", a.quelle()
+                + " Betrachters, über eine zweite Verbindung – über die Sitzung kommt nur das Plakat (seit D3)", a.quelle()
                 instanceof Medienquelle.Strom q && q.strom() instanceof Datenbankstrom && q.strom().laenge()
-                == film.length && f.anweisungen().equals(List.of("SELECT zeiger FROM erklaervideo_fassung_v WHERE"
-                + " fassung_id = ? [11]")) && f.faeden().keySet().stream().allMatch(x -> x.startsWith(
-                "mediadbstudio-betrachter-")) && f.offeneProgramme().contains(PROGRAMM), f.anweisungen() + " · "
-                + f.faeden().keySet() + " · " + f.offeneProgramme());
+                == film.length && nurStromUndPlakat(f, 11) && f.offeneProgramme().contains(PROGRAMM), f.anweisungen()
+                + " · " + f.faeden() + " · " + f.offeneProgramme());
         p.pruefe("Meldezeile: woher gelesen wird, ohne Zwischendatei", r.meldung().equals("Wiedergabe über VLC –"
                 + " gelesen wird stückweise über die Datenbank aus VIDEOS_CTX, ohne Zwischendatei."), r.meldung());
         Datenbankstrom strom = (Datenbankstrom) ((Medienquelle.Strom) a.quelle()).strom();
@@ -402,11 +402,10 @@ public final class D2Zugang {
                         l.stelleNachSprung()));
         p.pruefe("und bis zum Ende gespielt", "ENDE".equals(l.amEnde()), l.amEnde());
         p.pruefe("gelesen wurde stückweise über die zweite Verbindung: eine Anweisung auf einem Faden des Betrachters,"
-                + " Stücke aus dem BFILE, die Sitzung blieb frei", f.anweisungen().equals(List.of("SELECT zeiger FROM"
-                + " erklaervideo_fassung_v WHERE fassung_id = ? [11]")) && l.holungen() >= 2 && l.bytes() >= film.length
-                && String.valueOf(l.faden()).startsWith("mediadbstudio-betrachter-") && f.faeden().keySet().stream()
-                .noneMatch(x -> x.startsWith("mediadbstudio-db-")), l.holungen() + " Stücke · " + l.bytes() + " Byte · "
-                + l.spruenge() + " Sprünge · " + f.faeden().keySet());
+                + " Stücke aus dem BFILE; über die Sitzung kam nur das Plakat", nurStromUndPlakat(f, 11)
+                && l.holungen() >= 2 && l.bytes() >= film.length && String.valueOf(l.faden()).startsWith(
+                "mediadbstudio-betrachter-"), l.holungen() + " Stücke · " + l.bytes() + " Byte · " + l.spruenge()
+                + " Sprünge · " + f.faeden());
         D2Ansicht.warte(() -> Vlc.offen() == 0 && !f.offeneProgramme().contains(PROGRAMM), 5000);
         p.pruefe("nach dem Schließen: kein Abspieler mehr offen, die Datei auf dem Server zu, die zweite Verbindung zu",
                 Vlc.offen() == 0 && f.bfileGeschlossen() == zu + 1 && !f.offeneProgramme().contains(PROGRAMM), Vlc.offen()
@@ -418,9 +417,10 @@ public final class D2Zugang {
                 && "TON".equals(t.ansicht()) && Math.abs(t.dauerMs() - 3_000) <= 80 && t.zeitNachSpielen() >= 800
                 && t.bild() == null && t.pauseSteht(), t == null ? "kein Lauf" : t.ansicht() + " · " + t.dauerMs()
                 + " ms · Zeit " + t.zeitNachSpielen() + " ms");
-        p.pruefe("und bis zum Ende gespielt – eine Anweisung, eingelagert", t != null && "ENDE".equals(t.amEnde())
-                && f.anweisungen().equals(List.of("SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? [" + tonId
-                        + "]")), t == null ? "" : t.amEnde() + " · " + f.anweisungen());
+        p.pruefe("und bis zum Ende gespielt – eine Anweisung für den Strom, eingelagert (und eine für das Plakat)",
+                t != null && "ENDE".equals(t.amEnde()) && new java.util.TreeSet<>(f.anweisungen()).equals(
+                        new java.util.TreeSet<>(List.of("SELECT inhalt FROM erklaervideo_fassung WHERE fassung_id = ? ["
+                                + tonId + "]", PLAKAT))), t == null ? "" : t.amEnde() + " · " + f.anweisungen());
         D2Ansicht.warte(() -> Vlc.offen() == 0, 5000);
         f.inhalt(11, null);
     }
@@ -550,6 +550,18 @@ public final class D2Zugang {
                 fenster[0].dispose();
             });
         }
+    }
+
+    /**
+     * Genau zwei Anweisungen: der Zeiger für den Strom auf einem Faden des Betrachters, das Plakat auf dem Faden der
+     * Sitzung.
+     */
+    static boolean nurStromUndPlakat(D1Zugang.Stellvertreter f, long fassung) {
+        java.util.Map<String, Integer> faeden = f.faeden();
+        return new java.util.TreeSet<>(f.anweisungen()).equals(new java.util.TreeSet<>(List.of("SELECT zeiger FROM"
+                + " erklaervideo_fassung_v WHERE fassung_id = ? [" + fassung + "]", PLAKAT))) && faeden.size() == 2
+                && faeden.entrySet().stream().allMatch(e -> e.getValue() == 1 && (e.getKey().startsWith(
+                "mediadbstudio-betrachter-") || e.getKey().startsWith("mediadbstudio-db-")));
     }
 
     // ================================================================ Hilfen

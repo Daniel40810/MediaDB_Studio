@@ -51,6 +51,8 @@ public final class Reiter extends JPanel {
     private boolean beschaeftigt;
     private boolean still;
     private JComponent ansicht;
+    private transient java.awt.image.BufferedImage plakat;
+    private long plakatVon = -1;
 
     private final JLabel titel = new JLabel(" ");
     private final JLabel zeile = new JLabel(" ");
@@ -340,6 +342,17 @@ public final class Reiter extends JPanel {
 
     public DokumentAnsicht dokument() {
         return ansicht instanceof DokumentAnsicht d ? d : null;
+    }
+
+    /** Merkt das Plakat des Mediums mit der Fassung, aus der es stammt – ein Wechsel der Fassung holt es nicht neu. */
+    void setzePlakat(long fassungId, java.awt.image.BufferedImage bild) {
+        plakatVon = fassungId;
+        plakat = bild;
+    }
+
+    /** Das gemerkte Plakat, wenn es aus dieser Fassung stammt; sonst {@code null}. */
+    java.awt.image.BufferedImage plakat(long fassungId) {
+        return plakatVon == fassungId ? plakat : null;
     }
 
     /** Film oder Ton, wenn der Reiter gerade einen zeigt; sonst {@code null}. */

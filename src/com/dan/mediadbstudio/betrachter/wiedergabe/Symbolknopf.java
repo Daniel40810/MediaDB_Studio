@@ -34,11 +34,18 @@ public final class Symbolknopf extends JComponent {
 
     /** Was auf dem Knopf zu sehen ist. */
     public enum Symbol {
-        SPIELEN, PAUSE, STOPP, ZURUECK, VOR, KAPITEL_ZURUECK, KAPITEL_VOR, LAUT, STUMM, VOLLBILD, VOLLBILD_AUS
+        SPIELEN, PAUSE, STOPP, ZURUECK, VOR, KAPITEL_ZURUECK, KAPITEL_VOR, LAUT, STUMM, VOLLBILD, VOLLBILD_AUS,
+        /** Die Untertitelzeile: ein Rahmen mit zwei Zeilen. */
+        UNTERTITEL,
+        /** Die Listen der Sprungmarken. */
+        LISTE,
+        /** Das Standbild: eine Kamera. */
+        KAMERA
     }
 
     private Symbol symbol;
     private boolean betont;
+    private boolean an;
     private boolean drueber;
     private boolean gedrueckt;
     private boolean scharf;
@@ -117,6 +124,18 @@ public final class Symbolknopf extends JComponent {
         }
     }
 
+    /** Zeigt einen Schalter als eingeschaltet: Rand und Symbol in der Farbe des Themas. */
+    public void setzeAn(boolean ja) {
+        if (an != ja) {
+            an = ja;
+            repaint();
+        }
+    }
+
+    public boolean an() {
+        return an;
+    }
+
     /** Hebt den Knopf hervor (Wiedergabe). */
     public void betonen(boolean ja) {
         betont = ja;
@@ -190,9 +209,10 @@ public final class Symbolknopf extends JComponent {
             g2.setColor(new Color(255, 255, 255, an ? (int) Math.round(16 + 22 * drueberP) : 8));
             g2.fill(glanz);
             g2.setStroke(new BasicStroke(1.2f));
-            g2.setColor(Look.alpha(Look.rand(), an ? (betont ? 200 : 140) : 60));
+            g2.setColor(this.an && an ? haupt : Look.alpha(Look.rand(), an ? (betont ? 200 : 140) : 60));
             g2.draw(form);
-            male(g2, x + d / 2.0, y + d / 2.0, d * 0.40, an ? Look.text() : Look.alpha(Look.leise(), 110));
+            male(g2, x + d / 2.0, y + d / 2.0, d * 0.40, !an ? Look.alpha(Look.leise(), 110) : this.an
+                    ? misch(Look.text(), haupt, 0.55) : Look.text());
         } finally {
             g2.dispose();
         }
@@ -286,6 +306,36 @@ public final class Symbolknopf extends JComponent {
                         g2.draw(new Line2D.Double(ex, ey, ex, ey + ry * l));
                     }
                 }
+                break;
+            }
+            case UNTERTITEL: {
+                double b = s * 1.75;
+                double h = s * 1.3;
+                g2.setStroke(new BasicStroke((float) Math.max(1.3, s * 0.15), BasicStroke.CAP_ROUND,
+                        BasicStroke.JOIN_ROUND));
+                g2.draw(new RoundRectangle2D.Double(cx - b / 2, cy - h / 2, b, h, s * 0.4, s * 0.4));
+                g2.draw(new Line2D.Double(cx - b * 0.28, cy - h * 0.02, cx + b * 0.28, cy - h * 0.02));
+                g2.draw(new Line2D.Double(cx - b * 0.16, cy + h * 0.24, cx + b * 0.16, cy + h * 0.24));
+                break;
+            }
+            case LISTE: {
+                double b = s * 1.5;
+                for (int i = -1; i <= 1; i++) {
+                    double yy = cy + i * s * 0.6;
+                    g2.fill(new Ellipse2D.Double(cx - b / 2, yy - s * 0.11, s * 0.22, s * 0.22));
+                    g2.fill(new RoundRectangle2D.Double(cx - b / 2 + s * 0.42, yy - s * 0.09, b - s * 0.42, s * 0.18, 3,
+                            3));
+                }
+                break;
+            }
+            case KAMERA: {
+                double b = s * 1.8;
+                double h = s * 1.2;
+                g2.setStroke(new BasicStroke((float) Math.max(1.3, s * 0.15), BasicStroke.CAP_ROUND,
+                        BasicStroke.JOIN_ROUND));
+                g2.draw(new RoundRectangle2D.Double(cx - b / 2, cy - h / 2 + s * 0.12, b, h, s * 0.35, s * 0.35));
+                g2.fill(new RoundRectangle2D.Double(cx - s * 0.38, cy - h / 2 - s * 0.16, s * 0.76, s * 0.34, 2, 2));
+                g2.draw(new Ellipse2D.Double(cx - s * 0.34, cy - s * 0.22, s * 0.68, s * 0.68));
                 break;
             }
             default:

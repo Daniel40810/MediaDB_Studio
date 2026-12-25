@@ -5,6 +5,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -177,6 +178,10 @@ public final class Probeabspieler implements Abspieler {
     @Override
     public void spielen() {
         befehle.add("spielen");
+        spielenOhneEintrag();
+    }
+
+    private void spielenOhneEintrag() {
         Zustand z = zustand;
         if (z == Zustand.LEER || z == Zustand.FEHLER) {
             return;
@@ -204,6 +209,23 @@ public final class Probeabspieler implements Abspieler {
     public void pause() {
         befehle.add("pause");
         if (zustand == Zustand.SPIELT) {
+            setze(Zustand.PAUSE);
+        }
+    }
+
+    @Override
+    public void zeigeStelle() {
+        befehle.add("zeigeStelle");
+        Zustand z = zustand;
+        if (z == Zustand.LEER || z == Zustand.FEHLER || z == Zustand.SPIELT) {
+            return;
+        }
+        long steht = zeit;
+        befehle.add("  spielen");
+        spielenOhneEintrag();
+        if (zustand == Zustand.SPIELT) {
+            zeit = steht;
+            befehle.add("  pause");
             setze(Zustand.PAUSE);
         }
     }
@@ -303,6 +325,19 @@ public final class Probeabspieler implements Abspieler {
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, Math.max(12, ziel.height / 9)));
         String t = "Probebild bei " + Transportleiste.zeittext(zeit);
         g.drawString(t, ziel.x + (ziel.width - g.getFontMetrics().stringWidth(t)) / 2, ziel.y + ziel.height / 2);
+    }
+
+    @Override
+    public BufferedImage standbild() {
+        Dimension d = bildgroesse();
+        if (d == null) {
+            return null;
+        }
+        BufferedImage b = new BufferedImage(d.width, d.height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = b.createGraphics();
+        male(g, new Rectangle(0, 0, d.width, d.height));
+        g.dispose();
+        return b;
     }
 
     @Override

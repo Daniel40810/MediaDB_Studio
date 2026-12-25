@@ -1,5 +1,5 @@
 MediaDB_Studio · D2 Check – Wiedergabe gegen PDBORCL
-Lauf 25.12.2026 03:06:32 · Java 21.0.8 · MediaDB_Studio 0.7.0 (Stufe D2)
+Lauf 25.12.2026 03:53:42 · Java 21.0.8 · MediaDB_Studio 0.8.0 (Stufe D3)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema und VLC
@@ -11,23 +11,23 @@ Lauf 25.12.2026 03:06:32 · Java 21.0.8 · MediaDB_Studio 0.7.0 (Stufe D2)
 == 2 Lesen in Stücken: BLOB und BFILE
   info    Probefilm: AVI mit 100 JPEG-Bildern, 640 × 360, 25 Bilder je Sekunde, 1,3 MB; Probeton: WAV, 3 Sekunden, 258,4 KB – hier erzeugt.
   ok      angelegt: ein Film mit zwei Fassungen (BLOB, BFILE), ein Ton (BLOB), ein Verweis – BLOB/BFILE · FILM FILM · BLOB · TON
-  ok      BLOB: der Strom öffnet auf einer zweiten Verbindung und liest an jeder Stelle – Anfang, Mitte, die letzten 100 Byte, dahinter nichts – geöffnet in 54 ms · 2 Stücke · 1 Sprünge
+  ok      BLOB: der Strom öffnet auf einer zweiten Verbindung und liest an jeder Stelle – Anfang, Mitte, die letzten 100 Byte, dahinter nichts – geöffnet in 52 ms · 2 Stücke · 1 Sprünge
   ok      BLOB von vorn bis hinten in Stücken von 1 MB: SHA-256 wie im Katalog – 1,3 MB in 4 ms, 2 Stücke
   ok      geschlossen
-  ok      BFILE: die Datei aus dem Ordner der Quelle kommt stückweise über die Datenbank, auch mitten heraus; SHA-256 wie im Katalog – 1,3 MB in 7 ms, 2 Stücke
+  ok      BFILE: die Datei aus dem Ordner der Quelle kommt stückweise über die Datenbank, auch mitten heraus; SHA-256 wie im Katalog – 1,3 MB in 5 ms, 2 Stücke
   ok      24-mal geöffnet, gelesen und geschlossen: Verbindung und Datei werden jedes Mal frei – 24 von 24
   ok      die Datei fehlt: Die Datenbank meldet ORA-22288 schon beim Öffnen des Stroms – ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich
 
 == 3 Wiedergabe im Modul Betrachter
   info    Bild: docs/pruefung/d2_check_film.png
   ok      der Probefilm aus dem BLOB: VLC spielt ihn – Dauer 4 Sekunden, Bild 640 × 360 – FILM · 4000 ms · java.awt.Dimension[width=640,height=360] · Wiedergabe über VLC – gelesen wird stückweise aus der Datenbank, ohne Zwischendatei.
-  ok      VLC liefert die Bilder, das Studio malt sie – 37 Bilder, 24,6 je Sekunde · 37-mal gemalt · Zeit 1503 ms
-  ok      was zu sehen ist, ist das Bild der Stelle: Das Feld im Probefilm zeigt dieselbe Stelle wie die Uhr – im Bild 0,37 · nach der Uhr 0,38
+  ok      VLC liefert die Bilder, das Studio malt sie – 38 Bilder, 25,3 je Sekunde · 38-mal gemalt · Zeit 1532 ms
+  ok      was zu sehen ist, ist das Bild der Stelle: Das Feld im Probefilm zeigt dieselbe Stelle wie die Uhr – im Bild 0,38 · nach der Uhr 0,38
   ok      in der Pause steht die Zeit; ein Sprung in der Pause holt das Bild der neuen Stelle – Zeit 3000 ms · im Bild 0,76
   ok      bis zum Ende gespielt; gelesen wurde in Stücken über die zweite Verbindung, auf einem Faden des Betrachters – ENDE · 6 Stücke · 3,6 MB · 3 Sprünge
   ok      derselbe Film als Verweis: über die Datenbank aus MEDIEN, mit Bild und bis zum Ende – Wiedergabe über VLC – gelesen wird stückweise über die Datenbank aus MEDIEN, ohne Zwischendatei. · 37 Bilder · ENDE
   info    Bild: docs/pruefung/d2_check_ton.png
-  ok      der Probeton aus dem BLOB: Dauer 3 Sekunden, die Zeit läuft, kein Bild, bis zum Ende – TON · 3000 ms · Zeit 1511 ms · ENDE
+  ok      der Probeton aus dem BLOB: Dauer 3 Sekunden, die Zeit läuft, kein Bild, bis zum Ende – TON · 3000 ms · Zeit 1521 ms · ENDE
   ok      die Datei fehlt: statt der Wiedergabe eine Karte mit der Meldung der Datenbank – KARTE FEHLER · Film | Der Inhalt lässt sich nicht holen | ORA-22288: Datei- oder LOB-Vorgang FILEOPEN nicht erfolgreich | Verweis: MEDIEN / d2check_weg.avi | Bei einem Verweis liest der Datenbankdienst die Datei: Sie muss im Ordner der Quelle liegen und für ihn lesbar sein.
 
 == 4 Die Probedaten: Folge E01 in 1920 × 1080
@@ -45,4 +45,4 @@ Lauf 25.12.2026 03:06:32 · Java 21.0.8 · MediaDB_Studio 0.7.0 (Stufe D2)
   ok      keine offene Transaktion in der Studio-Sitzung – der Betrachter liest nur
   info    V$SESSION ist für MEDIADB nicht lesbar – ob eine zweite Verbindung offen blieb, ist hier nicht geprüft (ORA-00942: Tabelle oder View nicht vorhanden).
 
-27 bestanden, 0 fehlgeschlagen, 7 Hinweise · 24410 ms
+27 bestanden, 0 fehlgeschlagen, 7 Hinweise · 25209 ms

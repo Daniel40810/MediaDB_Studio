@@ -3,6 +3,7 @@ package com.dan.mediadbstudio.betrachter.wiedergabe;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 
 /**
  * Spielt einen Film oder einen Ton ab (Stufe D2, Entscheidung 13): die Schnittstelle zwischen der Ansicht und dem,
@@ -76,6 +77,13 @@ public interface Abspieler {
 
     void pause();
 
+    /**
+     * Zeigt das Bild der Stelle, an der der Abspieler steht, ohne weiterzuspielen (Entscheidung 11 zu Stufe D, der
+     * Wechsel der Fassung aus der Pause): Er startet, hält an, sobald das Bild dieser Stelle da ist, und steht dann
+     * wieder genau dort. Bei Ton hält er an, sobald die Stelle erreicht ist.
+     */
+    void zeigeStelle();
+
     /** Hält an und stellt die Zeit an den Anfang. */
     void stopp();
 
@@ -112,6 +120,12 @@ public interface Abspieler {
 
     /** Malt das aktuelle Bild in das Rechteck; ohne Bild geschieht nichts. */
     void male(Graphics2D g, Rectangle ziel);
+
+    /**
+     * Eine Kopie des Bildes, das gerade zu sehen ist, in seiner eigenen Größe (Entscheidung 12 zu Stufe D);
+     * {@code null}, wenn es keines gibt.
+     */
+    BufferedImage standbild();
 
     /** Gibt alles frei; danach ist der Abspieler nicht mehr zu gebrauchen. */
     void schliessen();

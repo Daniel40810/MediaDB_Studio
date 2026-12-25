@@ -19,11 +19,14 @@ import com.dan.mediadbstudio.betrachter.wiedergabe.Abspieler;
 import com.dan.mediadbstudio.betrachter.wiedergabe.Datenstrom;
 import com.dan.mediadbstudio.betrachter.wiedergabe.FilmAnsicht;
 import com.dan.mediadbstudio.betrachter.wiedergabe.Medienquelle;
+import com.dan.mediadbstudio.betrachter.wiedergabe.Sprungmarke;
 import com.dan.mediadbstudio.betrachter.wiedergabe.Stromzugang;
+import com.dan.mediadbstudio.betrachter.wiedergabe.Transportleiste;
 import com.dan.mediadbstudio.betrachter.wiedergabe.Vlc;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Fassung;
 import com.dan.mediadbstudio.bibliothek.BibliothekDienst.Medium;
+import com.dan.mediadbstudio.bibliothek.BibliothekModul;
 import com.dan.mediadbstudio.bibliothek.MedienDienst;
 import com.dan.mediadbstudio.dock.ReiterUI;
 import com.dan.mediadbstudio.modul.Modul;
@@ -31,8 +34,10 @@ import com.dan.mediadbstudio.modul.Modulkatalog;
 import com.dan.mediadbstudio.oberflaeche.Dateiwahl;
 import com.dan.mediadbstudio.oberflaeche.Look;
 import com.dan.mediadbstudio.protokoll.Protokoll;
+import com.dan.mediadbstudio.tabellen.TabellenDienst;
 import com.dan.mediadbstudio.tabellen.TabellenDienst.Mediatabelle;
 import com.dan.mediadbstudio.verbindung.Sitzung;
+import com.dan.steuerhaus.thema.Faerber;
 import java.awt.CardLayout;
 import java.awt.Desktop;
 import java.awt.Graphics;
@@ -40,6 +45,7 @@ import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -55,18 +61,24 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.AbstractAction;
+import javax.imageio.ImageIO;
 import javax.swing.JComponent;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
 /**
- * Das Modul Betrachter, Teilstufen D1 und D2 (Entscheidungen 1, 2, 4 bis 9 zu Stufe D): je geöffnetem Medium ein
+ * Das Modul Betrachter, Teilstufen D1 bis D3 (Entscheidungen 1, 2, 4 bis 12 zu Stufe D): je geöffnetem Medium ein
  * Reiter, der eine seiner Fassungen zeigt – aus allen drei Speicherarten. Bilder und Dokumente stellt der Betrachter
  * selbst dar; Film und Ton spielt er über VLC ab (seit D2); für alles andere zeigt er eine Karte mit „Extern öffnen“
- * und „Speichern unter …“ – ebenso für Film und Ton, wenn VLC fehlt.
+ * und „Speichern unter …“ – ebenso für Film und Ton, wenn VLC fehlt. Seit D3 bekommt die Wiedergabe die
+ * Sprungmarken des Mediums und ein Plakat, behält beim Wechsel der Fassung Zeit und Zustand und gibt das laufende
+ * Bild als Standbild her.
  *
- * <p>Der Betrachter liest nur. Eingelagerte und verwiesene Bilder und Dokumente kommen über die Sitzung (auf ihrem
+ * <p>Der Betrachter liest nur – mit einer Ausnahme: Ein Standbild lagert er auf Wunsch als neue Fassung ein, über
+ * die Sitzung und {@code MDB_MEDIEN} wie die Bibliothek. Eingelagerte und verwiesene Bilder und Dokumente kommen über die Sitzung (auf ihrem
  * Faden), Adressen ruft das Studio selbst ab; gelesen und dekodiert wird auf eigenen Fäden, gezeigt auf dem EDT. Film
  * und Ton liest der Abspieler stückweise über eine zweite Verbindung je Reiter (den {@link Stromzugang} hängt das
  * Hauptfenster an); eine Adresse ruft VLC selbst ab. Trennt die Sitzung, schließen alle Reiter.</p>
@@ -97,6 +109,7 @@ public final class BetrachterModul implements Modul {
     private transient Supplier<Abspieler> abspielerquelle = Vlc::neu;
     private transient Supplier<String> ohneAbspieler = () -> Vlc.stand().hinweis();
     private transient Stromzugang stromzugang;
+    private transient JPopupMenu standbildMenue;
     /** Was gerade geholt, gelesen oder geschrieben wird; geändert auf dem EDT, lesbar von jedem Faden. */
     private final AtomicInteger unterwegs = new AtomicInteger();
     private volatile String rechenfaden;
@@ -200,6 +213,10 @@ public final class BetrachterModul implements Modul {
             if (r.zeigt(tabelle.name(), m.id())) {
                 leiste.setSelectedComponent(r);
                 boolean anders = r.setzeMedium(m);
+                if (r.film() != null) {
+                    // die Marken können sich geändert haben, auch wenn die Fassung dieselbe ist
+                    r.film().setzeSprungmarken(sprungmarken(m));
+                }
                 if (fassung != null && (r.fassung() == null || r.fassung().id() != fassung.id())) {
                     r.waehle(fassung);
                     anders = true;
@@ -332,6 +349,8 @@ public final class BetrachterModul implements Modul {
 
     /** Holt die Fassung des Reiters und zeigt sie – oder die Karte, die sagt, warum nicht. */
     private void laden(Reiter r) {
+        // läuft gerade eine Wiedergabe, gehen Stelle, Zustand und Tempo auf die nächste über (Entscheidung 11)
+        FilmAnsicht.Uebernahme u = uebernahme(r.film());
         int lauf = r.neuerLauf();
         Fassung f = r.fassung();
         r.melde(null);
@@ -345,7 +364,7 @@ public final class BetrachterModul implements Modul {
         Darstellung d = Inhaltsdienst.darstellung(f);
         r.setzeDarstellung(d);
         if (d == Darstellung.FILM || d == Darstellung.TON) {
-            spielen(r, lauf, f, d);
+            spielen(r, lauf, f, d, u);
             return;
         }
         if (d == Darstellung.SONSTIGES) {
@@ -400,7 +419,7 @@ public final class BetrachterModul implements Modul {
      * Bereitet die Wiedergabe vor: einen Abspieler holen und, für eingelagert und verwiesen, den Strom aus der
      * Datenbank öffnen – auf einem Rechenfaden, denn beides kann dauern. Gespielt wird erst auf Wunsch.
      */
-    private void spielen(Reiter r, int lauf, Fassung f, Darstellung d) {
+    private void spielen(Reiter r, int lauf, Fassung f, Darstellung d, FilmAnsicht.Uebernahme u) {
         boolean adresse = "URL".equals(f.speicherart());
         Sitzung s = sitzung;
         Stromzugang zugang = stromzugang;
@@ -432,7 +451,7 @@ public final class BetrachterModul implements Modul {
                     q = new Medienquelle.Strom(strom, Inhaltsdienst.name(f));
                 }
                 Abspieler fertig = a;
-                SwingUtilities.invokeLater(() -> zeigeFilm(r, lauf, f, d, fertig, q));
+                SwingUtilities.invokeLater(() -> zeigeFilm(r, lauf, f, d, fertig, q, u));
             } catch (Exception | LinkageError x) {
                 if (a != null) {
                     a.schliessen();
@@ -446,9 +465,10 @@ public final class BetrachterModul implements Modul {
     }
 
     /** Abspieler und Quelle stehen (auf dem EDT): die Ansicht zeigen und laden – noch ohne zu spielen. */
-    private void zeigeFilm(Reiter r, int lauf, Fassung f, Darstellung d, Abspieler a, Medienquelle q) {
-        unterwegs.decrementAndGet();
+    private void zeigeFilm(Reiter r, int lauf, Fassung f, Darstellung d, Abspieler a, Medienquelle q,
+            FilmAnsicht.Uebernahme u) {
         if (r.lauf() != lauf || !offen.contains(r)) {
+            unterwegs.decrementAndGet();
             // inzwischen überholt: freigeben, nicht auf dem EDT
             rechner.submit(() -> {
                 a.schliessen();
@@ -461,11 +481,284 @@ public final class BetrachterModul implements Modul {
         FilmAnsicht v = new FilmAnsicht(a, d == Darstellung.TON, r.titel(), Inhaltsdienst.name(f)
                 + (f.bytes() == null ? "" : " · " + MedienDienst.groesse(f.bytes())));
         v.beiMeldung(r::melde);
+        v.setzeSprungmarken(sprungmarken(r.medium()));
+        v.beiStandbild(() -> standbildFragen(r));
         r.zeige(v);
-        v.lade(q);
-        r.melde(q instanceof Medienquelle.Adresse ? "Wiedergabe über VLC – die Adresse ruft VLC selbst ab."
-                : "Wiedergabe über VLC – gelesen wird stückweise " + herkunft(f) + ", ohne Zwischendatei.");
+        plakat(r, v);
+        v.lade(q, u);
+        r.melde((u == null ? "Wiedergabe über VLC" : "Fassung gewechselt bei " + Transportleiste.zeittext(u.zeitMs()))
+                + (q instanceof Medienquelle.Adresse ? " – die Adresse ruft VLC selbst ab." : " – gelesen wird stückweise "
+                + herkunft(f) + ", ohne Zwischendatei."));
+        // erst jetzt: Das Holen des Plakats ist schon unterwegs
+        unterwegs.decrementAndGet();
         SwingUtilities.invokeLater(() -> v.flaeche().requestFocusInWindow());
+    }
+
+    /** Was von einer laufenden Wiedergabe auf die nächste übergeht; {@code null}, wenn nichts läuft oder steht. */
+    private static FilmAnsicht.Uebernahme uebernahme(FilmAnsicht alt) {
+        if (alt == null || alt.geschlossen()) {
+            return null;
+        }
+        Abspieler.Zustand z = alt.abspieler().zustand();
+        boolean spielt = z == Abspieler.Zustand.SPIELT || z == Abspieler.Zustand.LAEDT;
+        return spielt || z == Abspieler.Zustand.PAUSE ? new FilmAnsicht.Uebernahme(alt.abspieler().zeitMs(), spielt,
+                alt.abspieler().tempo()) : null;
+    }
+
+    /** Die Marken eines Mediums, wie die Wiedergabe sie braucht. */
+    static List<Sprungmarke> sprungmarken(Medium m) {
+        List<Sprungmarke> l = new ArrayList<>();
+        for (BibliothekDienst.Marke x : m.marken()) {
+            l.add(new Sprungmarke("KAPITEL".equals(x.art()), x.abMs(), x.text() == null ? "" : x.text()));
+        }
+        return l;
+    }
+
+    /**
+     * Gibt der Wiedergabe ihr Plakat (Entscheidung 11): die Fassung, die auch die Bibliothek als Vorschaubild
+     * nimmt – die erste, die ein Bild ist, eingelagert oder verwiesen. Geholt wird sie über die Sitzung, einmal je
+     * Reiter; ohne solche Fassung bleibt die Fläche schwarz.
+     */
+    private void plakat(Reiter r, FilmAnsicht v) {
+        Fassung pf = BibliothekModul.vorschauFassung(r.medium());
+        Sitzung s = sitzung;
+        if (pf == null) {
+            return;
+        }
+        BufferedImage da = r.plakat(pf.id());
+        if (da != null) {
+            v.setzePlakat(da);
+            return;
+        }
+        if (s == null || s.geschlossen()) {
+            return;
+        }
+        String tabelle = r.tabelle().name();
+        unterwegs.incrementAndGet();
+        s.auftrag("Betrachter: Plakat zu " + r.medium().kennung() + " holen", a -> Inhaltsdienst.lesen(a, tabelle, pf,
+                BibliothekModul.VORSCHAU_BIS, null), i -> {
+                    if (i == null || i.daten() == null || !offen.contains(r)) {
+                        unterwegs.decrementAndGet();
+                        return;
+                    }
+                    rechner.submit(() -> {
+                        BufferedImage bild = null;
+                        try {
+                            Bildleser.Ergebnis e = Bildleser.lesen(i.daten(), Inhaltsdienst.name(pf));
+                            bild = e.daten() == null ? null : e.daten().erstes().anzeige();
+                        } catch (RuntimeException | OutOfMemoryError x) {
+                            Protokoll.warnung("Betrachter: Plakat „" + pf.bezeichnung() + "“ nicht lesbar: "
+                                    + Protokoll.kurz(x));
+                        }
+                        BufferedImage fertig = bild;
+                        SwingUtilities.invokeLater(() -> {
+                            unterwegs.decrementAndGet();
+                            if (fertig != null && offen.contains(r)) {
+                                r.setzePlakat(pf.id(), fertig);
+                                // die Ansicht kann inzwischen eine andere sein: Das Plakat gehört dem Medium
+                                if (r.film() != null) {
+                                    r.film().setzePlakat(fertig);
+                                }
+                            }
+                        });
+                    });
+                }, x -> {
+                    unterwegs.decrementAndGet();
+                    Protokoll.warnung("Betrachter: Plakat „" + pf.bezeichnung() + "“ nicht geholt: " + Protokoll.kurz(x));
+                });
+    }
+
+    // ------------------------------------------------------------------ Standbild (D3)
+
+    /** Ein Bild aus der Wiedergabe mit der Stelle, an der es stand. */
+    private record Aufnahme(BufferedImage bild, long zeitMs) {
+    }
+
+    private Aufnahme aufnahme(Reiter r) {
+        FilmAnsicht v = r.film();
+        BufferedImage b = v == null ? null : v.standbild();
+        if (b == null) {
+            r.melde("Für ein Standbild muss ein Bild zu sehen sein – erst die Wiedergabe starten.", true);
+            return null;
+        }
+        return new Aufnahme(b, v.abspieler().zeitMs());
+    }
+
+    /** Der Knopf „Standbild“: fragt am Knopf, wohin mit dem Bild. Aufgenommen wird beim Druck, nicht bei der Wahl. */
+    private void standbildFragen(Reiter r) {
+        FilmAnsicht v = r.film();
+        if (v == null || r.beschaeftigt()) {
+            return;
+        }
+        Aufnahme a = aufnahme(r);
+        if (a == null) {
+            return;
+        }
+        v.setzeVollbild(false);
+        JPopupMenu m = new JPopupMenu();
+        JMenuItem png = new JMenuItem("Als PNG speichern …");
+        png.addActionListener(e -> standbildSpeichern(r, a));
+        JMenuItem fassung = new JMenuItem("Als neue Fassung einlagern");
+        fassung.addActionListener(e -> standbildEinlagern(r, a));
+        m.add(png);
+        m.add(fassung);
+        Faerber.faerbe(m);
+        standbildMenue = m;
+        JComponent anker = v.leiste();
+        m.show(anker, Math.max(0, anker.getWidth() - m.getPreferredSize().width - 60), -m.getPreferredSize().height - 4);
+    }
+
+    /** Das Menü des Standbilds, solange es offen ist (für Prüfklassen). */
+    JPopupMenu standbildMenue() {
+        return standbildMenue != null && standbildMenue.isVisible() ? standbildMenue : null;
+    }
+
+    /** Speichert das laufende Bild des Reiters als PNG; fragt nach dem Ziel. */
+    void standbildSpeichern(Reiter r) {
+        Aufnahme a = aufnahme(r);
+        if (a != null) {
+            standbildSpeichern(r, a);
+        }
+    }
+
+    /** Lagert das laufende Bild des Reiters als neue Fassung ein. */
+    void standbildEinlagern(Reiter r) {
+        Aufnahme a = aufnahme(r);
+        if (a != null) {
+            standbildEinlagern(r, a);
+        }
+    }
+
+    /** Der Dateiname eines Standbilds: Kennung und Stelle, z. B. {@code VIDEOS_CTX_E01_0-43.png}. */
+    static String standbildName(Medium m, long zeitMs) {
+        return Inhaltsdienst.dateiname(m.kennung().replace('/', '_').replace('\\', '_') + "_"
+                + Transportleiste.zeittext(zeitMs).replace(':', '-') + ".png");
+    }
+
+    /** Eine Bezeichnung, die das Medium noch nicht hat: „Standbild 0:43“, sonst mit „(2)“, „(3)“ … */
+    static String standbildBezeichnung(Medium m, long zeitMs) {
+        String basis = "Standbild " + Transportleiste.zeittext(zeitMs);
+        String name = basis;
+        for (int n = 2; n < 1000; n++) {
+            String probe = name;
+            if (m.fassungen().stream().noneMatch(f -> probe.equalsIgnoreCase(f.bezeichnung()))) {
+                break;
+            }
+            name = basis + " (" + n + ")";
+        }
+        return name;
+    }
+
+    private void standbildSpeichern(Reiter r, Aufnahme a) {
+        File ziel = Dateiwahl.speichern(mitte, "Standbild speichern unter", "betrachter.standbild", standbildName(
+                r.medium(), a.zeitMs()), Dateiwahl.PNG);
+        if (ziel == null) {
+            return;
+        }
+        unterwegs.incrementAndGet();
+        rechner.submit(() -> {
+            String fehler = null;
+            try {
+                schreibePng(a.bild(), ziel);
+            } catch (IOException | RuntimeException x) {
+                fehler = "Das Standbild lässt sich nicht nach " + ziel.getName() + " schreiben: " + x.getMessage();
+                Protokoll.fehler("Betrachter: Standbild nicht geschrieben", x);
+            }
+            String f = fehler;
+            SwingUtilities.invokeLater(() -> {
+                unterwegs.decrementAndGet();
+                if (f != null) {
+                    r.melde(f, true);
+                } else {
+                    Protokoll.ok("Betrachter: Standbild " + ziel.getAbsolutePath() + " geschrieben");
+                    r.melde("Standbild bei " + Transportleiste.zeittext(a.zeitMs()) + " gespeichert: "
+                            + ziel.getAbsolutePath() + " · " + a.bild().getWidth() + " × " + a.bild().getHeight() + " · "
+                            + MedienDienst.groesse(ziel.length()));
+                }
+            });
+        });
+    }
+
+    /** Schreibt ein PNG erst als {@code name.teil} und gibt ihm am Ende seinen Namen. */
+    private static void schreibePng(BufferedImage bild, File ziel) throws IOException {
+        File ordner = ziel.getAbsoluteFile().getParentFile();
+        File teil = new File(ordner, ziel.getName() + ".teil");
+        try {
+            if (!ImageIO.write(bild, "png", teil)) {
+                throw new IOException("kein PNG-Schreiber");
+            }
+            Files.move(teil.toPath(), ziel.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            teil.delete();
+        }
+    }
+
+    /**
+     * Die eine Stelle, an der der Betrachter schreibt (Festlegung zu Stufe D): Das Bild wird als PNG in einen
+     * Temp-Ordner geschrieben und über die Sitzung als neue Fassung eingelagert – mit {@code MDB_MEDIEN}, wie in der
+     * Bibliothek, und nur, wenn das Schema zu diesem Studio passt. Die Wiedergabe läuft dabei weiter.
+     */
+    private void standbildEinlagern(Reiter r, Aufnahme a) {
+        Sitzung s = sitzung;
+        if (s == null || s.geschlossen() || r.beschaeftigt()) {
+            return;
+        }
+        Medium vorher = r.medium();
+        String tabelle = r.tabelle().name();
+        String bezeichnung = standbildBezeichnung(vorher, a.zeitMs());
+        r.setzeBeschaeftigt(true);
+        r.melde("Standbild bei " + Transportleiste.zeittext(a.zeitMs()) + " wird eingelagert …");
+        unterwegs.incrementAndGet();
+        File[] datei = new File[1];
+        Runnable aufraeumen = () -> {
+            if (datei[0] != null) {
+                datei[0].delete();
+                datei[0].getParentFile().delete();
+            }
+        };
+        Consumer<Throwable> scheitert = x -> {
+            unterwegs.decrementAndGet();
+            r.setzeBeschaeftigt(false);
+            rechner.submit(aufraeumen);
+            Protokoll.fehler("Betrachter: Standbild zu " + vorher.kennung() + " nicht eingelagert", x);
+            r.melde("Nicht eingelagert: " + Protokoll.kurz(x), true);
+        };
+        rechner.submit(() -> {
+            try {
+                File ordner = Files.createTempDirectory("mediadbstudio-standbild-").toFile();
+                datei[0] = new File(ordner, standbildName(vorher, a.zeitMs()));
+                schreibePng(a.bild(), datei[0]);
+            } catch (IOException | RuntimeException x) {
+                SwingUtilities.invokeLater(() -> scheitert.accept(x));
+                return;
+            }
+            SwingUtilities.invokeLater(() -> s.auftrag("Betrachter: Standbild zu " + vorher.kennung() + " einlagern",
+                    q -> {
+                        TabellenDienst.Stand stand = BibliothekDienst.katalog(q);
+                        Mediatabelle t = stand.tabelle(tabelle);
+                        if (!stand.passt()) {
+                            throw new IllegalStateException("Das Schema passt nicht zu diesem Studio – der Betrachter"
+                                    + " zeigt nur an.");
+                        }
+                        if (t == null) {
+                            throw new IllegalStateException("Die Mediatabelle " + tabelle + " gibt es nicht mehr.");
+                        }
+                        MedienDienst.fassung(q, tabelle, vorher.id(), MedienDienst.Inhalt.einlagern(bezeichnung, datei[0]),
+                                null);
+                        return BibliothekDienst.medium(q, t, vorher.id());
+                    }, m -> {
+                        unterwegs.decrementAndGet();
+                        r.setzeBeschaeftigt(false);
+                        long bytes = datei[0].length();
+                        rechner.submit(aufraeumen);
+                        if (m != null && offen.contains(r)) {
+                            // die gezeigte Fassung bleibt dieselbe: Die Wiedergabe läuft weiter
+                            r.setzeMedium(m);
+                        }
+                        r.melde("Eingelagert als Fassung „" + bezeichnung + "“ · " + a.bild().getWidth() + " × "
+                                + a.bild().getHeight() + " · " + MedienDienst.groesse(bytes));
+                    }, scheitert));
+        });
     }
 
     /** Kein Abspieler: die Karte mit dem Grund – „Extern öffnen“ und „Speichern unter …“ gehen trotzdem. */

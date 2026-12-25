@@ -67,6 +67,7 @@ public final class Dateiwahl {
     public static final FFileFilter PROTOKOLL = FFileFilter.of("Protokoll", "txt", "lst");
     public static final FFileFilter BINAER = FFileFilter.of("Binärdatei", "bin");
     public static final FFileFilter JPEG = FFileFilter.of("JPEG-Bild", "jpg", "jpeg");
+    public static final FFileFilter PNG = FFileFilter.of("PNG-Bild", "png");
     public static final FFileFilter BITMAP = FFileFilter.of("Bitmap", "bmp");
     /** Das Detailblatt als PDF (seit 1.0.2). */
     public static final FFileFilter PDF = FFileFilter.of("PDF-Dokument", "pdf");

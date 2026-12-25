@@ -23,7 +23,9 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.BiConsumer;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
@@ -42,10 +44,14 @@ import javax.swing.WindowConstants;
  * auf Wunsch; sie hält an, sobald sie nicht mehr zu sehen ist, und gibt den Abspieler mit {@link #schliessen()}
  * frei.
  *
+ * <p>Seit D3 (Entscheidungen 10 bis 12): rechts die {@link Markenliste} mit Kapiteln und gesprochenem Text, Striche
+ * für die Kapitel auf der Leiste, die Untertitelzeile zum Zuschalten, ein Plakat vor dem Start, das Standbild – und
+ * {@link #lade(Medienquelle, Uebernahme)} setzt nach einem Wechsel der Fassung dort fort, wo die alte stand.</p>
+ *
  * <p>Tasten, solange die Fläche den Fokus hat: Leertaste oder K spielt und hält an, ← und → springen 5 Sekunden,
  * ↑ und ↓ stellen die Lautstärke, M schaltet den Ton, F11 oder F das Vollbild (Esc verlässt es), Pos1 springt an
- * den Anfang, Bild ↑ und Bild ↓ zu den Sprungmarken. Ein Klick auf das Bild spielt oder hält an, ein Doppelklick
- * schaltet das Vollbild.</p>
+ * den Anfang, Bild ↑ und Bild ↓ zu den Kapiteln, U schaltet die Untertitel, L die Sprungmarken, Umschalt+S nimmt
+ * das Standbild. Ein Klick auf das Bild spielt oder hält an, ein Doppelklick schaltet das Vollbild.</p>
  */
 public final class FilmAnsicht extends JPanel {
 
@@ -55,15 +61,33 @@ public final class FilmAnsicht extends JPanel {
     /** Im Vollbild verschwindet die Leiste nach dieser Zeit ohne Mausbewegung. */
     static final int LEISTE_WEG_MS = 2_500;
 
-    // Lautstärke und Ton aus gelten für den nächsten Film weiter
+    /** So lange steht eine Zeile des gesprochenen Textes höchstens als Untertitel da, wenn keine weitere folgt. */
+    static final long UNTERTITEL_BIS_MS = 10_000;
+
+    // Lautstärke, Ton aus, Untertitel und die Liste der Sprungmarken gelten für den nächsten Film weiter
     private static int lautstaerkeZuletzt = 80;
     private static boolean stummZuletzt;
+    private static boolean untertitelZuletzt;
+    private static boolean listeZuletzt = true;
+
+    /**
+     * Was beim Wechsel der Fassung von der alten Wiedergabe bleibt (Entscheidung 11 zu Stufe D).
+     *
+     * @param zeitMs die Stelle, an der sie stand
+     * @param spielt lief sie? Sonst stand sie in der Pause
+     */
+    public record Uebernahme(long zeitMs, boolean spielt, float tempo) {
+    }
 
     private final transient Abspieler abspieler;
     private final boolean ton;
     private final Videoflaeche flaeche;
     private final Transportleiste leiste = new Transportleiste();
     private final Buehne buehne = new Buehne();
+    private final Markenliste markenliste = new Markenliste();
+    private final transient List<Sprungmarke> texte = new ArrayList<>();
+    private transient Uebernahme uebernahme;
+    private transient Runnable beiStandbild = () -> { };
     private final JLabel platzhalter = new JLabel("Die Wiedergabe läuft im Vollbild – Esc holt sie zurück.",
             SwingConstants.CENTER);
     private final Timer uhr;
@@ -106,6 +130,12 @@ public final class FilmAnsicht extends JPanel {
         leiste.lautstaerke.setzeAnteil(lautstaerkeZuletzt / 100.0);
         leiste.setzeStumm(stummZuletzt);
         leiste.vollbild.setVisible(!ton);
+        leiste.standbild.setVisible(!ton);
+        leiste.untertitel.setzeAn(untertitelZuletzt);
+        leiste.liste.setzeAn(listeZuletzt);
+        markenliste.setVisible(false);
+        markenliste.beiWahl(this::zurStelle);
+        add(markenliste, BorderLayout.EAST);
         leiste.stelle.setzeHinweis(a -> abspieler.dauerMs() > 0 ? Transportleiste.zeittext(Math.round(a
                 * abspieler.dauerMs())) : null);
         verdrahten();
@@ -113,6 +143,7 @@ public final class FilmAnsicht extends JPanel {
         abspieler.beobachten(new Abspieler.Beobachter() {
             @Override
             public void zustand(Zustand z) {
+                nachWechsel(z);
                 zeigeZustand();
             }
 
@@ -123,7 +154,7 @@ public final class FilmAnsicht extends JPanel {
 
             @Override
             public void bildgroesse() {
-                flaeche.repaint();
+                zeigeZustand();
             }
 
             @Override
@@ -157,6 +188,9 @@ public final class FilmAnsicht extends JPanel {
         leiste.kapitelVor.beobachten(() -> zurMarke(true));
         leiste.ton.beobachten(() -> setzeStumm(!abspieler.stumm()));
         leiste.vollbild.beobachten(() -> setzeVollbild(!vollbild()));
+        leiste.untertitel.beobachten(() -> setzeUntertitel(!untertitelAn()));
+        leiste.liste.beobachten(() -> setzeListe(!listeAn()));
+        leiste.standbild.beobachten(() -> beiStandbild.run());
         leiste.stelle.beobachten((anteil, zieht) -> {
             long d = abspieler.dauerMs();
             if (d > 0) {
@@ -210,7 +244,11 @@ public final class FilmAnsicht extends JPanel {
         taste(KeyStroke.getKeyStroke(KeyEvent.VK_HOME, 0), "anfang", () -> springe(0));
         taste(KeyStroke.getKeyStroke(KeyEvent.VK_PAGE_UP, 0), "marke.zurueck", () -> zurMarke(false));
         taste(KeyStroke.getKeyStroke(KeyEvent.VK_PAGE_DOWN, 0), "marke.vor", () -> zurMarke(true));
+        taste(KeyStroke.getKeyStroke(KeyEvent.VK_U, 0), "untertitel", () -> leiste.untertitel.druecken());
+        taste(KeyStroke.getKeyStroke(KeyEvent.VK_L, 0), "liste", () -> leiste.liste.druecken());
         if (!ton) {
+            taste(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.SHIFT_DOWN_MASK), "standbild",
+                    () -> leiste.standbild.druecken());
             taste(KeyStroke.getKeyStroke(KeyEvent.VK_F11, 0), "vollbild", () -> setzeVollbild(!vollbild()));
             taste(KeyStroke.getKeyStroke(KeyEvent.VK_F, 0), "vollbild", () -> setzeVollbild(!vollbild()));
             taste(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "vollbild.aus", () -> setzeVollbild(false));
@@ -235,8 +273,51 @@ public final class FilmAnsicht extends JPanel {
 
     /** Lädt ein Medium in den Abspieler, ohne es zu starten. */
     public void lade(Medienquelle q) {
+        lade(q, null);
+    }
+
+    /**
+     * Lädt ein Medium und setzt dort fort, wo die Wiedergabe davor stand (Entscheidung 11): an derselben Stelle, im
+     * selben Tempo, spielend oder in der Pause. In der Pause startet der Abspieler kurz und hält an, sobald das Bild
+     * der Stelle da ist ({@link Abspieler#zeigeStelle()}) – so steht es da und nicht das Plakat.
+     *
+     * @param u was übernommen wird; {@code null}: nichts, das Medium steht bereit am Anfang
+     */
+    public void lade(Medienquelle q, Uebernahme u) {
         quelle = q;
+        uebernahme = u;
+        if (u != null && u.tempo() != 1f) {
+            // die Wahl in der Leiste setzt das Tempo auch am Abspieler
+            leiste.tempo.waehle(Float.toString(u.tempo()));
+        }
         abspieler.lade(q);
+    }
+
+    /** Nach dem Laden: die Übernahme ausführen – einmal. */
+    private void nachWechsel(Zustand z) {
+        if (z == Zustand.BEREIT && uebernahme != null) {
+            Uebernahme u = uebernahme;
+            uebernahme = null;
+            if (u.zeitMs() > 0) {
+                abspieler.springe(u.zeitMs());
+            }
+            if (u.spielt()) {
+                abspieler.spielen();
+            } else {
+                abspieler.zeigeStelle();
+            }
+        } else if (z == Zustand.FEHLER || z == Zustand.ENDE) {
+            uebernahme = null;
+        }
+    }
+
+    /** Ein Klick in die Liste der Sprungmarken: dorthin springen – und vor dem Start gleich spielen. */
+    private void zurStelle(long ms) {
+        Zustand z = abspieler.zustand();
+        springe(ms);
+        if (z == Zustand.BEREIT || z == Zustand.GESTOPPT || z == Zustand.ENDE) {
+            abspieler.spielen();
+        }
     }
 
     /** Was geladen ist; {@code null}, solange nichts geladen wurde. */
@@ -289,8 +370,81 @@ public final class FilmAnsicht extends JPanel {
     }
 
     /**
-     * Die Sprungmarken des Mediums in Millisekunden (Entscheidung 10; gefüllt ab D3): Striche auf der Leiste, Ziele
-     * für „Kapitel vor“ und „Kapitel zurück“.
+     * Die Sprungmarken des Mediums (Entscheidung 10): Die Kapitel werden Striche auf der Leiste und Ziele für
+     * „Kapitel vor“ und „Kapitel zurück“, der gesprochene Text wird zur Untertitelzeile, und beide stehen in der
+     * {@link Markenliste}.
+     */
+    public void setzeSprungmarken(List<Sprungmarke> marken) {
+        List<Sprungmarke> sortiert = new ArrayList<>(marken == null ? List.of() : marken);
+        sortiert.sort(java.util.Comparator.comparingLong(Sprungmarke::abMs));
+        texte.clear();
+        sortiert.stream().filter(m -> !m.kapitel()).forEach(texte::add);
+        markenliste.setzen(sortiert);
+        setzeMarken(sortiert.stream().filter(Sprungmarke::kapitel).mapToLong(Sprungmarke::abMs).toArray());
+        zeigeListe();
+        zeigeZeit();
+    }
+
+    /** Die Zeile des gesprochenen Textes, die an dieser Stelle gilt: bis zur nächsten, höchstens zehn Sekunden. */
+    String untertitelBei(long ms) {
+        int i = Markenliste.laufende(texte, ms);
+        if (i < 0) {
+            return null;
+        }
+        long bis = i + 1 < texte.size() ? Math.min(texte.get(i + 1).abMs(), texte.get(i).abMs() + UNTERTITEL_BIS_MS)
+                : texte.get(i).abMs() + UNTERTITEL_BIS_MS;
+        return ms < bis ? texte.get(i).text() : null;
+    }
+
+    public boolean untertitelAn() {
+        return leiste.untertitel.an();
+    }
+
+    /** Schaltet die Untertitelzeile; sie zeigt den gesprochenen Text der Stelle. */
+    public void setzeUntertitel(boolean an) {
+        untertitelZuletzt = an;
+        leiste.untertitel.setzeAn(an);
+        zeigeZeit();
+    }
+
+    public boolean listeAn() {
+        return leiste.liste.an();
+    }
+
+    /** Schaltet die Listen der Sprungmarken rechts neben dem Bild. */
+    public void setzeListe(boolean an) {
+        listeZuletzt = an;
+        leiste.liste.setzeAn(an);
+        zeigeListe();
+    }
+
+    private void zeigeListe() {
+        boolean zeigen = listeAn() && !markenliste.leer();
+        if (markenliste.isVisible() != zeigen) {
+            markenliste.setVisible(zeigen);
+            revalidate();
+            repaint();
+        }
+    }
+
+    /** Das Plakat: zu sehen, solange der Abspieler kein Bild liefert (Entscheidung 11). */
+    public void setzePlakat(BufferedImage bild) {
+        flaeche.setzePlakat(bild);
+    }
+
+    /** Was der Knopf „Standbild“ auslöst – das Modul fragt dann, wohin damit. */
+    public void beiStandbild(Runnable r) {
+        beiStandbild = r == null ? () -> { } : r;
+    }
+
+    /** Das Bild, das gerade zu sehen ist, in seiner eigenen Größe (Entscheidung 12); {@code null} ohne Bild. */
+    public BufferedImage standbild() {
+        return ton || abspieler.bildgroesse() == null ? null : abspieler.standbild();
+    }
+
+    /**
+     * Die Kapitel des Mediums in Millisekunden: Striche auf der Leiste, Ziele für „Kapitel vor“ und „Kapitel
+     * zurück“.
      */
     public void setzeMarken(long[] ms) {
         marken = ms == null ? new long[0] : ms.clone();
@@ -341,6 +495,9 @@ public final class FilmAnsicht extends JPanel {
         leiste.tempo.setEnabled(da);
         leiste.kapitelZurueck.setEnabled(da && marken.length > 0);
         leiste.kapitelVor.setEnabled(da && marken.length > 0);
+        leiste.untertitel.setEnabled(!texte.isEmpty());
+        leiste.liste.setEnabled(!markenliste.leer());
+        leiste.standbild.setEnabled(da && !ton && abspieler.bildgroesse() != null && abspieler.bilder() > 0);
         double[] striche = new double[d > 0 ? marken.length : 0];
         for (int i = 0; i < striche.length; i++) {
             striche[i] = (double) marken[i] / d;
@@ -361,8 +518,15 @@ public final class FilmAnsicht extends JPanel {
     }
 
     private void zeigeZeit() {
+        long zeit = abspieler.zeitMs();
         if (!leiste.stelle.zieht()) {
-            leiste.setzeZeiten(abspieler.zeitMs(), abspieler.dauerMs());
+            leiste.setzeZeiten(zeit, abspieler.dauerMs());
+        }
+        markenliste.setzeZeit(zeit);
+        flaeche.setzeUntertitel(untertitelAn() ? untertitelBei(zeit) : null);
+        if (!leiste.standbild.isEnabled() && !ton && abspieler.bilder() > 0 && abspieler.bildgroesse() != null) {
+            // das erste Bild ist da: Ab jetzt gibt es ein Standbild
+            leiste.standbild.setEnabled(true);
         }
     }
 
@@ -494,6 +658,10 @@ public final class FilmAnsicht extends JPanel {
 
     public Videoflaeche flaeche() {
         return flaeche;
+    }
+
+    public Markenliste markenliste() {
+        return markenliste;
     }
 
     public long[] marken() {

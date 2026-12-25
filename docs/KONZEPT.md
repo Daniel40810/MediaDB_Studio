@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0, ohne Schema-Nachtrag – geliefert, siehe [pruefung/D2.md](pruefung/D2.md); als Nächstes D3)
+Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0 – abgeschlossen, siehe [pruefung/D2.md](pruefung/D2.md); D3 – Sprungmarken, Fassungswechsel, Plakat, Standbild, Studio 0.8.0, ohne Schema-Nachtrag – geliefert, siehe [pruefung/D3.md](pruefung/D3.md); damit ist Stufe D gebaut, als Nächstes Stufe E)
 
 ## Ziel
 
@@ -251,7 +251,9 @@ Was D2 daraus gemacht hat, steht in [pruefung/D2.md](pruefung/D2.md). Drei Dinge
 - **vlcj bleibt außerhalb des Repos** (Festlegung vom 25.12.2026): `.gitignore` schließt `lib/vlcj-*.jar` aus, die `README.md` nennt die Bezugsquelle. Ein Klon baut ohne die beiden Jars nicht; ein gebautes Studio läuft ohne sie und zeigt für Film und Ton die Karte.
 - **Der Zerleger `avformat`** (zu Entscheidung 5): Ströme aus der Datenbank öffnet das Studio mit `:demux=avformat,any`, weil VLCs eigene Zerleger an einem solchen Strom bei manchen Dateien keine brauchbare Zeit melden (MP4 mit nur einer Spur, AVI, MPEG-TS, OGG).
 
-Die Probe zu Entscheidung 4 trägt in der Arbeitsumgebung (29,3 von 30 Bildern je Sekunde bei 1920 × 1080); es bleibt bei der leichtgewichtigen Fläche. `D2Check` misst es am Rechner des Studios nach.
+Die Probe zu Entscheidung 4 trägt: 30,0 von 30 Bildern je Sekunde bei 1920 × 1080 am Rechner des Studios (`D2Check`, 25.12.2026). Es bleibt bei der leichtgewichtigen Fläche.
+
+Was D3 daraus gemacht hat, steht in [pruefung/D3.md](pruefung/D3.md). Festgelegt dabei: Die „Auswahl in der Leiste“ aus Entscheidung 11 ist die Wahl der Fassung oben im Reiter; eine Untertitelzeile steht bis zur nächsten, höchstens zehn Sekunden; das Plakat ist die Fassung, die auch die Bibliothek als Vorschaubild nimmt; ein eingelagertes Standbild heißt „Standbild“ und die Stelle. Beim Wechsel aus der Pause startet der Abspieler stumm, bis das Bild der Stelle da ist, und hält dann an.
 
 ## Offene Punkte
 

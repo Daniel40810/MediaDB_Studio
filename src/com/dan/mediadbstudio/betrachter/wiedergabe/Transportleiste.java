@@ -26,8 +26,9 @@ import javax.swing.SwingConstants;
 /**
  * Die Bedienleiste unter Film und Ton (Entscheidung 9 zu Stufe D) – nach {@code FTransportBar} aus FMediaPlayer,
  * als Kopie und in den Farben des Themas: Kapitel zurück, 5 Sekunden zurück, Wiedergabe, 5 Sekunden vor, Kapitel
- * vor, die Zeit, die Leiste für die Stelle, die Dauer, das Tempo, Ton aus und Lautstärke, Vollbild. Die Leiste
- * zeigt nur und meldet; was ein Knopf bewirkt, hängt die {@link FilmAnsicht} an.
+ * vor, die Zeit, die Leiste für die Stelle, die Dauer, das Tempo, Ton aus und Lautstärke, seit D3 Untertitel,
+ * Sprungmarken und Standbild, Vollbild. Die Leiste zeigt nur und meldet; was ein Knopf bewirkt, hängt die
+ * {@link FilmAnsicht} an.
  */
 public final class Transportleiste extends JPanel {
 
@@ -41,6 +42,10 @@ public final class Transportleiste extends JPanel {
     final Symbolknopf vor = new Symbolknopf(Symbol.VOR, "5 Sekunden vor (→)");
     final Symbolknopf kapitelVor = new Symbolknopf(Symbol.KAPITEL_VOR, "Zur nächsten Sprungmarke (Bild ↓)");
     final Symbolknopf ton = new Symbolknopf(Symbol.LAUT, "Ton aus (M)");
+    final Symbolknopf untertitel = new Symbolknopf(Symbol.UNTERTITEL, "Untertitel: den gesprochenen Text einblenden (U)");
+    final Symbolknopf liste = new Symbolknopf(Symbol.LISTE, "Sprungmarken: Kapitel und gesprochener Text (L)");
+    final Symbolknopf standbild = new Symbolknopf(Symbol.KAMERA, "Standbild: das Bild speichern oder einlagern"
+            + " (Umschalt+S)");
     final Symbolknopf vollbild = new Symbolknopf(Symbol.VOLLBILD, "Vollbild (F11)");
     final Suchleiste stelle = new Suchleiste();
     final Suchleiste lautstaerke = new Suchleiste();
@@ -55,8 +60,9 @@ public final class Transportleiste extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
         spielen.betonen(true);
         spielen.setPreferredSize(new Dimension(44, 44));
-        ton.setPreferredSize(new Dimension(32, 32));
-        vollbild.setPreferredSize(new Dimension(32, 32));
+        for (Symbolknopf k : new Symbolknopf[] {ton, untertitel, liste, standbild, vollbild}) {
+            k.setPreferredSize(new Dimension(32, 32));
+        }
         lautstaerke.setPreferredSize(new Dimension(92, 20));
         lautstaerke.setzeDicke(5);
         lautstaerke.setzeHinweis(a -> "Lautstärke " + Math.round(a * 100) + " %  (↑ ↓)");
@@ -97,11 +103,13 @@ public final class Transportleiste extends JPanel {
         c.insets = new Insets(0, 2, 0, 0);
         add(ton, c);
         c.gridx = spalte++;
-        c.insets = new Insets(0, 0, 0, 6);
+        c.insets = new Insets(0, 0, 0, 8);
         add(lautstaerke, c);
-        c.gridx = spalte;
-        c.insets = new Insets(0, 2, 0, 0);
-        add(vollbild, c);
+        c.insets = new Insets(0, 1, 0, 1);
+        for (Symbolknopf k : new Symbolknopf[] {untertitel, liste, standbild, vollbild}) {
+            c.gridx = spalte++;
+            add(k, c);
+        }
         faerben();
     }
 

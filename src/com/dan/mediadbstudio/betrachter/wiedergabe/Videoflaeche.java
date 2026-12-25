@@ -11,9 +11,11 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 import javax.swing.JComponent;
 
 /**
@@ -32,6 +34,8 @@ public final class Videoflaeche extends JComponent {
     private final String unterzeile;
     private String fehler;
     private long gemalt;
+    private transient BufferedImage plakat;
+    private String untertitel;
 
     Videoflaeche(Abspieler abspieler, boolean ton, String titel, String unterzeile) {
         this.abspieler = abspieler;
@@ -47,6 +51,33 @@ public final class Videoflaeche extends JComponent {
     void setzeFehler(String text) {
         fehler = text;
         repaint();
+    }
+
+    /**
+     * Das Plakat (Entscheidung 11 zu Stufe D): Die Fläche zeigt es, solange der Abspieler kein Bild liefert – vor
+     * dem Start, und bei Ton die ganze Zeit.
+     */
+    void setzePlakat(BufferedImage bild) {
+        plakat = bild;
+        repaint();
+    }
+
+    public BufferedImage plakat() {
+        return plakat;
+    }
+
+    /** Die Untertitelzeile über dem unteren Rand (Entscheidung 10); {@code null} oder leer: keine. */
+    void setzeUntertitel(String text) {
+        String neu = text == null || text.isBlank() ? null : text.trim();
+        if (neu == null ? untertitel != null : !neu.equals(untertitel)) {
+            untertitel = neu;
+            repaint();
+        }
+    }
+
+    /** Was gerade als Untertitel zu sehen ist, oder {@code null}. */
+    public String untertitel() {
+        return untertitel;
     }
 
     /** Wie oft die Fläche ein Bild des Abspielers gemalt hat. */
@@ -78,6 +109,8 @@ public final class Videoflaeche extends JComponent {
             if (bild) {
                 abspieler.male(g2, lage);
                 gemalt++;
+            } else if (plakat != null && z != Zustand.FEHLER) {
+                malePlakat(g2);
             }
             Look.glatt(g2);
             int cx = getWidth() / 2;
@@ -86,6 +119,7 @@ public final class Videoflaeche extends JComponent {
                 zeilen(g2, cx, cy, "Die Wiedergabe ist gescheitert", fehler == null ? "" : fehler, Look.fehler());
                 return;
             }
+            maleUntertitel(g2, lage);
             if (ton) {
                 scheibe(g2, cx, cy - 34, 44, z == Zustand.SPIELT ? 255 : 170);
                 note(g2, cx, cy - 34, 20);
@@ -116,6 +150,57 @@ public final class Videoflaeche extends JComponent {
             }
         } finally {
             g2.dispose();
+        }
+    }
+
+    /** Das Plakat eingepasst, abgedunkelt – darüber stehen Knopf und Titel. */
+    private void malePlakat(Graphics2D g2) {
+        int pb = plakat.getWidth();
+        int ph = plakat.getHeight();
+        if (pb < 1 || ph < 1 || getWidth() < 2 || getHeight() < 2) {
+            return;
+        }
+        double f = Math.min((double) getWidth() / pb, (double) getHeight() / ph);
+        int b = Math.max(1, (int) Math.round(pb * f));
+        int h = Math.max(1, (int) Math.round(ph * f));
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.drawImage(plakat, (getWidth() - b) / 2, (getHeight() - h) / 2, b, h, null);
+        g2.setColor(new Color(6, 8, 12, 120));
+        g2.fillRect(0, 0, getWidth(), getHeight());
+    }
+
+    /** Die Untertitelzeile: mittig über dem unteren Rand des Bildes, höchstens drei Zeilen. */
+    private void maleUntertitel(Graphics2D g2, Rectangle lage) {
+        if (untertitel == null) {
+            return;
+        }
+        Rectangle r = lage != null ? lage : new Rectangle(0, 0, getWidth(), getHeight());
+        float groesse = Math.max(14f, Math.min(34f, r.height / 24f));
+        Font f = Look.fuerText(Look.schrift(FFontRole.BODY).deriveFont(Font.PLAIN, groesse), untertitel);
+        g2.setFont(f);
+        FontMetrics fm = g2.getFontMetrics();
+        java.util.List<String> z = com.dan.mediadbstudio.oberflaeche.Feldliste.umbrechen(fm, untertitel, Math.max(120,
+                (int) (r.width * 0.78)));
+        if (z.size() > 3) {
+            z = new java.util.ArrayList<>(z.subList(0, 3));
+            z.set(2, z.get(2) + " …");
+        }
+        int breite = 0;
+        for (String s : z) {
+            breite = Math.max(breite, fm.stringWidth(s));
+        }
+        int zh = fm.getHeight();
+        int h = z.size() * zh + 14;
+        int b = breite + 32;
+        int x = r.x + (r.width - b) / 2;
+        int y = r.y + r.height - h - Math.max(14, r.height / 14);
+        g2.setColor(new Color(6, 10, 16, 200));
+        g2.fill(new RoundRectangle2D.Double(x, y, b, h, 14, 14));
+        g2.setColor(new Color(244, 248, 252));
+        int ty = y + 7 + fm.getAscent();
+        for (String s : z) {
+            g2.drawString(s, r.x + (r.width - fm.stringWidth(s)) / 2, ty);
+            ty += zh;
         }
     }
 

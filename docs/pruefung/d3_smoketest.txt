@@ -1,0 +1,71 @@
+MediaDB_Studio · D3 SmokeTest – Sprungmarken, Fassungswechsel, Plakat, Standbild
+Lauf 25.12.2026 03:50:18 · Java 21.0.8 · MediaDB_Studio 0.8.0 (Stufe D3)
+  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d3-16345846680031292951
+
+== 1 Sprungmarken, Untertitel, Plakat, Standbild – die Ansicht
+  ok      die laufende Marke ist die letzte, die begonnen hat – -1 0 1 1 2
+  ok      rechts neben dem Bild stehen die Sprungmarken: zwei Listen, „Kapitel“ vorn – [Kapitel 7, Gesprochener Text 3] · [0:00 Vorspann, 0:08 Verbinden, 0:20 Indizieren, 0:31 Suchen, 0:43 Auswerten, 0:54 Werkzeuge, 1:03 Kurz gemerkt]
+  ok      vor dem Start: Kapitelknöpfe, Untertitel und Liste gehen, ein Standbild gibt es noch nicht – Standbild-Knopf frei: false
+  ok      das Plakat steht vor dem Start in der Fläche, abgedunkelt, mit Knopf und Titel darüber – Farbe links oben 109/68/27
+  info    Bild: docs/pruefung/d3_plakat.png
+  ok      nach dem Start: das Bild statt des Plakats; sieben Striche auf der Leiste, das laufende Kapitel ist „Verbinden“, und es gibt ein Standbild – 7 Striche · laufend 1 · Farbe 14/44/70
+  ok      ein Klick auf „Auswerten“ springt dorthin; die Zeile ist hervorgehoben – [springe 43000] · laufend 4
+  ok      umgeschaltet auf „Gesprochener Text“: drei Zeilen, die dritte läuft – 3 Zeilen · laufend 2
+  ok      U schaltet die Untertitelzeile zu: der gesprochene Text der Stelle – Die Suche findet Wörter, Wortstämme und ähnlich geschriebene Wörter – auch dann, wenn sie in einem langen Satz stehen, der über mehrere Zeilen läuft.
+  info    Bild: docs/pruefung/d3_marken.png
+  ok      eine Zeile steht bis zur nächsten, höchstens zehn Sekunden: bei 0:09 die zweite, bei 0:19 keine – Zuerst verbinden wir das Studio mit der Datenbank. · null
+  ok      U noch einmal: keine Untertitel – null
+  ok      L blendet die Sprungmarken aus – das Bild bekommt den Platz – 1156 → 1486
+  ok      das Standbild ist das Bild in seiner eigenen Größe, nicht in der des Fensters – 1920 × 1080
+  ok      der Knopf „Standbild“ meldet sich
+  ok      ein Klick in die Liste vor dem Start: dorthin springen und gleich spielen; die Wahl „Liste an, Untertitel aus“ gilt für den nächsten Film weiter – [springe 20000, spielen]
+  ok      Übernahme einer laufenden Wiedergabe: das Tempo setzen, laden, an die Stelle springen, spielen – [tempo 1.5, lade http://127.0.0.1/e01.mp4, springe 43000, spielen]
+  ok      Übernahme aus der Pause: an die Stelle springen und ihr Bild zeigen – kurz starten, anhalten; so steht das Bild da, nicht das Plakat – [lade http://127.0.0.1/e01.mp4, springe 43000, zeigeStelle,   spielen,   pause]
+  ok      Ton: das Plakat bleibt auch beim Spielen; Sprungmarken und Untertitel gehen, ein Standbild nicht – Farbe 109/68/27
+  info    Bild: docs/pruefung/d3_ton.png
+
+== 2 Modul Betrachter: Marken, Plakat, Fassungswechsel, Standbild
+  ok      Name und Bezeichnung eines Standbilds – VIDEOS_CTX_E01_0-43.png · Standbild 1:02:05
+  ok      gibt es die Bezeichnung schon, bekommt sie eine Nummer – Standbild 0:43 (3)
+  ok      die Wiedergabe bekommt die Marken des Mediums: sieben Kapitel, zwei Zeilen gesprochener Text – [Kapitel 7, Gesprochener Text 2] · [0:00 Vorspann, 0:08 Verbinden, 0:20 Indizieren, 0:31 Suchen, 0:43 Auswerten, 0:54 Werkzeuge, 1:03 Kurz gemerkt]
+  ok      das Plakat ist die Bild-Fassung „Standbild“ (640 × 360), geholt über die Sitzung – der Strom für den Film kommt weiter über die zweite Verbindung – 640 × 360 · {mediadbstudio-betrachter-1=1, mediadbstudio-db-MediaDB=1}
+  info    Bild: docs/pruefung/d3_bereit.png
+  ok      gespielt bis 0:43: sieben Striche auf der Leiste, das Kapitel „Auswerten“ läuft – 7 Striche · laufend 4
+  ok      „Kapitel vor“ springt zum nächsten Kapitel – [springe 54000]
+  ok      Untertitel zugeschaltet, bei 0:09 – Zuerst verbinden wir das Studio mit der Datenbank.
+  info    Bild: docs/pruefung/d3_film.png
+  ok      Fassung „Ohne Stimme“ gewählt, während der Film läuft: Die neue Wiedergabe setzt bei 0:43 fort und spielt; die alte ist freigegeben – [lade Strom e01_ctx_rundgang_ohne_stimme.mp4, springe 43500, spielen] · SPIELT
+  ok      Meldezeile nennt den Wechsel; das Plakat wird nicht noch einmal geholt, die Marken bleiben – Fassung gewechselt bei 0:43 – gelesen wird stückweise über die Datenbank aus VIDEOS_CTX, ohne Zwischendatei. · [SELECT zeiger FROM erklaervideo_fassung_v WHERE fassung_id = ? [12]]
+  ok      zurück zur Fassung „Original“ aus der Pause, Tempo 1,5×: Stelle und Tempo bleiben, und die Wiedergabe steht wieder in der Pause – [lade Strom e01_ctx_rundgang.mp4, springe 43500, zeigeStelle,   spielen,   pause] · Tempo 1.5 · PAUSE
+  ok      über die Fassung „Standbild“ hinweg (ein Bild) beginnt der Film von vorn: bereit, nichts übernommen – [lade Strom e01_ctx_rundgang.mp4] · Wiedergabe über VLC – gelesen wird stückweise über die Datenbank aus VIDEOS_CTX, ohne Zwischendatei.
+  ok      vor dem Start gibt es kein Standbild: Die Meldezeile sagt es, gefragt und geschrieben wird nichts – Für ein Standbild muss ein Bild zu sehen sein – erst die Wiedergabe starten.
+  ok      der Knopf „Standbild“ fragt, wohin mit dem Bild – [Als PNG speichern …, Als neue Fassung einlagern]
+  ok      „Als PNG speichern …“ schlägt Kennung und Stelle als Namen vor und schreibt das Bild in seiner eigenen Größe – VIDEOS_CTX_E01_0-12.png · Standbild bei 0:12 gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d3-16345846680031292951\ausgabe\standbild.png · 1920 × 1080 · 17,2 KB
+  ok      „Als neue Fassung einlagern“: Das Medium hat eine Fassung mehr – eingelagert, mit Kennung und Stelle als Dateiname – Standbild 0:12 · VIDEOS_CTX_E01_0-12.png · 17572 Byte
+  ok      eingelagert wird über die Sitzung und MDB_MEDIEN, mit COMMIT – wie in der Bibliothek – 9 Anweisungen · [mediadbstudio-db-MediaDB]
+  ok      die Wiedergabe läuft dabei weiter: dieselbe Ansicht, derselbe Abspieler, dieselbe Fassung – Eingelagert als Fassung „Standbild 0:12“ · 1920 × 1080 · 17,2 KB
+  ok      die Datei im Temp-Ordner ist wieder weg – 0
+  ok      an derselben Stelle noch einmal: die Bezeichnung bekommt eine Nummer – Eingelagert als Fassung „Standbild 0:12 (2)“ · 1920 × 1080 · 17,2 KB
+  info    Bild: docs/pruefung/d3_standbild.png
+  ok      passt das Schema nicht zu diesem Studio, lagert der Betrachter nichts ein – Nicht eingelagert: Das Schema passt nicht zu diesem Studio – der Betrachter zeigt nur an.
+  ok      Fassung „Hörfassung“ aus dem laufenden Film gewählt: Der Ton setzt an derselben Stelle fort – mit Plakat und Marken, ohne Standbild – [lade Strom ton.wav, springe 12300, spielen] · Ton · spielt · 0:12 / 1:12
+
+== 3 VLC selbst – wenn es auf diesem Rechner da ist
+  info    VLC 3.0.23 Vetinari aus C:\Program Files\VideoLAN\VLC
+  info    Bild: docs/pruefung/d3_vlc.png
+  ok      Wechsel der Fassung beim Spielen: VLC spielt an derselben Stelle weiter – vorher 1672 ms · danach 1988 ms · SPIELT
+  ok      Wechsel der Fassung in der Pause: Die Wiedergabe steht wieder in der Pause, und zu sehen ist das Bild dieser Stelle – PAUSE · Zeit 2012 ms · im Bild 0,50
+  ok      Standbild als PNG: 640 × 360, und es zeigt die Stelle, an der es aufgenommen wurde – 640 × 360 · Zeit 2012 ms · im Bild 0,50
+  ok      Standbild eingelagert, die Wiedergabe lief dabei weiter – Standbild 0:02 · spielt weiter: true
+  ok      das Medium hat danach die Fassung „Standbild 0:02“ – Standbild 0:02
+  ok      kein Abspieler ist mehr offen – 0
+
+== 4 Hauptfenster
+  ok      Version des Studios: mindestens 0.8.0, Stufe D3 oder später – 0.8.0 · D3
+  ok      weiter drei Module geplant: Suche, Abgleich, Dashboard – [suche, abgleich, dashboard]
+  ok      verbunden – null
+  ok      „Ansehen“ in der Bibliothek öffnet den Film mit seinen Sprungmarken und dem Standbild als Plakat – [Kapitel 7, Gesprochener Text 2] · Plakat 640 × 360
+  info    Bild: docs/pruefung/d3_hauptfenster.png
+  ok      beendet: Abspieler frei, keine Verbindung offen – []
+
+49 bestanden, 0 fehlgeschlagen, 10 Hinweise · 11248 ms

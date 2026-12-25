@@ -87,7 +87,7 @@ public final class BibliothekModul implements Modul {
     private static final Object[] KOPF_FASSUNGEN = {"#", "Bezeichnung", "Haupt", "Speicherart", "Ort", "Typ", "Größe"};
     private static final Object[] KOPF_MARKEN = {"Ab", "Art", "Text"};
     /** Bis zu dieser Größe holt die Bibliothek ein Bild als Vorschau. */
-    static final long VORSCHAU_BIS = 16L * 1024 * 1024;
+    public static final long VORSCHAU_BIS = 16L * 1024 * 1024;
 
     private final Blatt blatt = new Blatt();
     private final JLabel titel = new JLabel("Bibliothek");
@@ -312,7 +312,7 @@ public final class BibliothekModul implements Modul {
      * verwiesen, bis {@link #VORSCHAU_BIS} – bei den Erklärfolgen das Standbild. Eine Adresse ruft die Bibliothek
      * beim Blättern nicht ab.
      */
-    static Fassung vorschauFassung(Medium m) {
+    public static Fassung vorschauFassung(Medium m) {
         if (m == null) {
             return null;
         }
