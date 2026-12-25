@@ -79,7 +79,7 @@
     -->
     <target name="exe" depends="jar" description="Baut exe/MediaDB_Studio mit MediaDB_Studio.exe und eigener Java-Laufzeit">
         <property name="exe.name" value="MediaDB_Studio"/>
-        <property name="exe.version" value="0.14.7"/>
+        <property name="exe.version" value="0.14.8"/>
         <property name="exe.dir" location="exe"/>
         <property name="exe.icon" location="packaging/MediaDB_Studio.ico"/>
         <condition property="exe.jdk" value="${platform.home}" else="${java.home}">

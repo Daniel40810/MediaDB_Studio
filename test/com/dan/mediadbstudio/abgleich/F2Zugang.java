@@ -186,6 +186,11 @@ public final class F2Zugang {
                 : Auslegung.gekuerzt(fenster, breite, hoehe, u(m).tabelle, 2, 3, 5);
     }
 
+    /** Der erste Satz der Rückfrage vor dem Umlagern. */
+    public static String frage(int fassungen, long bytes, String quelle) {
+        return UmlagerBlatt.frage(fassungen, bytes, quelle).split("\n")[0];
+    }
+
     /** Der Text, mit dem das Blatt einen Lauf meldet. */
     public static String text(AbgleichDienst.Ergebnis e, boolean ein, String quelle) {
         return UmlagerBlatt.text(e, ein, quelle);

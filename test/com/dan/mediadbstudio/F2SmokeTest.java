@@ -596,6 +596,10 @@ public final class F2SmokeTest {
                     "Fassungen", F2Zugang.schalter(m));
             p.gleich("auch das Protokoll steht im niedrigen Fenster frei", "[]", F2Zugang.auslegung(m, fenster[0], 1426,
                     640).toString());
+            p.gleich("die Rückfrage zählt richtig: eine Fassung als Datei, zwei als Dateien (seit 0.14.8)", "1 Fassung"
+                    + " (1,0 KB) als Datei nach MEDIEN auslagern? | 2 Fassungen (2,0 KB) als Dateien nach MEDIEN"
+                    + " auslagern? | 1 Fassung in die Datenbank einlagern?", F2Zugang.frage(1, 1024, "MEDIEN") + " | "
+                    + F2Zugang.frage(2, 2048, "MEDIEN") + " | " + F2Zugang.frage(1, 0, null));
             p.gleich("im Protokoll sind Zeit, Fassung, Weg, Größe und Ergebnis ganz zu lesen (seit 0.14.7)", "[]",
                     F2Zugang.gekuerzt(m, fenster[0], 1250, 640).toString());
             F2Zugang.auslegung(m, fenster[0], 1600, 900);

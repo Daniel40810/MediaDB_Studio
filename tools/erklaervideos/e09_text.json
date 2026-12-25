@@ -1,0 +1,12 @@
+[
+ ["s00", "Ein Medium liegt in der Datenbank oder als Datei im Ordner. Du kannst jederzeit wechseln.", "Ein Medium liegt in der Datenbank oder als Datei im Ordner. Du kannst jederzeit wechseln."],
+ ["s10", "Das Blatt Umlagern zeigt zu jeder Fassung, wo sie liegt.", "Das Blatt „Umlagern“ zeigt zu jeder Fassung, wo sie liegt."],
+ ["s11", "Verweise liegen als Datei im Ordner. Eingelagert heißt: in der Datenbank. Adressen zeigen ins Netz.", "Verweise liegen als Datei im Ordner. Eingelagert heißt: in der Datenbank. Adressen zeigen ins Netz."],
+ ["s20", "Die Fotos im Ordner sollen in die Datenbank. Also Verweise, Alle wählen, Einlagern.", "Die Fotos im Ordner sollen in die Datenbank: „Verweise“, „Alle wählen“, „Einlagern“."],
+ ["s21", "Jede Datei wird gelesen und geprüft. Im Ordner bleibt sie trotzdem liegen.", "Jede Datei wird gelesen und geprüft. Im Ordner bleibt sie trotzdem liegen."],
+ ["s22", "Drei Fotos sind jetzt eingelagert. Eine Datei fehlt, das hält die anderen nicht auf.", "Drei Fotos sind jetzt eingelagert. Eine Datei fehlt, das hält die anderen nicht auf."],
+ ["s30", "Zurück geht es genauso, mit dem Ordner Medien als Ziel.", "Zurück geht es genauso, mit dem Ordner MEDIEN als Ziel."],
+ ["s31", "Die Datenbank schreibt die Datei und prüft sie. Erst danach löscht sie den eigenen Inhalt.", "Die Datenbank schreibt die Datei und prüft sie. Erst danach löscht sie den eigenen Inhalt."],
+ ["s40", "Das Protokoll hält jeden Schritt fest, auch den gescheiterten und warum.", "Das Protokoll hält jeden Schritt fest, auch den gescheiterten und warum."],
+ ["s90", "Viel Freude beim Umlagern! Im letzten Video öffnen wir das Dashboard.", "Viel Freude beim Umlagern! Im letzten Video öffnen wir das Dashboard."]
+]

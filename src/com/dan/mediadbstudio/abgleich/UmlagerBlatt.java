@@ -448,15 +448,26 @@ final class UmlagerBlatt extends JPanel {
         for (Kandidat k : wen) {
             bytes += k.bytes() == null ? 0 : k.bytes();
         }
-        String wie = wen.size() + (wen.size() == 1 ? " Fassung" : " Fassungen") + (bytes > 0 ? " (" + MedienDienst
-                .groesse(bytes) + ")" : "");
-        String text = einlagern() ? wie + " in die Datenbank einlagern?\n\nDie Datenbank liest jede Datei und vergleicht"
-                + " sie mit der SHA-256 der Fassung. Die Dateien bleiben liegen; Adressen ruft das Studio dafür ab."
-                : wie + " als Dateien nach " + zielquelle() + " auslagern?\n\nDie Datenbank schreibt jede Datei, liest"
-                + " sie wieder und vergleicht; erst dann leert sie den eingelagerten Inhalt. Überschrieben wird nichts.";
-        if (Rueckfrage.ja(SwingUtilities.getWindowAncestor(this), text, einlagern() ? "Einlagern" : "Auslagern")) {
+        if (Rueckfrage.ja(SwingUtilities.getWindowAncestor(this), frage(wen.size(), bytes, zielquelle()), einlagern() ? "Einlagern" : "Auslagern")) {
             umlagern();
         }
+    }
+
+    /**
+     * Die Rückfrage vor dem Umlagern.
+     *
+     * @param quelle wohin ausgelagert wird; {@code null}: in die Datenbank einlagern
+     */
+    static String frage(int fassungen, long bytes, String quelle) {
+        boolean eine = fassungen == 1;
+        String wie = fassungen + (eine ? " Fassung" : " Fassungen") + (bytes > 0 ? " (" + MedienDienst.groesse(bytes)
+                + ")" : "");
+        return quelle == null ? wie + " in die Datenbank einlagern?\n\nDie Datenbank liest " + (eine ? "die" : "jede")
+                + " Datei und vergleicht sie mit der SHA-256 der Fassung. " + (eine ? "Die Datei bleibt liegen; eine"
+                + " Adresse ruft das Studio dafür ab." : "Die Dateien bleiben liegen; Adressen ruft das Studio dafür ab.")
+                : wie + " als " + (eine ? "Datei" : "Dateien") + " nach " + quelle + " auslagern?\n\nDie Datenbank schreibt "
+                + (eine ? "die" : "jede") + " Datei, liest sie wieder und vergleicht; erst dann leert sie den eingelagerten"
+                + " Inhalt. Überschrieben wird nichts.";
     }
 
     /** Lagert die gewählten Fassungen um, ohne zu fragen. */

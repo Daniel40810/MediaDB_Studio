@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="Studio 0.14.7" src="https://img.shields.io/badge/Studio-0.14.7-DDB45C?style=for-the-badge">
+  <img alt="Studio 0.14.8" src="https://img.shields.io/badge/Studio-0.14.8-DDB45C?style=for-the-badge">
   <img alt="Schema 0.6.2" src="https://img.shields.io/badge/Schema-0.6.2-C23B3F?style=for-the-badge">
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-DE9150?style=for-the-badge&logo=openjdk&logoColor=white">
   <img alt="Oracle Database 21c" src="https://img.shields.io/badge/Oracle%20Database-21c-8B0024?style=for-the-badge">

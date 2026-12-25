@@ -590,6 +590,80 @@
         "bytes": 13041505,
         "sha256": "a41ee5a79b9eafce90467a3f0632a6ca64dcf4375df51805d013423bec740ef6"
       }
+    },
+    {
+      "id": "E09",
+      "titel": "Umlagern",
+      "staffel": "3 - Vertiefen",
+      "dauer_ms": 65367,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.8",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Umlagern",
+        "Einlagern",
+        "Auslagern",
+        "Speicherart",
+        "Verweis",
+        "BFILE",
+        "Eingelagert",
+        "BLOB",
+        "Adresse",
+        "URL",
+        "Quelle",
+        "MEDIEN",
+        "Prüfsumme",
+        "SHA-256",
+        "Protokoll"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 8066,
+          "titel": "Wo es liegt"
+        },
+        {
+          "ab_ms": 18057,
+          "titel": "Einlagern"
+        },
+        {
+          "ab_ms": 37520,
+          "titel": "Auslagern"
+        },
+        {
+          "ab_ms": 51151,
+          "titel": "Protokoll"
+        },
+        {
+          "ab_ms": 56338,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e09_mediadb_umlagern.mp4",
+        "mime": "video/mp4",
+        "bytes": 12973571,
+        "sha256": "e8cabc84db72a244441512525a18ef69136d5dac797ca8de54e495e220bdca74"
+      },
+      "beschreibung": {
+        "datei": "e09_mediadb_umlagern.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3572,
+        "sha256": "75a5ed98904042464e508e60b54b94a7b2ba8b2545c5107731fc978ed820e200"
+      },
+      "ohne_stimme": {
+        "datei": "e09_mediadb_umlagern_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 12893628,
+        "sha256": "9068752e32fc86ae478a57fa8be705746d5afabd16e8f598193c40bff3e378c6"
+      }
     }
   ]
 }

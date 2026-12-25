@@ -23,7 +23,7 @@ import javax.swing.JTable;
 /** E08 „Abgleich“: vier Quellen ohne Unterschied, dann die Fotos: eine Datei fehlt, eine ist geändert, zwei sind neu. */
 final class FilmE08 extends Regie {
 
-    private static final String FEHLT = "ORA-22288: file or LOB operation FILEOPEN failed. The system cannot find the file specified.";
+    static final String FEHLT = "ORA-22288: file or LOB operation FILEOPEN failed. The system cannot find the file specified.";
 
     private FilmE08(File ziel, File heim) {
         super(ziel, heim);
@@ -153,17 +153,17 @@ final class FilmE08 extends Regie {
         return holen(() -> flaeche(t, t.getCellRect(z, 0, true)));
     }
 
-    private static void loesche(File ordner) {
+    static void loesche(File ordner) {
         for (File f : ordner.listFiles()) {
             f.delete();
         }
     }
 
-    private static byte[] bild(File quelle, float guete) throws IOException {
+    static byte[] bild(File quelle, float guete) throws IOException {
         return jpeg(ImageIO.read(quelle), guete);
     }
 
-    private static byte[] gespiegelt(File quelle, float guete) throws IOException {
+    static byte[] gespiegelt(File quelle, float guete) throws IOException {
         BufferedImage b = ImageIO.read(quelle);
         BufferedImage s = new BufferedImage(b.getWidth(), b.getHeight(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = s.createGraphics();
@@ -188,7 +188,7 @@ final class FilmE08 extends Regie {
     }
 
     /** Schreibt ein JPEG mit einem Kommentar aus einem Zeichen: gleiche Größe, anderer Inhalt. */
-    private static void schreibe(File ziel, byte[] jpeg, String zeichen) throws IOException {
+    static void schreibe(File ziel, byte[] jpeg, String zeichen) throws IOException {
         ByteArrayOutputStream aus = new ByteArrayOutputStream();
         aus.write(jpeg, 0, 2);
         aus.write(new byte[] {(byte) 0xFF, (byte) 0xFE, 0, 3, (byte) zeichen.charAt(0)});

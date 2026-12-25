@@ -167,6 +167,50 @@ final class Medienspiel {
         lies(fassungId);
     }
 
+    // ------------------------------------------------------------------ für das Umlagern
+
+    /** Alle Fassungen, wie das Blatt „Umlagern“ sie liest. */
+    List<List<Object>> kandidaten() {
+        List<List<Object>> l = new ArrayList<>();
+        medien.stream().sorted(java.util.Comparator.comparing(m -> m.kennung)).forEach(m -> m.fassungen.forEach(f -> l.add(liste(BigDecimal.valueOf(f.id),
+                BigDecimal.valueOf(m.id), m.kennung, m.titel, f.bezeichnung, f.haupt ? "J" : "N", f.speicherart, f.quelle, f.datei, f.url, f.name,
+                f.bekannt() ? BigDecimal.valueOf(f.inhalt.length) : null))));
+        return l;
+    }
+
+    /** Eine Fassung, wie das Umlagern sie vorfindet: Kennung, Bezeichnung, Speicherart, Ort in Worten. */
+    record Lage(String kennung, String bezeichnung, String speicherart, String ort, String datei, byte[] inhalt) {
+    }
+
+    Lage lage(long fassungId) {
+        Medium m = medien.stream().filter(x -> x.fassungen.stream().anyMatch(f -> f.id == fassungId)).findFirst().orElseThrow();
+        Fassung f = m.fassungen.stream().filter(y -> y.id == fassungId).findFirst().orElseThrow();
+        String ort = switch (f.speicherart) {
+            case "BFILE" -> f.quelle + "/" + f.datei;
+            case "URL" -> f.url;
+            default -> "in der Datenbank";
+        };
+        return new Lage(m.kennung, f.bezeichnung, f.speicherart, ort, f.name, f.inhalt);
+    }
+
+    /** Aus dem Verweis wird eine eingelagerte Fassung. */
+    void einlagern(long fassungId, byte[] inhalt) {
+        Fassung f = alleFassungen().filter(y -> y.id == fassungId).findFirst().orElseThrow();
+        f.speicherart = "BLOB";
+        f.inhalt = inhalt;
+        f.quelle = null;
+        f.datei = null;
+    }
+
+    /** Aus der eingelagerten Fassung wird ein Verweis. */
+    void auslagern(long fassungId, String quelle, String datei) {
+        Fassung f = alleFassungen().filter(y -> y.id == fassungId).findFirst().orElseThrow();
+        f.speicherart = "BFILE";
+        f.quelle = quelle;
+        f.datei = datei;
+        f.name = datei;
+    }
+
     static String pruefsumme(byte[] b) {
         return sha256(b);
     }
@@ -410,7 +454,7 @@ final class Medienspiel {
     }
 
     /** Ein Ergebnis mit so vielen Spalten; Texte und Zahlen nimmt das Studio, wie sie sind. */
-    private static Map<String, Object> tafel(int breite, List<List<Object>> zeilen) {
+    static Map<String, Object> tafel(int breite, List<List<Object>> zeilen) {
         List<Object> k = new ArrayList<>();
         for (int i = 1; i <= breite; i++) {
             k.add(List.of("S" + i, BigDecimal.valueOf(Types.VARCHAR), "VARCHAR2"));

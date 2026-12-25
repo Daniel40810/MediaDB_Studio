@@ -88,6 +88,13 @@ final class Abgleichspiel {
         nachfuehren(tabelle);
     }
 
+    /** Ein Abgleich, der vor dem Film gelaufen ist. */
+    void gelaufen(String tabelle, String quelle) throws IOException {
+        offen.put(++nummer, liste(tabelle, quelle, "ORDNER", "N", System.nanoTime()));
+        gesehen.put(nummer, new ArrayList<>(List.of(ordner(quelle).listFiles())));
+        auswerten(nummer);
+    }
+
     /** Wann geschieht, was im Film geschieht: {@code jjjj-mm-tt hh:mm:ss.0}. */
     void jetzt(String t) {
         zeit = t;

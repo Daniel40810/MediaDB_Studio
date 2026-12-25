@@ -1,0 +1,65 @@
+KENNUNG: E09
+TITEL: Umlagern
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 3 - Vertiefen
+DATEI: e09_mediadb_umlagern.mp4
+DATEI_OHNE_STIMME: e09_mediadb_umlagern_ohne_stimme.mp4
+DAUER: 1:05
+DAUER_S: 65.4
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.8
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Umlagern, Einlagern, Auslagern, Speicherart, Verweis, BFILE, Eingelagert, BLOB, Adresse, URL, Quelle, MEDIEN, Prüfsumme, SHA-256, Protokoll
+
+== KURZBESCHREIBUNG ==
+Das Video holt Fotos aus dem Ordner in die Datenbank und schreibt eines wieder als Datei zurück.
+Eine Datei fehlt dabei: Die anderen werden trotzdem umgelagert, und das Protokoll nennt den Grund.
+
+== KAPITEL ==
+0:00  Vorspann
+0:08  Wo es liegt
+0:18  Einlagern
+0:37  Auslagern
+0:51  Protokoll
+0:56  Kurz gemerkt
+
+== SCHRITTE ==
+1. Im Modul Abgleich oben das Blatt „Umlagern“ wählen. Es zeigt jede Fassung mit Speicherart und Ort.
+2. Die Pillen „Verweise“, „Eingelagert“ und „Adressen“ filtern die Liste nach der Speicherart.
+3. „Ziel“ legt die Richtung fest: in die Datenbank einlagern oder als Datei in eine Quelle zum Schreiben auslagern.
+4. In der ersten Spalte ist ● gewählt und ○ nicht gewählt. „Alle wählen“ nimmt alle gezeigten Fassungen, die in diese Richtung gehen.
+5. Einlagern: Die Datenbank liest jede Datei und vergleicht sie mit der SHA-256 der Fassung. Die Dateien bleiben im Ordner liegen.
+6. Auslagern: Die Datenbank schreibt die Datei, liest sie wieder und vergleicht. Erst dann leert sie den eingelagerten Inhalt. Überschrieben wird nichts.
+7. Eine Adresse ruft das Studio ab und gibt den Inhalt an die Datenbank weiter.
+8. Jede Fassung wird für sich umgelagert. Scheitert eine, bleibt sie, wie sie war, und die übrigen laufen weiter.
+9. „Protokoll“ zeigt Zeit, Weg, Größe, Ergebnis und bei Fehlern die Meldung. „Fassungen“ führt zurück.
+10. Eine einzelne Fassung lässt sich auch in der Bibliothek umlagern: Blatt „Fassungen“, „Umlagern …“.
+
+== TASTEN ==
+Leertaste  Zeile wählen oder abwählen
+
+== GESPROCHENER TEXT ==
+0:01  Ein Medium liegt in der Datenbank oder als Datei im Ordner. Du kannst jederzeit wechseln.
+0:07  Das Blatt „Umlagern“ zeigt zu jeder Fassung, wo sie liegt.
+0:11  Verweise liegen als Datei im Ordner. Eingelagert heißt: in der Datenbank. Adressen zeigen ins Netz.
+0:19  Die Fotos im Ordner sollen in die Datenbank: „Verweise“, „Alle wählen“, „Einlagern“.
+0:25  Jede Datei wird gelesen und geprüft. Im Ordner bleibt sie trotzdem liegen.
+0:30  Drei Fotos sind jetzt eingelagert. Eine Datei fehlt, das hält die anderen nicht auf.
+0:37  Zurück geht es genauso, mit dem Ordner MEDIEN als Ziel.
+0:42  Die Datenbank schreibt die Datei und prüft sie. Erst danach löscht sie den eigenen Inhalt.
+0:51  Das Protokoll hält jeden Schritt fest, auch den gescheiterten und warum.
+0:57  Viel Freude beim Umlagern! Im letzten Video öffnen wir das Dashboard.
+
+== SIEHE AUCH ==
+E05 Medien anlegen
+E08 Abgleich
+E10 Dashboard
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.8; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Die Liste der Erklärvideos am Anfang ist echt. Das Umlagern ist nachgespielt, weil der Mitschnitt nur liest. Die Fotos und ihr Ordner
+sind für den Film gemacht, in der Datenbank gibt es sie nicht.
