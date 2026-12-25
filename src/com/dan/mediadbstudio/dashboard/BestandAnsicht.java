@@ -1,11 +1,9 @@
 package com.dan.mediadbstudio.dashboard;
 
 import com.dan.fbarchart.DefaultFBarChartModel;
-import com.dan.fbarchart.FBarChart;
 import com.dan.fbarchart.FBarChartDataset;
 import com.dan.fbarchart.FBarChartLegend;
 import com.dan.flinechart.DefaultFLineChartModel;
-import com.dan.flinechart.FLineChart;
 import com.dan.flinechart.FLineChartSeries;
 import com.dan.fpiechart.DefaultFPieChartModel;
 import com.dan.fpiechart.FPieChart;
@@ -50,14 +48,14 @@ final class BestandAnsicht extends Blatt {
     private final Kennzahl marken = new Kennzahl(Glyphe.DETAIL, "Marken");
     private final Kennzahl laufzeit = new Kennzahl(Glyphe.BETRACHTER, "Laufzeit");
     private final Kennzahl inhalte = new Kennzahl(Glyphe.DASHBOARD, "Größe");
-    private final FBarChart arten = new FBarChart();
+    private final Balkendiagramm arten = new Balkendiagramm();
     private final FBarChartLegend legende = new FBarChartLegend();
     private final Abteil artenAbteil;
     private final FPieChart ring = new FPieChart();
     private final Querbalken speicher = new Querbalken();
     private final Tafel<Tabelle> tafel;
     private final Tafel<Formatzahl> formate;
-    private final FLineChart linie = new FLineChart();
+    private final Liniendiagramm linie = new Liniendiagramm();
     private final Textzeile verlaufSatz = satz(" ");
     private transient Stand stand;
     private transient List<String> rubriken = List.of();

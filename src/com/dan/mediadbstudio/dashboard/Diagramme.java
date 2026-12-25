@@ -7,6 +7,14 @@ import com.dan.flinechart.FLineChart;
 import com.dan.fpiechart.FPieChart;
 import com.dan.fstyle.FFontRole;
 import com.dan.mediadbstudio.oberflaeche.Look;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
+import java.awt.Transparency;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.util.function.Consumer;
+import javax.swing.JComponent;
 
 /**
  * Wie das Dashboard die Diagramme aus FStyle einsetzt (Befund J0 in ORD_Studio): Keines folgt dem Thema von selbst, also färbt
@@ -16,6 +24,47 @@ import com.dan.mediadbstudio.oberflaeche.Look;
 public final class Diagramme {
 
     private Diagramme() {
+    }
+
+    /**
+     * Malt ein Diagramm in ein Bild und das Bild an seinen Platz. {@code FBarChart} und {@code FLineChart} aus FStyle
+     * setzen für ihre Balken und Linien einen eigenen Ausschnitt ({@code setClip}), statt den vorhandenen zu verkleinern
+     * ({@code clipRect}). In einem Reiter, der rollt, malten sie deshalb über Kennzahlen und Reiter hinweg. Ein Bild kann
+     * das nicht. Es hat die Auflösung des Bildschirms, damit die Schrift auch bei 125 oder 150 % scharf bleibt.
+     */
+    static void imAusschnitt(Graphics g, JComponent c, Consumer<Graphics> maler) {
+        int w = c.getWidth();
+        int h = c.getHeight();
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        Graphics2D ziel = (Graphics2D) g.create();
+        try {
+            AffineTransform t = ziel.getTransform();
+            double sx = t.getScaleX() > 0 ? t.getScaleX() : 1;
+            double sy = t.getScaleY() > 0 ? t.getScaleY() : 1;
+            int bw = (int) Math.ceil(w * sx);
+            int bh = (int) Math.ceil(h * sy);
+            GraphicsConfiguration k = c.getGraphicsConfiguration();
+            BufferedImage bild = k == null ? new BufferedImage(bw, bh, BufferedImage.TYPE_INT_ARGB_PRE)
+                    : k.createCompatibleImage(bw, bh, Transparency.TRANSLUCENT);
+            Graphics2D b = bild.createGraphics();
+            try {
+                b.setRenderingHints(ziel.getRenderingHints());
+                b.scale(sx, sy);
+                b.setFont(ziel.getFont());
+                b.setColor(ziel.getColor());
+                maler.accept(b);
+            } finally {
+                b.dispose();
+            }
+            // Punkt für Punkt, ohne noch einmal zu skalieren
+            ziel.setTransform(AffineTransform.getTranslateInstance(Math.round(t.getTranslateX()), Math.round(t
+                    .getTranslateY())));
+            ziel.drawImage(bild, 0, 0, null);
+        } finally {
+            ziel.dispose();
+        }
     }
 
     static void faerben(FBarChart b) {

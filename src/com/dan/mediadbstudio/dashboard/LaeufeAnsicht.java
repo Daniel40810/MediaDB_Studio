@@ -1,7 +1,6 @@
 package com.dan.mediadbstudio.dashboard;
 
 import com.dan.fbarchart.DefaultFBarChartModel;
-import com.dan.fbarchart.FBarChart;
 import com.dan.fbarchart.FBarChartDataset;
 import com.dan.fbarchart.FBarChartLegend;
 import com.dan.mediadbstudio.dashboard.DashboardDienst.Lauf;
@@ -45,7 +44,7 @@ final class LaeufeAnsicht extends Blatt {
     private final Kennzahl abgleich = new Kennzahl(Glyphe.AKTUALISIEREN, "Abgleiche");
     private final Kennzahl umlagern = new Kennzahl(Glyphe.BAUM, "Umgelagert");
     private final Kennzahl fehler = new Kennzahl(Glyphe.DETAIL, "Mit Fehlern");
-    private final FBarChart tage = new FBarChart();
+    private final Balkendiagramm tage = new Balkendiagramm();
     private final FBarChartLegend legende = new FBarChartLegend();
     private final Textzeile tageSatz = satz(" ");
     private final Tafel<Lauf> tafel;

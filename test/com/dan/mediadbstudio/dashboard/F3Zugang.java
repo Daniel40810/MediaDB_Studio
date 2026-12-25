@@ -453,6 +453,63 @@ public final class F3Zugang {
         }
     }
 
+    /**
+     * Malt jedes Bauteil der fünf Reiter mit einem Ausschnitt in seiner Mitte und sieht nach, ob außerhalb etwas steht
+     * (seit 0.14.2). Beim Rollen ist der Ausschnitt das, was vom Bauteil zu sehen ist – wer ihn verlässt, malt über
+     * Kennzahlen und Reiter.
+     */
+    public static List<String> ausserhalb(Modul m) throws Exception {
+        List<String> l = new ArrayList<>();
+        String vorher = vorderer(m);
+        for (String r : DashboardModul.REITER) {
+            reiter(m, r);
+            SwingUtilities.invokeAndWait(() -> {
+                javax.swing.RepaintManager rm = javax.swing.RepaintManager.currentManager(null);
+                boolean puffer = rm.isDoubleBufferingEnabled();
+                rm.setDoubleBufferingEnabled(false);
+                try {
+                    ausserhalb(r, r.equals(DashboardModul.UEBERSICHT) ? d(m).uebersicht() : blatt(m, r), l);
+                } finally {
+                    rm.setDoubleBufferingEnabled(puffer);
+                }
+            });
+        }
+        reiter(m, vorher);
+        return l;
+    }
+
+    private static void ausserhalb(String wo, Component c, List<String> l) {
+        int w = c.getWidth();
+        int h = c.getHeight();
+        if (!c.isVisible() || w < 8 || h < 8) {
+            return;
+        }
+        java.awt.image.BufferedImage b = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = b.createGraphics();
+        Rectangle mitte = new Rectangle(w / 4, h / 4, w / 2, h / 2);
+        g.setClip(mitte);
+        c.paint(g);
+        g.dispose();
+        int[] p = b.getRGB(0, 0, w, h, null, 0, w);
+        int daneben = 0;
+        for (int i = 0; i < p.length; i++) {
+            if (p[i] != 0 && !mitte.contains(i % w, i / w)) {
+                daneben++;
+            }
+        }
+        List<String> innen = new ArrayList<>();
+        if (c instanceof Container u) {
+            for (Component k : u.getComponents()) {
+                ausserhalb(wo, k, innen);
+            }
+        }
+        // schuld ist das innerste Bauteil: Was darüber liegt, malt nur mit, was dieses malt
+        if (daneben > 0 && innen.isEmpty()) {
+            l.add(wo + ": " + name(c) + " malt " + daneben + " Punkte außerhalb");
+        }
+        l.addAll(innen);
+    }
+
     /** Rollt den vorderen Reiter ganz nach unten ({@code true}) oder oben. */
     public static void rolle(Modul m, String reiter, boolean unten) throws Exception {
         SwingUtilities.invokeAndWait(() -> {

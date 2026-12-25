@@ -467,6 +467,9 @@ public final class F3SmokeTest {
                     "Erklärvideos") && spuren.meldungen.contains("Bericht gespeichert: stand.md"), spuren.meldungen
                     .toString());
 
+            p.gleich("beim Rollen bleibt jedes Bauteil in seinem Ausschnitt: Kein Diagramm malt über Kennzahlen und Reiter",
+                    "[]", F3Zugang.ausserhalb(m).toString());
+
             // Fehler beim Lesen
             spuren.meldungen.clear();
             fake.scheitert("mdb_info.version", "ORA-03113: End-of-File auf Kommunikationskanal");
