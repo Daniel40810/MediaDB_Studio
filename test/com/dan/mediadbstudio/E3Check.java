@@ -231,9 +231,17 @@ public final class E3Check {
                 + eins("SELECT COUNT(*) FROM erklaervideo_fassung_v f JOIN erklaervideo m ON m.medium_id = f.medium_id"
                 + " WHERE f.hauptfassung = 'J' AND m.dauer_ms IS NOT NULL AND ABS(f.eig_dauer_ms - m.dauer_ms) > 2000")
                 + " – die Dauer am Medium bleibt, wie sie eingetragen ist");
-        p.gleich("das Lesen hat geaendert_am keiner Fassung angefasst", "0", eins("SELECT COUNT(*) FROM"
-                + " erklaervideo_fassung WHERE eig_gelesen_von = 'ORDX' AND geaendert_am IS NOT NULL AND geaendert_am >="
-                + " eig_gelesen_am - 2 / 86400"));
+        // Nachgezogen am 25.12.2026: Die Prüfung zählte jede Fassung, die nach dem Lesen geändert wurde – auch eine,
+        // die danach umgelagert ist (seit F2). Fasste das Lesen geaendert_am an, stünde dort die Zeit des Lesens.
+        List<String> beimLesen = zeilen("SELECT kennung || ' „' || bezeichnung || '“' FROM erklaervideo_fassung_v WHERE"
+                + " eig_gelesen_von = 'ORDX' AND geaendert_am BETWEEN eig_gelesen_am - 2 / 86400 AND eig_gelesen_am + 2 /"
+                + " 86400 ORDER BY fassung_id").stream().map(z -> z[0]).toList();
+        p.pruefe("das Lesen hat geaendert_am keiner Fassung angefasst", beimLesen.isEmpty(), beimLesen.isEmpty() ? null
+                : beimLesen.size() + " im selben Augenblick gelesen und geändert: " + beimLesen.subList(0, Math.min(5,
+                beimLesen.size())) + " – auch „Geänderte auffrischen“ tut beides zugleich");
+        p.info("danach geändert, etwa umgelagert: " + eins("SELECT COUNT(*) || NVL2(MIN(kennung), ' – ' || MIN(kennung || '"
+                + " „' || bezeichnung || '“ ' || TO_CHAR(geaendert_am, 'DD.MM.YYYY HH24:MI')), '') FROM"
+                + " erklaervideo_fassung_v WHERE geaendert_am > eig_gelesen_am + 2 / 86400"));
         p.info("Medien/Fassungen/Marken/letzte Änderung der Medien: " + erklaervideo() + " (in e2_check.txt stand vor"
                 + " dem Nachtrag 40/121/691/20261224214253)");
         p.info("Adressen (liest das Studio, „Alle nachlesen“ in der Bibliothek): " + eins("SELECT COUNT(*) || ', davon"

@@ -1200,6 +1200,8 @@ final class FakeJdbc {
         private List<Object[]> letzte = Collections.emptyList();
         /** Die Stellen der OUT-Parameter in der Reihenfolge, in der sie angemeldet wurden: die n-te liest Spalte n. */
         private final List<Integer> aus = new ArrayList<>();
+        /** Gibt die Funktion einen REF CURSOR zurück? */
+        private boolean zeiger;
 
         private Object ausgabe(Object[] a) {
             int spalte = a != null && a.length > 0 && a[0] instanceof Integer i ? Math.max(0, aus.indexOf(i)) : 0;
@@ -1245,6 +1247,9 @@ final class FakeJdbc {
                     return ausgabe(a) instanceof Number z ? z.longValue() : 0L;
                 case "getInt":
                     return ausgabe(a) instanceof Number z ? z.intValue() : 0;
+                case "getObject":
+                    // ein REF CURSOR (seit F3): Die Zeilen der Antwort sind sein Inhalt
+                    return zeiger ? ergebnis(letzte) : ausgabe(a);
                 case "cancel":
                     abgebrochen.countDown();
                     return null;
@@ -1252,6 +1257,7 @@ final class FakeJdbc {
                     if (a != null && a.length > 0 && a[0] instanceof Integer i && !aus.contains(i)) {
                         aus.add(i);
                     }
+                    zeiger |= a != null && a.length > 1 && Integer.valueOf(oracle.jdbc.OracleTypes.CURSOR).equals(a[1]);
                     return null;
                 case "close":
                     return null;

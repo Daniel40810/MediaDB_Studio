@@ -80,6 +80,9 @@ final class UmlagerBlatt extends JPanel {
     private boolean stellt;
     private volatile boolean abbruch;
     private int ladungen;
+    /** Von außen gewünscht (seit F3): welche Speicherart zu sehen ist, oder das Protokoll; gilt nach dem Lesen. */
+    private String artWunsch;
+    private boolean protokollWunsch;
 
     UmlagerBlatt(Melder melder, Runnable geaendert) {
         this.melder = melder;
@@ -154,6 +157,16 @@ final class UmlagerBlatt extends JPanel {
         gelesen = false;
     }
 
+    /**
+     * Was nach dem nächsten Lesen zu sehen sein soll: die Fassungen einer Speicherart ({@code null}: alle) oder das
+     * Protokoll.
+     */
+    void wuensche(String speicherart, boolean protokoll) {
+        artWunsch = speicherart == null ? ALLE : speicherart;
+        protokollWunsch = protokoll;
+        protokollSicht = false;
+    }
+
     /** Wird gezeigt: lesen, wenn noch nicht gelesen. */
     void gezeigt() {
         if (!gelesen && !arbeitet()) {
@@ -195,6 +208,10 @@ final class UmlagerBlatt extends JPanel {
                 if (danach != null) {
                     melder.melde(danach, false);
                 }
+                if (protokollWunsch) {
+                    protokollWunsch = false;
+                    protokollZeigen(true);
+                }
             }, x -> {
                 laedt = false;
                 if (s != sitzung) {
@@ -223,7 +240,8 @@ final class UmlagerBlatt extends JPanel {
                     adressen++;
                 }
             }
-            String art = arten.gewaehlt();
+            String art = artWunsch != null ? artWunsch : arten.gewaehlt();
+            artWunsch = null;
             arten.setzen(List.of(new Schalterleiste.Schalter(ALLE, "Alle", null, alle.size()),
                     new Schalterleiste.Schalter(UmlagerDienst.BFILE, "Verweise", Look.primaer(), verweise),
                     new Schalterleiste.Schalter(UmlagerDienst.BLOB, "Eingelagert", Look.ok(), drinnen),

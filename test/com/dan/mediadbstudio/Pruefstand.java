@@ -8,8 +8,8 @@ import java.util.List;
  */
 final class Pruefstand {
 
-    /** Die Module, die noch geplant sind (seit F1 ist der Abgleich gebaut). */
-    static final List<String> GEPLANT = List.of("dashboard");
+    /** Die Module, die noch geplant sind – seit F3, dem Dashboard, keines mehr. */
+    static final List<String> GEPLANT = List.of();
 
     /**
      * Der eine Nachtrag, der etwas tut: Er heißt wie die Version des Schemas; die älteren verweisen auf ihn.

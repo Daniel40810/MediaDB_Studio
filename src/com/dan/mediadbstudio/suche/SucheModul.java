@@ -160,6 +160,12 @@ public final class SucheModul implements Modul {
     private int suchen0;
     private int bilderOffen;
     private long letzteMs;
+    /** Was das Dashboard gefiltert sehen möchte; gilt, sobald Katalog und Formate gelesen sind. */
+    private transient Wunsch wunsch;
+
+    /** Ein Filter von außen: Mediatabelle, Art und Format; {@code null} filtert nicht. */
+    private record Wunsch(String tabelle, String art, String format) {
+    }
 
     public SucheModul() {
         bauen();
@@ -215,6 +221,7 @@ public final class SucheModul implements Modul {
         suchLauf++;
         sucht = false;
         oeffnet = false;
+        wunsch = null;
         melde(null, false);
         zeigen();
         if (s != null && blatt.isShowing()) {
@@ -336,11 +343,13 @@ public final class SucheModul implements Modul {
             filterpillen();
             pillen();
             zeigen();
+            wunschErfuellen();
         }, x -> {
             laedtStand = false;
             if (s != sitzung) {
                 return;
             }
+            wunsch = null;
             katalog = null;
             indizes = List.of();
             gelesen = true;
@@ -454,6 +463,46 @@ public final class SucheModul implements Modul {
             melde(x instanceof SQLException q2 ? SucheDienst.meldung(q2) : Protokoll.kurz(x), true);
             schalter();
         });
+    }
+
+    /**
+     * Zeigt ohne Suchwort die Medien, die ein Filter durchlässt – vom Dashboard aus (seit F3). Suchwort, Bereich und
+     * der Filter von vorher weichen. Katalog und Formate liest das Modul dafür neu.
+     *
+     * @param tabelle die Mediatabelle, deren Treffer zu sehen sind; {@code null}: alle
+     * @param art     FILM, BILD, TON …; {@code null}: alle
+     * @param format  das Format, wie es in den Eigenschaften steht; {@code null}: alle
+     */
+    public void zeigeGefiltert(String tabelle, String art, String format) {
+        if (sitzung == null) {
+            return;
+        }
+        wunsch = new Wunsch(tabelle, art, format);
+        if (!laedtStand) {
+            aktualisieren();
+        }
+    }
+
+    private void wunschErfuellen() {
+        Wunsch w = wunsch;
+        wunsch = null;
+        if (w == null || gesperrt()) {
+            return;
+        }
+        stelltFilter = true;
+        try {
+            suchfeld.setText("");
+            artwahl.waehle(w.art() == null ? ALLE : w.art());
+            dauerwahl.waehle(ALLE);
+            groessewahl.waehle(ALLE);
+            formatwahl.waehle(w.format() == null ? ALLE : w.format());
+        } finally {
+            stelltFilter = false;
+        }
+        // der Schalter der Mediatabelle bleibt beim Suchen an; die Zahlen der übrigen stehen daneben
+        tabellen.setzeAn(Set.of(w.tabelle() != null && angelegte().contains(w.tabelle()) ? w.tabelle() : ALLE));
+        bereiche.setzeAn(Set.of(ALLE));
+        filterGeaendert();
     }
 
     /** Der Filter, wie die vier Pillen ihn gerade zeigen. */

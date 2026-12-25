@@ -103,7 +103,7 @@ BEGIN
     WHEN OTHERS THEN
       l_version := SUBSTR(SQLERRM, 1, 50);
   END;
-  melde(l_version = '0.6.1', 'mdb_info.version: ' || l_version);
+  melde(l_version = '0.6.2', 'mdb_info.version: ' || l_version);
 
   SELECT COUNT(*) INTO l_quellen
     FROM mediadb.mdb_quelle

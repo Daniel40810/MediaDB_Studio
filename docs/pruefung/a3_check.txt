@@ -1,11 +1,11 @@
 MediaDB_Studio · A3 Check – Lader und Probedaten
-Lauf 25.12.2026 00:58:55 · Java 21.0.8 · MediaDB_Studio 0.5.0 (Stufe C3)
+Lauf 25.12.2026 12:38:37 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   info    verbunden: MEDIADB @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
 
 == 1 Schema
   ok      angemeldet als MEDIADB – MEDIADB
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C3-1
-  ok      mdb_info.version – 0.4.1
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F3-1
+  ok      mdb_info.version – 0.6.2
   ok      alle 10 Objekte des Laders sind da
   ok      alle Objekte im Schema sind gültig
   ok      Quelle STANDBILDER: Zustand OK – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien\standbilder
@@ -36,23 +36,24 @@ Danach zeichnet es um jeden Ort einen Kreis von fünf Kilometern und holt die Ka
 
 == 3 Probedaten gegen videos.json
   ok      VIDEOS_ORD: 10 Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand, Datum, Textdatei mit SHA-256)
-  ok      VIDEOS_ORD: 20 Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json
+  ok      VIDEOS_ORD: 20 Filme – Datei, Größe und SHA-256 wie videos.json, als BFILE, wenn du sie nicht umgelagert hast
   ok      VIDEOS_ORD: Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json
   ok      VIDEOS_ORD: Marken des gesprochenen Textes, je Folge so viele wie Zeilen in der Textdatei
   ok      VIDEOS_CTX: 10 Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand, Datum, Textdatei mit SHA-256)
-  ok      VIDEOS_CTX: 20 Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json
+  ok      VIDEOS_CTX: 20 Filme – Datei, Größe und SHA-256 wie videos.json, als BFILE, wenn du sie nicht umgelagert hast
   ok      VIDEOS_CTX: Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json
   ok      VIDEOS_CTX: Marken des gesprochenen Textes, je Folge so viele wie Zeilen in der Textdatei
   ok      VIDEOS_GEOTIFF: 10 Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand, Datum, Textdatei mit SHA-256)
-  ok      VIDEOS_GEOTIFF: 20 Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json
+  ok      VIDEOS_GEOTIFF: 20 Filme – Datei, Größe und SHA-256 wie videos.json, als BFILE, wenn du sie nicht umgelagert hast
   ok      VIDEOS_GEOTIFF: Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json
   ok      VIDEOS_GEOTIFF: Marken des gesprochenen Textes, je Folge so viele wie Zeilen in der Textdatei
   ok      VIDEOS_ORADEV: 10 Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand, Datum, Textdatei mit SHA-256)
-  ok      VIDEOS_ORADEV: 20 Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json
+  ok      VIDEOS_ORADEV: 20 Filme – Datei, Größe und SHA-256 wie videos.json, als BFILE, wenn du sie nicht umgelagert hast
   ok      VIDEOS_ORADEV: Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json
   ok      VIDEOS_ORADEV: Marken des gesprochenen Textes, je Folge so viele wie Zeilen in der Textdatei
   ok      zusammen: Medien – 40
-  ok      zusammen: Fassungen je Speicherart – 80 BFILE, 40 BLOB, 1 URL
+  ok      zusammen: Fassungen je Speicherart, wie der Lader sie anlegte – Umgelagertes zählt mit seiner ersten – 80 BFILE, 40 BLOB, 1 URL
+  info    umgelagerte Filme: VIDEOS_CTX/E01 „Original“ BLOB
   ok      zusammen: Kapitel – 252
   info    Marken des gesprochenen Textes: 439 · Laufzeit zusammen 2732 s
   ok      jedes Medium hat genau eine Hauptfassung – 40 · 40
@@ -87,7 +88,7 @@ Danach zeichnet es um jeden Ort einen Kreis von fünf Kilometern und holt die Ka
   ok      Ladezeilen: Ergebnis je Datei mit der Fehlernummer – a3check_eins.txt UNVERAENDERT | a3check_fehlt.txt FEHLER ORA-20904 | a3check_ohne_datei.txt FEHLER ORA-20923 | a3check_falsche_zahl.txt FEHLER ORA-20922 | a3check_falsches_datum.txt FEHLER ORA-20922 | a3check_ohne_kopf.txt FEHLER ORA-20921 | a3check_ohne_kennung.txt GELADEN | a3check_eins.txt FEHLER ORA-20901
   ok      gescheiterte Dateien hinterlassen kein Medium; ohne KENNUNG zählt der Dateiname – MEDIEN/P1, MEDIEN/a3check_ohne_kennung
   ok      Hinweis im Protokoll: Kopfzeilen, zu denen es keine Spalte gibt – Kopfzeilen ohne Spalte: KAMERA, UNBEKANNT
-  ok      lade in einen beendeten Lauf: ORA-20920 – ORA-20920: Der Ladelauf 4 ist schon beendet.
+  ok      lade in einen beendeten Lauf: ORA-20920 – ORA-20920: Der Ladelauf 23 ist schon beendet.
   ok      lade in einen unbekannten Lauf: ORA-20920 – ORA-20920: Den Ladelauf -1 gibt es nicht.
   ok      medium in eine unbekannte Mediatabelle: ORA-20910 – ORA-20910: Die Mediatabelle GIBTSNICHT steht nicht im Katalog.
   ok      medium in einen Entwurf: ORA-20912 – ORA-20912: Die Mediatabelle A3CHECK_E ist noch ein Entwurf - erst mdb_tabellen.anlegen.
@@ -112,7 +113,7 @@ Danach zeichnet es um jeden Ort einen Kreis von fünf Kilometern und holt die Ka
   ok      eine Quelle, auf die Medien verweisen, lässt sich nicht austragen: ORA-20908 – ORA-20908: Die Quelle MEDIEN wird noch von Medien benutzt (Beschreibung oder Fassung) und laesst sich deshalb nicht austragen.
 
 == 8 Nichts geblieben
-  ok      Katalog, Objekte und Probedaten vorher = nachher – 1 Mediatabellen · 70 Objekte · 1 Ladeläufe · 40 Medien · 121 Fassungen · 691 Marken
+  ok      Katalog, Objekte und Probedaten vorher = nachher – 1 Mediatabellen · 138 Objekte · 1 Ladeläufe · 40 Medien · 121 Fassungen · 691 Marken
   ok      keine Prüfdateien mehr im Ordner medien – []
 
-90 bestanden, 0 fehlgeschlagen, 4 Hinweise · 8397 ms
+90 bestanden, 0 fehlgeschlagen, 5 Hinweise · 11186 ms

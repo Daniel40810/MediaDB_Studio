@@ -1,0 +1,421 @@
+
+MediaDB_Studio - Schema MEDIADB - Nachtrag 0.6.2
+================================================
+vorher: MEDIADB 0.6.1
+EXECUTE auf CTXSYS.CTX_DDL: vorhanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 20 MEDIADB: Paket MDB_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 24 MEDIADB: Paket MDB_FEHLER ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+=== 25 MEDIADB: Paket MDB_QUELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 32a MEDIADB: Paket MDB_SUCHE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+Prozedur wurde erstellt.
+
+Keine Fehler.
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 32b MEDIADB: Paket MDB_EIGENSCHAFTEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 33 MEDIADB: Paket MDB_TABELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 44 MEDIADB: Paket MDB_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 60 MEDIADB: Paket MDB_MEDIEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 70 MEDIADB: Sequenzen (Abgleich) ===
+
+Session wurde geändert.
+
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+MDB_ABGLEICHLAUF_SEQ: schon da
+MDB_ABGLEICH_ZEILE_SEQ: schon da
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 71 MEDIADB: Tabellen (Abgleich) ===
+
+Session wurde geändert.
+
+MDB_TABELLE_QUELLE: schon da
+MDB_TABELLE_QUELLE_Q_IX: schon da
+MDB_ABGLEICHLAUF: schon da
+MDB_ABGLEICHLAUF_T_IX: schon da
+MDB_ABGLEICH_ZEILE: schon da
+MDB_ABGLEICH_ZEILE_A_IX: schon da
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 72 MEDIADB: Trigger (Abgleich) ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+=== 73 MEDIADB: Paket MDB_ABGLEICH ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 74 MEDIADB: Sichten (Abgleich) ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 80 MEDIADB: Sequenzen (Umlagern) ===
+
+Session wurde geändert.
+
+MDB_UMLAGERUNG_SEQ: schon da
+MDB_UMLAGERLAUF_SEQ: schon da
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 81 MEDIADB: Tabelle (Umlagern) ===
+
+Session wurde geändert.
+
+MDB_UMLAGERUNG: schon da
+MDB_UMLAGERUNG_T_IX: schon da
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 82 MEDIADB: Trigger (Umlagern) ===
+
+Session wurde geändert.
+
+
+Trigger wurde erstellt.
+
+Keine Fehler.
+
+=== 83 MEDIADB: Paket MDB_UMLAGERN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 85 MEDIADB: Sicht (Dashboard) ===
+
+Session wurde geändert.
+
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 86 MEDIADB: Paket MDB_DASHBOARD ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== Neu uebersetzen, was ungueltig ist ===
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Uebersetzt? ===
+alle Objekte gueltig
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Suche einrichten: Einstellungen, dann je Mediatabelle zwei Indizes und ein Trigger ===
+gemeinsame Einstellungen: 4 von 4
+ERKLAERVIDEO: angelegt oder schon da (33 ms)
+1 Mediatabellen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+TABELLE                  TEIL     INDEX_NAME                     ZUSTAND    AUSSTEHEND     FEHLER LETZTER_FEHLER
+------------------------ -------- ------------------------------ ---------- ---------- ---------- ------------------------------------------------------------
+ERKLAERVIDEO             MARKEN   ERKLAERVIDEO_MARKE_SX          INDEXED             0          0
+ERKLAERVIDEO             MEDIEN   ERKLAERVIDEO_SX                INDEXED             0          0
+
+2 Zeilen ausgewählt.
+
+
+=== Fassungen nachruesten: drei Spalten, Trigger und Sicht je Mediatabelle ===
+ERKLAERVIDEO: nachgeruestet oder schon auf dem Stand
+1 Mediatabellen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Eigenschaften nachlesen: was eingelagert oder verwiesen ist, liest ORDX ===
+ORDX 1.0.0
+ERKLAERVIDEO: 0 gelesen, 0 nicht lesbar, 0 bleiben dem Studio (3 ms)
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Abgleich: jeder Mediatabelle die Quellen zuordnen, die ihre Medien benutzen ===
+ERKLAERVIDEO: 0 Quellen neu zugeordnet
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+TABELLE                  QUELLE               ART        PFAD
+------------------------ -------------------- ---------- ------------------------------------------------------------------------------------------
+ERKLAERVIDEO             VIDEOS_CTX           LESEN      C:\Users\Dan40810\Documents\NetBeansProjects\CTX_Studio\docs\videos
+ERKLAERVIDEO             VIDEOS_GEOTIFF       LESEN      C:\Users\Dan40810\Documents\NetBeansProjects\GeoTiffReader\docs\videos
+ERKLAERVIDEO             VIDEOS_ORADEV        LESEN      C:\Users\Dan40810\Documents\NetBeansProjects\Oracle_Developer\docs\videos
+ERKLAERVIDEO             VIDEOS_ORD           LESEN      C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\docs\videos
+
+4 Zeilen ausgewählt.
+
+
+=== Dashboard: jede Abfrage einmal zur Probe ===
+tabellen                         1 Zeilen     16 ms
+arten                            1 Zeilen      1 ms
+speicherarten                    3 Zeilen      0 ms
+formate                          2 Zeilen      0 ms
+zuwachs                          1 Zeilen      0 ms
+platz                            5 Zeilen   1881 ms
+tablespaces                      1 Zeilen    144 ms
+quellen                          6 Zeilen   1102 ms
+abgleiche                        4 Zeilen     16 ms
+groesste                        10 Zeilen     17 ms
+doppelte                         0 Zeilen      0 ms
+laeufe                          22 Zeilen     19 ms
+laufzeilen LADEN                40 Zeilen     13 ms
+laufzeilen ABGLEICH              0 Zeilen      0 ms
+laufzeilen UMLAGERN              0 Zeilen      8 ms
+laufzeilen EINZELN               0 Zeilen      0 ms
+zustand                          7 Zeilen    521 ms
+offen                            5 Zeilen   1008 ms
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Ergebnis ===
+nachher: MEDIADB 0.6.2, Stand F3-1
+Text-Indizes: 2 von 2, Fehler beim Indizieren: 0
+Mediatabellen mit den Spalten der Eigenschaften: 1 von 1
+Objekte des Abgleichs: 12 von 12
+Objekte des Umlagerns: 6 von 6
+Objekte des Dashboards: 3 von 3
+Mediatabellen im Katalog: 1 - unveraendert
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Nachtrag 0.6.2 abgeschlossen.
+Naechster Schritt: in NetBeans F3Check als MEDIADB.

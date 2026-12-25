@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.concurrent.CancellationException;
 import oracle.jdbc.OracleBfile;
 import oracle.jdbc.OracleResultSet;
+import oracle.jdbc.OracleTypes;
 
 /**
  * Der Zugriff auf die Datenbank innerhalb eines Auftrags der {@link Sitzung}.
@@ -189,6 +190,42 @@ public final class Abfrage {
             return t;
         } catch (SQLException | RuntimeException x) {
             Protokoll.sql(sql, Arrays.asList(protokollWerte), ms(t0), -1, x);
+            throw x;
+        } finally {
+            laufend = null;
+        }
+    }
+
+    /**
+     * Alle Zeilen des Zeigers, den eine Funktion der Datenbank liefert ({@code SYS_REFCURSOR}, seit F3).
+     *
+     * @param funktion der Aufruf mit Platzhaltern, z. B. {@code mdb_dashboard.groesste(?)}
+     */
+    public <T> List<T> zeiger(String funktion, Zeilenleser<T> leser, Object... binde) throws SQLException {
+        String sql = "BEGIN ? := " + funktion + "; END;";
+        long t0 = System.nanoTime();
+        List<T> aus = new ArrayList<>();
+        try (CallableStatement cs = verbindung.prepareCall(sql)) {
+            cs.registerOutParameter(1, OracleTypes.CURSOR);
+            for (int i = 0; i < binde.length; i++) {
+                if (binde[i] == null) {
+                    cs.setNull(i + 2, Types.VARCHAR);
+                } else {
+                    cs.setObject(i + 2, binde[i]);
+                }
+            }
+            laufend = cs;
+            cs.execute();
+            try (ResultSet rs = (ResultSet) cs.getObject(1)) {
+                rs.setFetchSize(200);
+                while (rs.next()) {
+                    aus.add(leser.lesen(rs));
+                }
+            }
+            gut(sql, Arrays.asList(binde), ms(t0), aus.size());
+            return aus;
+        } catch (SQLException | RuntimeException x) {
+            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, x);
             throw x;
         } finally {
             laufend = null;

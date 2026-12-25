@@ -120,6 +120,19 @@ public final class AbgleichModul implements Modul {
     private boolean beschaeftigt;
     private boolean stellt;
     private int ladungen;
+    private int liesLauf;
+    /** Was das Dashboard zeigen möchte; gilt, sobald gelesen ist. */
+    private Wunsch wunsch;
+
+    /**
+     * Ein Blatt mit seiner Wahl, von außen gewünscht (seit F3).
+     *
+     * @param quelle      für den Abgleich: die Quelle, {@code null}: alle
+     * @param speicherart für das Umlagern: BLOB, BFILE oder URL, {@code null}: alle
+     * @param protokoll   für das Umlagern: statt der Fassungen das Protokoll
+     */
+    private record Wunsch(String blatt, String tabelle, String quelle, String speicherart, boolean protokoll) {
+    }
 
     public AbgleichModul() {
         bauen();
@@ -170,6 +183,7 @@ public final class AbgleichModul implements Modul {
         gelesen = false;
         laedt = false;
         beschaeftigt = false;
+        wunsch = null;
         umlagern.setze(s, null);
         melde(null, false);
         zeigen();
@@ -189,6 +203,35 @@ public final class AbgleichModul implements Modul {
     public void beiZeigen(Zeiger z) {
         zeiger = z;
         schalter();
+    }
+
+    // ------------------------------------------------------------------ von außen (seit F3)
+
+    /** Zeigt das Blatt „Abgleich“ für eine Mediatabelle und eine Quelle; {@code null}: die gewählte, alle. */
+    public void zeigeAbgleich(String tabelle, String quelle) {
+        wuensche(new Wunsch(ABGLEICH, tabelle, quelle, null, false));
+    }
+
+    /** Zeigt das Blatt „Umlagern“ für eine Mediatabelle mit den Fassungen einer Speicherart; {@code null}: alle. */
+    public void zeigeUmlagern(String tabelle, String speicherart) {
+        wuensche(new Wunsch(UMLAGERN, tabelle, null, speicherart, false));
+    }
+
+    /** Zeigt auf dem Blatt „Umlagern“ das Protokoll einer Mediatabelle. */
+    public void zeigeUmlagerprotokoll(String tabelle) {
+        wuensche(new Wunsch(UMLAGERN, tabelle, null, null, true));
+    }
+
+    private void wuensche(Wunsch w) {
+        if (sitzung == null || sitzung.geschlossen()) {
+            return;
+        }
+        if (beschaeftigt || umlagern.laeuft()) {
+            melde("Hier läuft noch etwas – die Wahl bleibt so lange, wie sie ist.", false);
+            return;
+        }
+        wunsch = w;
+        lies(null);
     }
 
     // ------------------------------------------------------------------ Zustand (auch für die Prüfklassen)
@@ -275,13 +318,14 @@ public final class AbgleichModul implements Modul {
         unterzeile.setForeground(Look.leise());
         unterzeile.setText(s.beschreibung() + " · wird gelesen …");
         schalter();
-        String wunsch = gewaehlteTabelle;
+        int lauf = ++liesLauf;
+        String soll = wunsch != null && wunsch.tabelle() != null ? wunsch.tabelle() : gewaehlteTabelle;
         s.auftrag("Abgleich: Katalog, Quellen und Befunde lesen", a -> {
             Stand st = BibliothekDienst.katalog(a);
             String t = null;
             if (st.passt()) {
                 for (Mediatabelle m : st.tabellen()) {
-                    if (m.angelegt() && (t == null || m.name().equals(wunsch))) {
+                    if (m.angelegt() && (t == null || m.name().equals(soll))) {
                         t = m.name();
                     }
                 }
@@ -292,10 +336,10 @@ public final class AbgleichModul implements Modul {
             return new Object[] {st, t, AbgleichDienst.zugeordnet(a, t), AbgleichDienst.quellen(a),
                 AbgleichDienst.letzte(a, t), AbgleichDienst.zeilen(a, t)};
         }, e -> {
-            laedt = false;
-            if (s != sitzung) {
+            if (lauf != liesLauf || s != sitzung) {
                 return;
             }
+            laedt = false;
             uebernimm(e);
             gelesen = true;
             ladungen++;
@@ -304,10 +348,11 @@ public final class AbgleichModul implements Modul {
             }
             zeigen();
         }, x -> {
-            laedt = false;
-            if (s != sitzung) {
+            if (lauf != liesLauf || s != sitzung) {
                 return;
             }
+            laedt = false;
+            wunsch = null;
             katalog = null;
             gelesen = true;
             ladungen++;
@@ -340,17 +385,28 @@ public final class AbgleichModul implements Modul {
         markiert.clear();
         markiert.addAll(bleibt);
         alle = neu;
-        pillen();
+        Wunsch w = wunsch;
+        wunsch = null;
+        pillen(w);
         // das Blatt „Umlagern“ liest neu, sobald es gezeigt wird: Laden und Auffrischen ändern die Fassungen
         umlagern.setze(sitzung, gewaehlteTabelle);
         umlagern.veraltet();
-        if (UMLAGERN.equals(vorn)) {
+        if (w != null) {
+            if (w.tabelle() != null && !w.tabelle().equals(gewaehlteTabelle)) {
+                melde("Die Mediatabelle " + w.tabelle() + " gibt es nicht mehr.", true);
+            }
+            if (UMLAGERN.equals(w.blatt())) {
+                umlagern.wuensche(w.speicherart(), w.protokoll());
+            }
+            blattZeigen(w.blatt());
+        } else if (UMLAGERN.equals(vorn)) {
             umlagern.gezeigt();
         }
     }
 
     /** Füllt die Pillen: Mediatabellen, Quellen der Tabelle, Quellen zum Zuordnen und die Befunde mit Zahlen. */
-    private void pillen() {
+    private void pillen(Wunsch w) {
+        boolean abgleich = w != null && ABGLEICH.equals(w.blatt());
         stellt = true;
         try {
             List<Schalterleiste.Schalter> t = new ArrayList<>();
@@ -366,7 +422,7 @@ public final class AbgleichModul implements Modul {
                 tabellenwahl.waehle(gewaehlteTabelle);
             }
 
-            String quelle = quellenwahl.gewaehlt();
+            String quelle = abgleich ? w.quelle() : quellenwahl.gewaehlt();
             List<Schalterleiste.Schalter> q = new ArrayList<>();
             q.add(new Schalterleiste.Schalter(ALLE, quellen.size() == 1 ? "die eine der Tabelle" : "alle "
                     + quellen.size() + " der Tabelle"));
@@ -389,7 +445,7 @@ public final class AbgleichModul implements Modul {
             zuordnenwahl.waehle(KEINE);
             zuordnenwahl.setVisible(z.size() > 1);
 
-            String befund = befunde.gewaehlt();
+            String befund = abgleich ? null : befunde.gewaehlt();
             int[] n = new int[6];
             for (Zeile x : alle) {
                 n[gruppe(x.befund())]++;

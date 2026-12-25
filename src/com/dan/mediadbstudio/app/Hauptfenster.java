@@ -15,6 +15,7 @@ import com.dan.mediadbstudio.betrachter.wiedergabe.Datenbankstrom;
 import com.dan.mediadbstudio.bibliothek.BibliothekModul;
 import com.dan.mediadbstudio.suche.SucheModul;
 import com.dan.mediadbstudio.abgleich.AbgleichModul;
+import com.dan.mediadbstudio.dashboard.DashboardModul;
 import com.dan.mediadbstudio.modul.GeplantesModul;
 import com.dan.mediadbstudio.modul.Modul;
 import com.dan.mediadbstudio.modul.Modulkatalog;
@@ -216,10 +217,14 @@ public final class Hauptfenster {
         neu("verbindung.abbrechen", "Verbindung", "Laufende Anweisung abbrechen", null, this::abbrechen,
                 () -> sitzung != null && sitzung.beschaeftigt());
 
-        neu("ansicht.aktualisieren", "Ansicht", "Startübersicht aktualisieren", "F5", () -> {
+        neu("ansicht.aktualisieren", "Ansicht", "Aktualisieren", "F5", () -> {
+            if (module.get("dashboard") instanceof DashboardModul d && vorn(d)) {
+                d.neuLesen();
+                return;
+            }
             modulOeffnen(start.kennung());
             start.aktualisieren();
-        });
+        }).hilfe("Ist das Dashboard vorn, liest es neu; sonst öffnet das Studio die Startübersicht und liest sie neu");
         neu("ansicht.protokoll", "Ansicht", "Protokoll", "alt 0", this::protokollZeigen);
         neu("thema.labor", "Ansicht/Thema", "Labor", null, () -> themaSetzen(Thema.LABOR))
                 .schalter(() -> Thema.aktuell() == Thema.LABOR);
@@ -241,7 +246,33 @@ public final class Hauptfenster {
                     .hilfe("Stufe " + m.stufe() + (m.geplant() ? " · geplant" : ""));
         }
 
+        if (module.get("dashboard") instanceof DashboardModul d) {
+            dashboardBefehle(d);
+        }
+
         neu("hilfe.ueber", "Hilfe", "Über MediaDB_Studio", null, () -> new UeberDialog(frame).zeigen());
+    }
+
+    /** Die Befehle des Dashboards (seit F3): seine Reiter, neu lesen und der Bericht. */
+    private void dashboardBefehle(DashboardModul d) {
+        for (String r : DashboardModul.REITER) {
+            neu("dashboard." + befehlsname(r), "Dashboard", r, null, () -> {
+                modulOeffnen(d.kennung());
+                d.reiterWaehlen(r);
+            }).hilfe("Das Dashboard mit dem Reiter „" + r + "“ öffnen");
+        }
+        neu("dashboard.neu", "Dashboard", "Neu lesen", null, () -> {
+            modulOeffnen(d.kennung());
+            d.neuLesen();
+        }, d::kannLesen).hilfe("Bestand, Speicher, Läufe und Zustand neu lesen – wie F5, wenn das Dashboard vorn ist");
+        neu("dashboard.bericht", "Dashboard", "Bericht speichern …", null, d::berichtSichernFragen, d::kannBericht)
+                .hilfe("„Stand des Bestands“ als Markdown: alles, was das Dashboard zeigt");
+        neu("dashboard.bericht.kopieren", "Dashboard", "Bericht kopieren", null, d::berichtKopieren, d::kannBericht)
+                .hilfe("Denselben Bericht in die Zwischenablage legen");
+    }
+
+    private static String befehlsname(String titel) {
+        return titel.toLowerCase(java.util.Locale.ROOT).replace("ä", "ae").replace("ö", "oe").replace("ü", "ue");
     }
 
     // ------------------------------------------------------------------ Aufbau
@@ -395,6 +426,13 @@ public final class Hauptfenster {
         status.setzeMeldung(m.titel() + (m.geplant() ? " · Stufe " + m.stufe() + " · geplant" : ""));
     }
 
+    /** Ist ein Modul in seiner Zone vorn, also zu sehen? */
+    private boolean vorn(Modul m) {
+        Zone z = dock.zoneVon(m.kennung());
+        Ansicht a = z == null ? null : dock.vorne(z);
+        return a != null && a.kennung().equals(m.kennung());
+    }
+
     private void modulAnzeigen(String kennung) {
         if (!dock.istOffen(kennung)) {
             Modul m = module.get(kennung);
@@ -406,7 +444,7 @@ public final class Hauptfenster {
     }
 
     /** Das Modul zu einem Eintrag des Katalogs: gebaut oder noch als Platzhalter. */
-    private static Modul gebaut(Modulkatalog.Eintrag e) {
+    private Modul gebaut(Modulkatalog.Eintrag e) {
         switch (e.kennung()) {
             case "tabellen":
                 return new TabellenModul();
@@ -418,9 +456,65 @@ public final class Hauptfenster {
                 return new SucheModul();
             case "abgleich":
                 return new AbgleichModul();
+            case "dashboard":
+                return new DashboardModul(dashboardZiele(), status::setzeMeldung);
             default:
                 return new GeplantesModul(e);
         }
+    }
+
+    /** Wohin das Dashboard führt (seit F3): in die Bibliothek, die Suche oder den Abgleich, mit passender Wahl. */
+    private DashboardModul.Ziele dashboardZiele() {
+        return new DashboardModul.Ziele() {
+            @Override
+            public void bibliothek(String tabelle, Long mediumId) {
+                modulOeffnen("bibliothek");
+                if (tabelle != null && module.get("bibliothek") instanceof BibliothekModul m) {
+                    if (mediumId == null) {
+                        m.zeigeTabelle(tabelle);
+                    } else {
+                        m.zeige(tabelle, mediumId);
+                    }
+                }
+            }
+
+            @Override
+            public void suche(String tabelle, String art, String format) {
+                modulOeffnen("suche");
+                if (module.get("suche") instanceof SucheModul m) {
+                    m.zeigeGefiltert(tabelle, art, format);
+                }
+            }
+
+            @Override
+            public void abgleich(String tabelle, String quelle) {
+                modulOeffnen("abgleich");
+                if (module.get("abgleich") instanceof AbgleichModul m) {
+                    m.zeigeAbgleich(tabelle, quelle);
+                }
+            }
+
+            @Override
+            public void umlagern(String tabelle, String speicherart) {
+                modulOeffnen("abgleich");
+                if (module.get("abgleich") instanceof AbgleichModul m) {
+                    m.zeigeUmlagern(tabelle, speicherart);
+                }
+            }
+
+            @Override
+            public void umlagerprotokoll(String tabelle) {
+                modulOeffnen("abgleich");
+                if (module.get("abgleich") instanceof AbgleichModul m) {
+                    m.zeigeUmlagerprotokoll(tabelle);
+                }
+            }
+
+            @Override
+            public void modul(String kennung) {
+                modulOeffnen(kennung);
+            }
+        };
     }
 
     public Modul modul(String kennung) {

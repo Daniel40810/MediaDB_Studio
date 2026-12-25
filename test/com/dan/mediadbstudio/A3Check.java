@@ -379,6 +379,7 @@ public final class A3Check {
 
     private void probedaten() throws Exception {
         int kapitelSoll = 0;
+        List<String> umgelagert = new ArrayList<>();
         for (Map.Entry<String, String> e : ORDNER.entrySet()) {
             String quelle = e.getKey();
             File ordner = new File(e.getValue()).getCanonicalFile();
@@ -428,16 +429,29 @@ public final class A3Check {
                     medien.add(kennung + " Text: nur " + m[13] + " Zeichen");
                 }
 
+                // Nachgezogen am 25.12.2026: Seit F2 darf eine Fassung umgelagert sein. Dann gilt für sie nur noch, was
+                // dabei bleibt – Typ, Größe und SHA-256; wo der Inhalt liegt, steht im Protokoll des Umlagerns.
                 List<String> ist = new ArrayList<>();
-                for (String[] f : zeilen("SELECT bezeichnung, hauptfassung, speicherart, quelle, datei, mime, bytes, sha256"
-                        + " FROM erklaervideo_fassung_v WHERE kennung = ? AND speicherart = 'BFILE' ORDER BY position", kennung)) {
-                    ist.add(String.join(" · ", f));
+                List<String> soll = new ArrayList<>(Arrays.asList(
+                        "Original · J · video/mp4 · " + film.get("bytes") + " · " + film.get("sha256"),
+                        "Ohne Stimme · N · video/mp4 · " + ohne.get("bytes") + " · " + ohne.get("sha256")));
+                List<Object> dateien = Arrays.asList(film.get("datei"), ohne.get("datei"));
+                for (String[] f : zeilen("SELECT f.bezeichnung, f.hauptfassung, f.mime, f.bytes, f.sha256, f.speicherart,"
+                        + " f.quelle, f.datei, (SELECT COUNT(*) FROM mdb_umlagerung u WHERE u.tabelle = 'ERKLAERVIDEO' AND"
+                        + " u.fassung_id = f.fassung_id AND u.ergebnis = 'OK') FROM erklaervideo_fassung_v f WHERE"
+                        + " f.kennung = ? AND f.bezeichnung IN ('Original', 'Ohne Stimme') ORDER BY f.position", kennung)) {
+                    int i = ist.size();
+                    String was = String.join(" · ", f[0], f[1], f[2], f[3], f[4]);
+                    if (!"0".equals(f[8])) {
+                        umgelagert.add(kennung + " „" + f[0] + "“ " + f[5]);
+                    } else {
+                        was += " · " + f[5] + " · " + f[6] + " · " + f[7];
+                        if (i < 2) {
+                            soll.set(i, soll.get(i) + " · BFILE · " + quelle + " · " + dateien.get(i));
+                        }
+                    }
+                    ist.add(was);
                 }
-                List<String> soll = Arrays.asList(
-                        "Original · J · BFILE · " + quelle + " · " + film.get("datei") + " · video/mp4 · " + film.get("bytes")
-                                + " · " + film.get("sha256"),
-                        "Ohne Stimme · N · BFILE · " + quelle + " · " + ohne.get("datei") + " · video/mp4 · " + ohne.get("bytes")
-                                + " · " + ohne.get("sha256"));
                 if (!soll.equals(ist)) {
                     fassungen.add(kennung + unterschied(soll, ist));
                 }
@@ -468,7 +482,8 @@ public final class A3Check {
             }
             p.pruefe(quelle + ": " + anzahl + " Medien wie videos.json (Titel, Schlagworte, Dauer, Reihe, Staffel, Stand,"
                     + " Datum, Textdatei mit SHA-256)", medien.isEmpty(), kurzliste(medien));
-            p.pruefe(quelle + ": " + 2 * anzahl + " Fassungen als BFILE – Datei, Größe und SHA-256 wie videos.json",
+            p.pruefe(quelle + ": " + 2 * anzahl + " Filme – Datei, Größe und SHA-256 wie videos.json, als BFILE, wenn du sie"
+                    + " nicht umgelagert hast",
                     fassungen.isEmpty(), kurzliste(fassungen));
             p.pruefe(quelle + ": Kapitel nach Zahl, Titel und Zeit (auf die Sekunde) wie videos.json", kapitel.isEmpty(),
                     kurzliste(kapitel));
@@ -476,9 +491,13 @@ public final class A3Check {
                     gesprochen.isEmpty(), kurzliste(gesprochen));
         }
         p.gleich("zusammen: Medien", "40", eins("SELECT COUNT(*) FROM erklaervideo"));
-        p.gleich("zusammen: Fassungen je Speicherart", "80 BFILE, 40 BLOB, 1 URL",
-                eins("SELECT LISTAGG(n || ' ' || speicherart, ', ') WITHIN GROUP (ORDER BY speicherart) FROM (SELECT speicherart,"
-                        + " COUNT(*) n FROM erklaervideo_fassung GROUP BY speicherart)"));
+        p.gleich("zusammen: Fassungen je Speicherart, wie der Lader sie anlegte – Umgelagertes zählt mit seiner ersten",
+                "80 BFILE, 40 BLOB, 1 URL", eins("SELECT LISTAGG(n || ' ' || art, ', ') WITHIN GROUP (ORDER BY art) FROM"
+                        + " (SELECT NVL(u.von, f.speicherart) AS art, COUNT(*) AS n FROM erklaervideo_fassung f LEFT JOIN"
+                        + " (SELECT fassung_id, MIN(von) KEEP (DENSE_RANK FIRST ORDER BY umlagerung_id) AS von FROM"
+                        + " mdb_umlagerung WHERE tabelle = 'ERKLAERVIDEO' AND ergebnis = 'OK' GROUP BY fassung_id) u ON"
+                        + " u.fassung_id = f.fassung_id GROUP BY NVL(u.von, f.speicherart))"));
+        p.info("umgelagerte Filme: " + (umgelagert.isEmpty() ? "keine" : String.join(", ", umgelagert)));
         p.gleich("zusammen: Kapitel", String.valueOf(kapitelSoll),
                 eins("SELECT COUNT(*) FROM erklaervideo_marke WHERE art = 'KAPITEL'"));
         p.info("Marken des gesprochenen Textes: " + eins("SELECT COUNT(*) FROM erklaervideo_marke WHERE art = 'TEXT'")

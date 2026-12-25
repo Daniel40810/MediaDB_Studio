@@ -358,6 +358,15 @@ public final class BibliothekModul implements Modul {
      * leert die Suche und blättert auf die Seite, auf der das Medium steht.
      */
     public void zeige(String tabellenname, long mediumId) {
+        springe(tabellenname, mediumId);
+    }
+
+    /** Zeigt eine Mediatabelle von vorn, ohne Suche – vom Dashboard aus (seit F3). */
+    public void zeigeTabelle(String tabellenname) {
+        springe(tabellenname, null);
+    }
+
+    private void springe(String tabellenname, Long mediumId) {
         if (tabellenname == null || sitzung == null) {
             return;
         }

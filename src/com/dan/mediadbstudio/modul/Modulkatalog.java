@@ -55,10 +55,12 @@ public final class Modulkatalog {
                             "Laden aus den Textdateien mit Ladeprotokoll",
                             "Umlagern zwischen BFILE, BLOB und URL")),
             new Eintrag("dashboard", "Dashboard", Glyphe.DASHBOARD, "F", null, "Bestand im Überblick",
-                    "Zahlen, Platz und Läufe.", List.of(
-                            "Bestand je Mediatabelle, Art und Speicherart",
-                            "Platz in der Datenbank und in den Ordnern",
-                            "Ladeläufe im Verlauf"))));
+                    "Zahlen, Platz, Läufe und Zustand über alle Mediatabellen.", List.of(
+                            "Bestand je Mediatabelle, Art, Format und Speicherart, mit Zuwachs",
+                            "Platz in der Datenbank und in den Ordnern, die größten und die doppelten Fassungen",
+                            "Laden, Abgleichen und Umlagern im Verlauf",
+                            "Zustand: was offen ist, mit dem Weg dorthin",
+                            "Bericht „Stand des Bestands“ als Markdown"))));
 
     private Modulkatalog() {
     }

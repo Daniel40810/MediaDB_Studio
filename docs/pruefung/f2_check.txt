@@ -1,14 +1,14 @@
 MediaDB_Studio · F2 Check – Umlagern zwischen den Speicherarten gegen PDBORCL
-Lauf 25.12.2026 09:33:16 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
+Lauf 25.12.2026 12:22:11 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
-== 1 Schema-Nachtrag 0.6.1
-  ok      mdb_info.version – 0.6.1
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F2-2
+== 1 Schema-Nachtrag 0.6.2
+  ok      mdb_info.version – 0.6.2
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F3-1
   ok      die sechs Objekte des Umlagerns sind da und gültig – MDB_UMLAGERLAUF_SEQ SEQUENCE, MDB_UMLAGERN PACKAGE, MDB_UMLAGERN PACKAGE BODY, MDB_UMLAGERUNG TABLE, MDB_UMLAGERUNG_BI TRIGGER, MDB_UMLAGERUNG_SEQ SEQUENCE
   ok      alle Objekte im Schema sind gültig – 0
   ok      der Ordner der Quelle MEDIEN ist von hier aus zu erreichen (Studio und Datenbank auf einem Rechner) – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
-  info    ERKLAERVIDEO vor dem Lauf: BFILE 80, BLOB 40, URL 1 – der Check lagert dort nichts um
+  info    ERKLAERVIDEO vor dem Lauf: BFILE 79, BLOB 41, URL 1 – der Check lagert dort nichts um
 
 == 2 Eine eigene Mediatabelle, ihre Dateien in MEDIEN und ihre Fassungen
   ok      drei Medien, jedes mit einem Verweis als Hauptfassung – eines aus einer Textdatei, zwei aus Dateien – 1 · MEDIEN/F2A BFILE f2check_a.png J | MEDIEN/f2check_b BFILE f2check_b.png J | MEDIEN/f2check_c BFILE f2check_c.png J
@@ -19,7 +19,7 @@ Lauf 25.12.2026 09:33:16 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
 == 3 Einlagern: Verweis → eingelagert
   ok      vorher: ein Verweis mit Größe und SHA-256 der Datei – BFILE | MEDIEN | f2check_b.png | - | f2check_b.png | 25328 | e910224fbcc2b860edb947e78017361d850f6ce32c64b977d68bcfd2729f167d | -
   ok      einlagern: dieselbe Fassung ist jetzt eingelagert – ohne Quelle und Datei, mit ihrem Dateinamen, derselben Größe und derselben SHA-256 – BLOB | - | - | - | f2check_b.png | 25328 | e910224fbcc2b860edb947e78017361d850f6ce32c64b977d68bcfd2729f167d | 25328
-  info    eingelagert in 18 ms
+  info    eingelagert in 15 ms
   ok      der Inhalt in der Tabelle ist der der Datei (SHA-256, von der Datenbank gerechnet) – e910224fbcc2b860edb947e78017361d850f6ce32c64b977d68bcfd2729f167d
   ok      die Datei liegt unverändert im Ordner
   ok      Bezeichnung, Hauptfassung, Reihenfolge, Typ und Eigenschaften der Fassung sind geblieben – Original J 1 image/png · Eigenschaften: 251 Zeichen
@@ -39,7 +39,7 @@ Lauf 25.12.2026 09:33:16 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
   ok      vorher: eingelagert, mit dem Dateinamen der Datei, aus der sie kam – BLOB | - | - | - | f2check_plakat.png | 8170 | 5e3152fb2994c5ee44fdb973e0dfeb2a296b47cb5b0387147dd9695499542b0e | 8170
   ok      im Ordner liegt noch keine Datei dieses Namens
   ok      auslagern nach MEDIEN: dieselbe Fassung ist jetzt ein Verweis; der Inhalt in der Tabelle ist geleert – BFILE | MEDIEN | f2check_plakat.png | - | f2check_plakat.png | 8170 | 5e3152fb2994c5ee44fdb973e0dfeb2a296b47cb5b0387147dd9695499542b0e | -
-  info    ausgelagert in 19 ms
+  info    ausgelagert in 17 ms
   ok      die Datenbank hat die Datei geschrieben – Byte für Byte der Inhalt
   ok      das Protokoll hält es fest – BLOB → BFILE OK | in der Datenbank → MEDIEN/f2check_plakat.png | Lauf -
   ok      die Quelle ist der Mediatabelle zugeordnet – 1
@@ -56,11 +56,11 @@ Lauf 25.12.2026 09:33:16 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
 == 5 Adressen hereinholen
   ok      vorher: eine Adresse, die Datenbank kennt weder Größe noch Inhalt – URL | - | - | Adresse | f2check_netz.png | - | - | -
   ok      eine Adresse hereinholen: Das Studio ruft sie ab, die Datenbank nimmt den Inhalt – eingelagert, mit Größe und SHA-256 – BLOB | - | - | - | f2check_netz.png | 14362 | 4031f67e8fbeea7b2b35d38a4b08450389033260fbc14283f837b8ae6a88f4d1 | 14362
-  ok      im Protokoll: von der Adresse in die Datenbank – URL → BLOB OK | http://127.0.0.1:57365/f2check_netz.png → in der Datenbank | Lauf -
+  ok      im Protokoll: von der Adresse in die Datenbank – URL → BLOB OK | http://127.0.0.1:63769/f2check_netz.png → in der Datenbank | Lauf -
   info    Eigenschaften der hereingeholten Fassung: ORDX
   ok      eine Adresse als Datei nach MEDIEN: Die Datenbank schreibt die Datei, die Fassung ist ein Verweis – BFILE | MEDIEN | f2check_netz2.png | - | f2check_netz2.png | 14362 | 4031f67e8fbeea7b2b35d38a4b08450389033260fbc14283f837b8ae6a88f4d1 | -
   ok      antwortet die Adresse nicht, bleibt die Fassung eine Adresse; der Grund kommt im Studio an – Die Adresse antwortet mit 404.
-  ok      und die Datenbank weiß es: eine Zeile im Protokoll, obwohl sie den Inhalt nie bekam – FEHLER: Die Adresse antwortet mit 404. · URL → BLOB FEHLER | http://127.0.0.1:57365/fehlt/f2check_x.png → - | Lauf -
+  ok      und die Datenbank weiß es: eine Zeile im Protokoll, obwohl sie den Inhalt nie bekam – FEHLER: Die Adresse antwortet mit 404. · URL → BLOB FEHLER | http://127.0.0.1:63769/fehlt/f2check_x.png → - | Lauf -
   ok      ohne Inhalt nimmt das Paket nichts an (ORA-20906); was keine Adresse ist, auch nicht (ORA-20942)
 
 == 6 Ein Lauf über mehrere Fassungen und das Protokoll
@@ -69,7 +69,7 @@ Lauf 25.12.2026 09:33:16 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
   ok      alle drei stehen unter einer Laufnummer im Protokoll: eine in Ordnung, zwei gescheitert – 3 · 1 · 2
   ok      „Abbrechen“ wirkt vor der nächsten Fassung: Die erste ist wieder ein Verweis, die zweite unberührt – [abgebrochen nach 1 von 2]
   ok      der Dienst liest das Protokoll, das Neueste zuerst – so viele Zeilen, wie die Tabelle hat – 24 · 11
-  ok      die jüngste Zeile ist die des letzten Laufs – Eintrag[zeit=25.12.2026 09:33:25, kennung=MEDIEN/f2check_b, bezeichnung=Original, von=BLOB, nach=BFILE, herkunft=in der Datenbank, ziel=MEDIEN/f2check_b.png, bytes=25328, gut=true, meldung=null]
+  ok      die jüngste Zeile ist die des letzten Laufs – Eintrag[zeit=25.12.2026 12:22:20, kennung=MEDIEN/f2check_b, bezeichnung=Original, von=BLOB, nach=BFILE, herkunft=in der Datenbank, ziel=MEDIEN/f2check_b.png, bytes=25328, gut=true, meldung=null]
   info    Protokoll von F2CHECK: 24 Zeilen, davon 11 in Ordnung
   ok      jede Zeile nennt Benutzer und Zeitpunkt; gescheiterte nennen den Grund – 0
   ok      keine offene Transaktion in der Studio-Sitzung
@@ -80,7 +80,7 @@ Lauf 25.12.2026 09:33:16 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
   ok      ein Verweis ist beim Ziel „einlagern“ wählbar (○), eine eingelagerte Fassung nicht – der Hinweis sagt warum – ○ | MEDIEN/F2A · F2 Check A, neu geladen | Original · Hauptfassung | Verweis | MEDIEN/f2check_a.png | 13,5 KB | · | MEDIEN/f2check_b · f2check b | Im Netz | Eingelagert | in der Datenbank · f2check_netz.png | 14,0 KB | Ist schon eingelagert.
   ok      Ziel MEDIEN, eine eingelagerte Fassung gewählt – Auslagern (1)
   info    Bild: docs/pruefung/f2_check_umlagern.png
-  ok      der Lauf im Blatt: Die Meldung nennt ihn, die Fassung ist ein Verweis – 1 Fassung ausgelagert nach MEDIEN · 17 ms · BFILE | MEDIEN | f2check_netz.png | - | f2check_netz.png | 14362 | 4031f67e8fbeea7b2b35d38a4b08450389033260fbc14283f837b8ae6a88f4d1 | -
+  ok      der Lauf im Blatt: Die Meldung nennt ihn, die Fassung ist ein Verweis – 1 Fassung ausgelagert nach MEDIEN · 16 ms · BFILE | MEDIEN | f2check_netz.png | - | f2check_netz.png | 14362 | 4031f67e8fbeea7b2b35d38a4b08450389033260fbc14283f837b8ae6a88f4d1 | -
   ok      niedriges Fenster (1426 × 640): Kein Schalter ist abgeschnitten, keiner liegt über Tabelle oder Pillen – []
   ok      „Protokoll“ zeigt so viele Zeilen, wie die Datenbank festgehalten hat – 25
 
@@ -88,10 +88,10 @@ Lauf 25.12.2026 09:33:16 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
   ok      mit der Mediatabelle ist ihr Protokoll des Umlagerns gegangen – 0
   ok      von F2CHECK ist nichts übrig – 0
   ok      die Dateien des Laufs sind aus dem Ordner der Quelle MEDIEN gelöscht – auch die, die die Datenbank geschrieben hat – 0 übrig: []
-  ok      Mediatabellen, Spalten, Objekte und Text-Indizes vorher = nachher – 1 Mediatabellen, 4 Spalten, 135 Objekte, 2 Text-Indizes, 0 im Papierkorb
-  ok      am Protokoll anderer Mediatabellen hat der Lauf nichts geändert – 0
-  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung/Speicherarten) – 40/121/691/20261224214253/80-40-1
+  ok      Mediatabellen, Spalten, Objekte und Text-Indizes vorher = nachher – 1 Mediatabellen, 4 Spalten, 138 Objekte, 2 Text-Indizes, 0 im Papierkorb
+  ok      am Protokoll anderer Mediatabellen hat der Lauf nichts geändert – 1
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung/Speicherarten) – 40/121/691/20261224214253/79-41-1
   ok      alle Objekte im Schema sind gültig – 0
   ok      keine offene Transaktion in der Studio-Sitzung
 
-68 bestanden, 0 fehlgeschlagen, 9 Hinweise · 11350 ms
+68 bestanden, 0 fehlgeschlagen, 9 Hinweise · 10741 ms

@@ -1,0 +1,110 @@
+MediaDB_Studio · F3 Check – Dashboard gegen PDBORCL
+Lauf 25.12.2026 12:20:24 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema-Nachtrag 0.6.2
+  ok      mdb_info.version – 0.6.2
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – F3-1
+  ok      die drei Objekte des Dashboards sind da und gültig – MDB_DASHBOARD PACKAGE, MDB_DASHBOARD PACKAGE BODY, MDB_V_ABGLEICHSTAND VIEW
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      der Ordner der Quelle MEDIEN ist von hier aus zu erreichen (Studio und Datenbank auf einem Rechner) – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
+
+== 2 Der Bestand, wie er ist: jede Zahl gegen eine eigene Abfrage
+  ok      alle vierzehn Abfragen des Dashboards laufen – {}
+  info    gelesen in 4485 ms, davon: tabellen 20, arten 3, speicherarten 5, formate 4, zuwachs 3, platz 1938, tablespaces 149, quellen 540, abgleiche 38, groesste 11, doppelte 14, laeufe 14, zustand 554, offen 1150
+  ok      je Mediatabelle: Medien, mit Textdatei, Fassungen, Marken, Byte – [ERKLAERVIDEO ANGELEGT 40/40/121/691/1347788453]
+  ok      jede Aufteilung ergibt zusammen das Ganze: Medien nach Art und nach Tag, Fassungen nach Speicherart, nach Format und nach Tag – 40 40 · 121 121 121
+  ok      und die Byte ebenso – 1347788453
+  ok      der belegte Platz: Die Teile ergeben, was USER_SEGMENTS nennt – kein Segment fehlt, keines zählt doppelt – 42729472 in 61 · 42729472
+  ok      die Quellen: alle, mit ihrer Zahl von Mediatabellen; der Befund ist der von MDB_V_QUELLE – VIDEOS_ORD 1 OK|, VIDEOS_CTX 1 OK|, VIDEOS_GEOTIFF 1 OK|, VIDEOS_ORADEV 1 OK|, MEDIEN 0 OK|, STANDBILDER 0 OK|
+  ok      die Läufe: so viele, wie die drei Protokolle nennen – 22
+  ok      der Zustand: In jedem Bereich ist genau das genannt, was zum Ganzen fehlt – [] · offen 5
+  info    Bestand: 40 Medien, 121 Fassungen, 691 Marken in 1 Mediatabellen; belegt 42729472 Byte
+  info    offen: Abgleich · ERKLAERVIDEO · VIDEOS_CTX – 1 neu
+  info    offen: Abgleich · ERKLAERVIDEO · VIDEOS_GEOTIFF – 1 neu
+  info    offen: Abgleich · ERKLAERVIDEO · VIDEOS_ORADEV – 1 neu
+  info    offen: Abgleich · ERKLAERVIDEO · VIDEOS_ORD – 1 neu
+  info    offen: Adressen · ERKLAERVIDEO · VIDEOS_CTX/E01 · Standbild im Netz – noch nie geprüft
+
+== 3 Eine eigene Mediatabelle: Bestand und Speicher
+  ok      ein Entwurf steht in der Liste, ohne Zahlen, und zählt nicht als angelegt – {}
+  ok      angelegt, aber noch leer: Alles läuft, F3CHECK hat null Medien und zwei Indizes – {}
+  info    Platz der leeren Mediatabelle: 917504 Byte, davon Volltext 917504
+  ok      vorbereitet: eine Textdatei geladen, eine – die es nicht gibt – gescheitert; drei Medien, sechs Fassungen – 1 · 1 · 3 · 6
+  ok      alle vierzehn Abfragen des Dashboards laufen – {}
+  ok      je Mediatabelle: Medien, mit Textdatei, Fassungen, Marken, Byte – [ERKLAERVIDEO ANGELEGT 40/40/121/691/1347788453, F3CHECK ANGELEGT 3/1/6/0/72864]
+  ok      jede Aufteilung ergibt zusammen das Ganze: Medien nach Art und nach Tag, Fassungen nach Speicherart, nach Format und nach Tag – 43 43 · 127 127 127
+  ok      und die Byte ebenso – 1347861317
+  ok      der belegte Platz: Die Teile ergeben, was USER_SEGMENTS nennt – kein Segment fehlt, keines zählt doppelt – 46596096 in 88 · 46596096
+  ok      die Quellen: alle, mit ihrer Zahl von Mediatabellen; der Befund ist der von MDB_V_QUELLE – VIDEOS_ORD 1 OK|, VIDEOS_CTX 1 OK|, VIDEOS_GEOTIFF 1 OK|, VIDEOS_ORADEV 1 OK|, MEDIEN 1 OK|, STANDBILDER 0 OK|
+  ok      die Läufe: so viele, wie die drei Protokolle nennen – 23
+  ok      der Zustand: In jedem Bereich ist genau das genannt, was zum Ganzen fehlt – [] · offen 10
+  ok      die Speicherarten von F3CHECK: Fassungen, Byte und wie viele ohne Größe – BILD BFILE 3 64661 0, BILD BLOB 1 8203 0, BILD URL 2 0 2
+  ok      die Formate, wie sie in den Eigenschaften stehen; Ungelesenes ohne Format – PNGF 4, - 2
+  ok      der Zuwachs von heute – 3 6
+  ok      der Platz von F3CHECK – Tabellen, Indizes, LOB-Segmente und die Tabellen von Oracle Text – 3866624
+  ok      davon die eingelagerten Inhalte: das LOB-Segment der Spalte INHALT mit seinem Index – 1441792
+  ok      zwei gleiche Dateien unter zwei Namen: Das Dashboard findet sie an ihrer SHA-256 – MEDIEN/f3check_b.png, MEDIEN/f3check_b2.png · 1
+  ok      die größten Fassungen über alle Mediatabellen: höchstens zehn, der Größe nach, die erste ist die größte von allen – ERKLAERVIDEO VIDEOS_ORD/E03 25163990
+  ok      die Quelle MEDIEN: Verweise aller Mediatabellen, Dateien und Byte (jede Datei einmal) – 3 3 64661
+
+== 4 Läufe und ihre Zeilen
+  ok      vor dem ersten Abgleich: Quelle und beide Adressen sind offen, weil es noch keinen gab – ABGLEICH MEDIEN noch nie abgeglichen, ADRESSEN MEDIEN/f3check_b · Im Netz noch nie geprüft, ADRESSEN MEDIEN/f3check_b · Netz fehlt noch nie geprüft
+  ok      die fünf Läufe von F3CHECK, der jüngste zuerst – EINZELN 1/1/0, UMLAGERN 2/1/1, ABGLEICH 2/0/1, ABGLEICH, LADEN 2/1/1
+  ok      der Abgleich mit den Zahlen aus seinem Protokoll (neu/geändert/fehlt/unverändert/Hinweise) – 35 0/0/0/4/2
+  ok      jeder Lauf ist fertig, mit Beginn, Dauer und Benutzer – EINZELN 5 ms, UMLAGERN 5 ms, ABGLEICH 168 ms, ABGLEICH 55 ms, LADEN 206 ms
+  ok      „mit Fehlern“ sind Laden und Umlagern, nicht der Abgleich
+  ok      die Zeilen zu EINZELN (BFILE) – 1
+  ok      die Zeilen zu UMLAGERN (BLOB) – 2
+  ok      beim Umlagern ebenso – [Laufzeile[datei=http://127.0.0.1:63364/fehlt/f3check_x.png, kennung=MEDIEN/f3check_b, mediumId=2, ergebnis=FEHLER, hinweis=Die Adresse antwortet mit 404., bytes=null, dauerMs=0], Laufzeile[datei=in der Datenbank, kennung=MEDIEN/f3check_b, mediumId=2, ergebnis=OK, hinweis=null, bytes=25421, dauerMs=5]]
+  ok      die Zeilen zu ABGLEICH – 2
+  ok      die Zeilen zu ABGLEICH (MEDIEN) – 6
+  ok      die Zeilen zu LADEN (Abgleich: 2 Textdateien) – 2
+  ok      was scheiterte, steht oben – mit dem Grund; die geladene Datei kennt die Nummer ihres Mediums – [Laufzeile[datei=MEDIEN/f3check_gibtesnicht.txt, kennung=null, mediumId=null, ergebnis=FEHLER, hinweis=ORA-20904: Die Datei f3check_gibtesnicht.txt gibt es in der Quelle MEDIEN nicht., bytes=null, dauerMs=0], Laufzeile[datei=MEDIEN/f3check_a.txt, kennung=MEDIEN/F3A, mediumId=1, ergebnis=GELADEN, hinweis=null, bytes=null, dauerMs=140]]
+  ok      eine Art von Lauf, die es nicht gibt, lehnt das Paket ab (ORA-20906) – 20906
+  ok      der Stand des Abgleichs: Lauf und Größe des Ordners, den das Studio gesichtet hat – 35 65282
+
+== 5 Zustand: was offen ist und was nicht mehr
+  ok      alle vierzehn Abfragen des Dashboards laufen – {}
+  ok      je Mediatabelle: Medien, mit Textdatei, Fassungen, Marken, Byte – [ERKLAERVIDEO ANGELEGT 40/40/121/691/1347788453, F3CHECK ANGELEGT 3/1/6/0/72864]
+  ok      jede Aufteilung ergibt zusammen das Ganze: Medien nach Art und nach Tag, Fassungen nach Speicherart, nach Format und nach Tag – 43 43 · 127 127 127
+  ok      und die Byte ebenso – 1347861317
+  ok      der belegte Platz: Die Teile ergeben, was USER_SEGMENTS nennt – kein Segment fehlt, keines zählt doppelt – 46596096 in 88 · 46596096
+  ok      die Quellen: alle, mit ihrer Zahl von Mediatabellen; der Befund ist der von MDB_V_QUELLE – VIDEOS_ORD 1 OK|, VIDEOS_CTX 1 OK|, VIDEOS_GEOTIFF 1 OK|, VIDEOS_ORADEV 1 OK|, MEDIEN 1 OK|, STANDBILDER 0 OK|
+  ok      die Läufe: so viele, wie die drei Protokolle nennen – 27
+  ok      der Zustand: In jedem Bereich ist genau das genannt, was zum Ganzen fehlt – [] · offen 8
+  ok      nach dem Abgleich: Die Quelle ist nur offen, wenn er etwas fand (hier 0), die Adresse, die antwortet, ist in Ordnung – offen bleibt die, die fehlt – ADRESSEN MEDIEN/f3check_b · Netz fehlt Die Adresse antwortet mit 404 – dort liegt nichts mehr.
+  ok      die Indizes von F3CHECK: bereit, wie MDB_SUCHE_V sie nennt – 2
+  ok      eine Fassung ohne Prüfsumme fällt auf – mit ihrem Medium – Offen[bereich=PRUEFSUMMEN, tabelle=F3CHECK, mediumId=2, kennung=MEDIEN/f3check_b, was=Plakat, grund=OHNE_SHA, neu=0, geaendert=0, fehlt=0, hinweis=null]
+
+== 6 Das Dashboard am Bildschirm
+  ok      das Dashboard liest beim Öffnen und zeigt die Übersicht – MEDIADB@PDBORCL · 21.3.0.0.0 · gelesen um 12:21:01 in 2102 ms
+  info    Kachel „Bestand“: 43 Medien | 40 Filme, 3 Bilder | 2 Tabellen · 127 Fassungen · 691 Marken | Laufzeit 45:31
+  info    Kachel „Speicher“: 44,4 MB belegt | Eingelagert: 23,0 MB in 42 Fassungen | In Ordnern: 1,23 GB in 82 Dateien | Volltext-Indizes: 2,8 MB
+  info    Kachel „Läufe“: 27 Läufe, 2 mit Fehlern | Zuletzt: Umlagern · 25.12.26 12:20 | 1 umgelagert | Laden 2 · Abgleich 22 · Umlagern 3
+  info    Kachel „Zustand“: 9 offen | Offen: Abgleich, Adressen, Eigenschaften, | Prüfsummen | Schema 0.6.2 · ORDX 1.0.0
+  ok      Kachel „Bestand“ nennt alle Medien – 43 Medien | 40 Filme, 3 Bilder | 2 Tabellen · 127 Fassungen · 691 Marken | Laufzeit 45:31
+  ok      Doppelklick auf F3CHECK und auf die zweite gleiche Datei – Bibliothek F3CHECK · Bibliothek F3CHECK 3
+  ok      der Ladelauf: ein Medium geladen, eine Datei gescheitert, die Zeilen mit dem Grund – Laden 17 · F3CHECK · Abgleich: 2 Textdateien · 25.12.26 12:20 · 206 ms | geladen 1, gescheitert 1 | In der Bibliothek zeigen | 2 Zeilen, was scheiterte zuerst.
+  ok      Fenster 1600 × 900: In allen fünf Reitern steht alles frei – []
+  ok      Fenster 1426 × 640: In allen fünf Reitern steht alles frei – []
+  info    Bild: docs/pruefung/f3_check_uebersicht.png
+  info    Bild: docs/pruefung/f3_check_bestand.png
+  info    Bild: docs/pruefung/f3_check_speicher.png
+  info    Bild: docs/pruefung/f3_check_laeufe.png
+  info    Bild: docs/pruefung/f3_check_zustand.png
+
+== 7 Entfernen, nichts geblieben
+  ok      von F3CHECK ist nichts übrig – 0
+  ok      die Dateien des Laufs sind aus dem Ordner der Quelle MEDIEN gelöscht – 0 übrig: []
+  ok      Mediatabellen, Spalten, Objekte und Text-Indizes vorher = nachher – 1 Mediatabellen, 4 Spalten, 138 Objekte, 2 Text-Indizes, 0 im Papierkorb
+  ok      die Läufe in den Protokollen vorher = nachher (Laden/Abgleich/Umlagern) – 1/20/1
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung/Speicherarten) – 40/121/691/20261224214253/79-41-1
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+== 8 Der Bericht „Stand des Bestands“
+  ok      der Bericht über den Bestand, wie er ist: vollständig, ohne F3CHECK – 107 Zeilen
+  info    Bericht: docs/pruefung/f3_stand_des_bestands.md
+
+71 bestanden, 0 fehlgeschlagen, 19 Hinweise · 46722 ms

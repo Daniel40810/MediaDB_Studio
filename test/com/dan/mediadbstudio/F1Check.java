@@ -99,8 +99,8 @@ public final class F1Check {
                     + " LISTAGG(object_name || ' ' || object_type, ', ') WITHIN GROUP (ORDER BY NLSSORT(object_name,"
                     + " 'NLS_SORT=BINARY'), object_type) FROM user_objects WHERE status = 'VALID' AND object_type IN ('TABLE', 'VIEW',"
                     + " 'SEQUENCE', 'TRIGGER', 'PACKAGE', 'PACKAGE BODY') AND (object_name LIKE 'MDB\\_ABGLEICH%'"
-                    + " ESCAPE '\\' OR object_name LIKE 'MDB\\_V\\_ABGLEICH%' ESCAPE '\\' OR object_name IN"
-                    + " ('MDB_TABELLE_QUELLE', 'MDB_V_TABELLE_QUELLE'))"));
+                    + " ESCAPE '\\' OR object_name IN ('MDB_V_ABGLEICH', 'MDB_V_ABGLEICH_ZEILE', 'MDB_TABELLE_QUELLE',"
+                    + " 'MDB_V_TABELLE_QUELLE'))"));
             p.gleich("alle Objekte im Schema sind gültig", "0", eins("SELECT COUNT(*) FROM user_objects WHERE status"
                     + " <> 'VALID'"));
             String pfad = eins("SELECT pfad FROM mdb_v_quelle WHERE name = '" + Q + "'");

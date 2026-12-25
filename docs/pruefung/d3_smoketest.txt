@@ -1,6 +1,6 @@
 MediaDB_Studio · D3 SmokeTest – Sprungmarken, Fassungswechsel, Plakat, Standbild
-Lauf 25.12.2026 09:36:57 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
-  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d3-17769300465450649117
+Lauf 25.12.2026 12:26:56 · Java 21.0.8 · MediaDB_Studio 0.14.0 (Stufe F3)
+  info    Ablage und Ausgaben dieses Laufs: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d3-10793041988301005957
 
 == 1 Sprungmarken, Untertitel, Plakat, Standbild – die Ansicht
   ok      die laufende Marke ist die letzte, die begonnen hat – -1 0 1 1 2
@@ -40,7 +40,7 @@ Lauf 25.12.2026 09:36:57 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
   ok      über die Fassung „Standbild“ hinweg (ein Bild) beginnt der Film von vorn: bereit, nichts übernommen – [lade Strom e01_ctx_rundgang.mp4] · Wiedergabe über VLC – gelesen wird stückweise über die Datenbank aus VIDEOS_CTX, ohne Zwischendatei.
   ok      vor dem Start gibt es kein Standbild: Die Meldezeile sagt es, gefragt und geschrieben wird nichts – Für ein Standbild muss ein Bild zu sehen sein – erst die Wiedergabe starten.
   ok      der Knopf „Standbild“ fragt, wohin mit dem Bild – [Als PNG speichern …, Als neue Fassung einlagern]
-  ok      „Als PNG speichern …“ schlägt Kennung und Stelle als Namen vor und schreibt das Bild in seiner eigenen Größe – VIDEOS_CTX_E01_0-12.png · Standbild bei 0:12 gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d3-17769300465450649117\ausgabe\standbild.png · 1920 × 1080 · 17,2 KB
+  ok      „Als PNG speichern …“ schlägt Kennung und Stelle als Namen vor und schreibt das Bild in seiner eigenen Größe – VIDEOS_CTX_E01_0-12.png · Standbild bei 0:12 gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d3-10793041988301005957\ausgabe\standbild.png · 1920 × 1080 · 17,2 KB
   ok      „Als neue Fassung einlagern“: Das Medium hat eine Fassung mehr – eingelagert, mit Kennung und Stelle als Dateiname – Standbild 0:12 · VIDEOS_CTX_E01_0-12.png · 17572 Byte
   ok      eingelagert wird über die Sitzung und MDB_MEDIEN, mit COMMIT – wie in der Bibliothek – 9 Anweisungen · [mediadbstudio-db-MediaDB]
   ok      die Wiedergabe läuft dabei weiter: dieselbe Ansicht, derselbe Abspieler, dieselbe Fassung – Eingelagert als Fassung „Standbild 0:12“ · 1920 × 1080 · 17,2 KB
@@ -53,19 +53,19 @@ Lauf 25.12.2026 09:36:57 · Java 21.0.8 · MediaDB_Studio 0.13.0 (Stufe F2)
 == 3 VLC selbst – wenn es auf diesem Rechner da ist
   info    VLC 3.0.23 Vetinari aus C:\Program Files\VideoLAN\VLC
   info    Bild: docs/pruefung/d3_vlc.png
-  ok      Wechsel der Fassung beim Spielen: VLC spielt an derselben Stelle weiter – vorher 1693 ms · danach 2022 ms · SPIELT
-  ok      Wechsel der Fassung in der Pause: Die Wiedergabe steht wieder in der Pause, und zu sehen ist das Bild dieser Stelle – PAUSE · Zeit 2026 ms · im Bild 0,51
-  ok      Standbild als PNG: 640 × 360, und es zeigt die Stelle, an der es aufgenommen wurde – 640 × 360 · Zeit 2026 ms · im Bild 0,51
+  ok      Wechsel der Fassung beim Spielen: VLC spielt an derselben Stelle weiter – vorher 1682 ms · danach 2023 ms · SPIELT
+  ok      Wechsel der Fassung in der Pause: Die Wiedergabe steht wieder in der Pause, und zu sehen ist das Bild dieser Stelle – PAUSE · Zeit 2020 ms · im Bild 0,51
+  ok      Standbild als PNG: 640 × 360, und es zeigt die Stelle, an der es aufgenommen wurde – 640 × 360 · Zeit 2020 ms · im Bild 0,51
   ok      Standbild eingelagert, die Wiedergabe lief dabei weiter – Standbild 0:02 · spielt weiter: true
   ok      das Medium hat danach die Fassung „Standbild 0:02“ – Standbild 0:02
   ok      kein Abspieler ist mehr offen – 0
 
 == 4 Hauptfenster
-  ok      Version des Studios: mindestens 0.8.0, Stufe D3 oder später – 0.13.0 · F2
-  ok      geplant ist nur noch, was fehlt – [dashboard]
+  ok      Version des Studios: mindestens 0.8.0, Stufe D3 oder später – 0.14.0 · F3
+  ok      geplant ist nur noch, was fehlt – []
   ok      verbunden – null
   ok      „Ansehen“ in der Bibliothek öffnet den Film mit seinen Sprungmarken und dem Standbild als Plakat – [Kapitel 7, Gesprochener Text 2] · Plakat 640 × 360
   info    Bild: docs/pruefung/d3_hauptfenster.png
   ok      beendet: Abspieler frei, keine Verbindung offen – []
 
-49 bestanden, 0 fehlgeschlagen, 10 Hinweise · 11480 ms
+49 bestanden, 0 fehlgeschlagen, 10 Hinweise · 11507 ms

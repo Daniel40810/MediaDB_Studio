@@ -15,11 +15,14 @@ nbproject/private/
 # Schreibprobe der Quelle MEDIEN
 medien/mdb_probe_*.tmp
 
-# Pruefdateien von A3Check, C3Check, D1Check und D2Check
+# Pruefdateien von A3Check, C3Check, D1Check, D2Check und F1Check bis F3Check
 medien/a3check_*
 medien/c3check_*
 medien/d1check_*
 medien/d2check_*
+medien/f1check_*
+medien/f2check_*
+medien/f3check_*
 
 # Backups und temporaere Dateien
 *.bak
