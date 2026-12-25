@@ -1,0 +1,15 @@
+[
+ ["s00", "Drei Wege bringen ein Medium in die Datenbank. Dieses Video zeigt alle drei.", "Drei Wege bringen ein Medium in die Datenbank. Dieses Video zeigt alle drei."],
+ ["s10", "In der Bibliothek die Mediatabelle wählen, dann auf Neu klicken.", "In der Bibliothek die Mediatabelle wählen, dann auf „Neu“ klicken."],
+ ["s11", "Der erste Weg lagert die Datei ein. Ihr Inhalt kommt in die Datenbank.", "Der erste Weg lagert die Datei ein. Ihr Inhalt kommt in die Datenbank."],
+ ["s12", "Kennung und Titel schlägt das Studio vor. Beides lässt sich ändern.", "Kennung und Titel schlägt das Studio vor. Beides lässt sich ändern."],
+ ["s13", "Darunter stehen die eigenen Spalten. Dann auf Anlegen klicken.", "Darunter stehen die eigenen Spalten. Dann auf „Anlegen“ klicken."],
+ ["s14", "Da ist das erste Foto, gleich mit Vorschaubild.", "Da ist das erste Foto, gleich mit Vorschaubild."],
+ ["s20", "Der zweite Weg ist ein Verweis. So bleibt die Datei in ihrem Ordner.", "Der zweite Weg ist ein Verweis. So bleibt die Datei in ihrem Ordner."],
+ ["s21", "Dafür genügen die Quelle und der Name der Datei.", "Dafür genügen die Quelle und der Name der Datei."],
+ ["s30", "Der dritte Weg ist eine Adresse im Netz, hier als zweite Fassung.", "Der dritte Weg ist eine Adresse im Netz, hier als zweite Fassung."],
+ ["s31", "Ein Medium kann viele Fassungen haben. Eine davon ist die Hauptfassung.", "Ein Medium kann viele Fassungen haben. Eine davon ist die Hauptfassung."],
+ ["s40", "Ändern öffnet die Felder noch einmal.", "„Ändern“ öffnet die Felder noch einmal."],
+ ["s41", "Löschen fragt nach. Eingelagertes ist dann weg, Dateien in den Ordnern bleiben.", "„Löschen“ fragt nach. Eingelagertes ist dann weg, Dateien in den Ordnern bleiben."],
+ ["s90", "Viel Freude mit deinen Medien! Im nächsten Video bekommen sie eine Textdatei.", "Viel Freude mit deinen Medien! Im nächsten Video bekommen sie eine Textdatei."]
+]

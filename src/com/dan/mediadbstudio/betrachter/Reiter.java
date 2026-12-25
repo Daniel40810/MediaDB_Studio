@@ -49,6 +49,8 @@ public final class Reiter extends JPanel {
     private Darstellung darstellung = Darstellung.SONSTIGES;
     private volatile int lauf;
     private Long stelle;
+    /** Stand neben dem letzten Film dieses Reiters der gesprochene Text statt der Kapitel? */
+    private boolean gesprochenerText;
     private boolean beschaeftigt;
     private boolean still;
     private JComponent ansicht;
@@ -315,8 +317,15 @@ public final class Reiter extends JPanel {
 
     void zeige(JComponent c) {
         if (ansicht instanceof FilmAnsicht f && f != c) {
+            if (!f.markenliste().leer()) {
+                gesprochenerText = !f.markenliste().zeigtKapitel();
+            }
             // die Wiedergabe davor gibt ihren Abspieler frei – und die Verbindung, aus der er liest
             f.schliessen();
+        }
+        if (c instanceof FilmAnsicht neu && gesprochenerText) {
+            // nach einem Wechsel der Fassung steht dieselbe Liste neben dem Bild wie davor (seit 0.14.4)
+            neu.markenliste().zeige(false);
         }
         ansicht = c;
         mitte.removeAll();

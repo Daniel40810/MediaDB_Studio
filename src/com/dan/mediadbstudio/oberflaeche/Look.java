@@ -266,4 +266,28 @@ public final class Look {
     public static Color alpha(Color c, int a) {
         return FColors.withAlpha(c, a);
     }
+
+    /** Dieselbe Farbe als Schrift: aufgehellt, bis sie sich mit mindestens 5 : 1 vom Grund abhebt. */
+    public static Color lesbar(Color c, Color grund) {
+        Color f = c;
+        for (int i = 1; i <= 20 && kontrast(f, grund) < 5; i++) {
+            f = FColors.blend(c, Color.WHITE, i / 20f);
+        }
+        return f;
+    }
+
+    /** Der Kontrast zweier Farben nach WCAG, von 1 (gleich) bis 21 (Schwarz auf Weiß). */
+    public static double kontrast(Color a, Color b) {
+        double x = helligkeit(a);
+        double y = helligkeit(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+
+    private static double helligkeit(Color c) {
+        double[] v = {c.getRed() / 255.0, c.getGreen() / 255.0, c.getBlue() / 255.0};
+        for (int i = 0; i < 3; i++) {
+            v[i] = v[i] <= 0.03928 ? v[i] / 12.92 : Math.pow((v[i] + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    }
 }

@@ -8,7 +8,7 @@ DAUER: 1:03
 DAUER_S: 62.7
 FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
 SPRACHE: de
-STAND: MediaDB_Studio 0.14.3
+STAND: MediaDB_Studio 0.14.4
 ERSTELLT: 2026-12-25
 SCHLAGWORTE: Mediatabelle, Assistent, Entwurf, Eigene Spalten, Auswahl, DDL, Vorschau, Anlegen, MDB_TABELLEN, Tabellen, Sichten, Trigger
 
@@ -54,7 +54,7 @@ E01 Rundgang
 E05 Medien anlegen
 
 == NACHWEISE ==
-Bilder: MediaDB_Studio 0.14.3; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+Bilder: MediaDB_Studio 0.14.4; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
 vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.
 Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
 Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

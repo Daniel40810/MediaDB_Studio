@@ -17,6 +17,7 @@ import com.dan.mediadbstudio.oberflaeche.Kurzfeld;
 import com.dan.mediadbstudio.oberflaeche.Langfeld;
 import com.dan.mediadbstudio.oberflaeche.Look;
 import com.dan.mediadbstudio.oberflaeche.Rueckfrage;
+import com.dan.mediadbstudio.oberflaeche.Spaltenbreite;
 import com.dan.mediadbstudio.oberflaeche.Wahlknopf;
 import com.dan.mediadbstudio.protokoll.Protokoll;
 import com.dan.mediadbstudio.tabellen.TabellenDienst.Mediatabelle;
@@ -386,7 +387,8 @@ public final class TabellenModul implements Modul {
                 m.angelegt() ? m.medien() : "–"};
         }
         liste.setData(new Object[] {"Name", "Titel", "Zustand", "Medien"}, zeilen);
-        breiten(liste, 170, 140, 75, 45);
+        breiten(liste, 170, 140);
+        Spaltenbreite.festhalten(liste, 2, 3); // „Zustand“ und „Medien“ ganz, Name und Titel teilen sich den Rest (seit 0.14.4)
         if (sitzung == null) {
             unterzeile.setText("Nicht verbunden – Verbinden … (Strg+Umschalt+C)");
         } else if (stand == null) {

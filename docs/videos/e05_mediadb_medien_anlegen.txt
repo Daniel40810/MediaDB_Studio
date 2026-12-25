@@ -1,0 +1,70 @@
+KENNUNG: E05
+TITEL: Medien anlegen
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 2 - Arbeiten
+DATEI: e05_mediadb_medien_anlegen.mp4
+DATEI_OHNE_STIMME: e05_mediadb_medien_anlegen_ohne_stimme.mp4
+DAUER: 1:14
+DAUER_S: 73.8
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.4
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Medium, Bibliothek, Einlagern, BLOB, Verweis, BFILE, Quelle, Adresse, URL, Fassung, Hauptfassung, Eigene Spalten, Vorschaubild, Ändern, Löschen, MDB_MEDIEN
+
+== KURZBESCHREIBUNG ==
+Das Video legt zwei Medien in der Mediatabelle FOTO an: eines eingelagert, eines als Verweis auf eine Datei.
+Das erste bekommt eine Adresse im Netz als zweite Fassung. Zum Schluss geht es ums Ändern und Löschen.
+
+== KAPITEL ==
+0:00  Vorspann
+0:07  Einlagern
+0:30  Verweisen
+0:42  Adresse
+0:55  Pflegen
+1:04  Kurz gemerkt
+
+== SCHRITTE ==
+1. „Bibliothek“ öffnen, oben die Mediatabelle wählen und auf „Neu …“ klicken.
+2. Den Weg wählen. „Datei einlagern“: mit „Wählen …“ eine Datei von diesem Rechner nehmen. Ihr Inhalt kommt in die Datenbank. Ab 100 MB fragt das Studio vorher nach.
+3. Kennung und Titel stehen als Vorschlag da und lassen sich ändern. Die Kennung gibt es in jeder Mediatabelle nur einmal. „Art: nach der Datei“ richtet sich nach der Endung.
+4. Auf Wunsch Dauer, Sprache, Schlagworte und die eigenen Spalten ausfüllen, dann „Anlegen“.
+5. „Datei verweisen“: Quelle und Dateiname nennen. Die Datei bleibt in ihrem Ordner; die Datenbank liest sie dort. „Wählen …“ öffnet den Ordner der Quelle.
+6. „Adresse“: ein Verweis auf eine Datei im Netz, mit http:// oder https://.
+7. „Ohne Inhalt“ legt nur den Eintrag an. Fassungen kommen dann später dazu.
+8. Weitere Fassungen: das Medium wählen, Blatt „Fassungen“, „Fassung hinzufügen …“. „Zur Hauptfassung“ macht eine andere zur Hauptfassung.
+9. „Ändern …“ öffnet Kern und eigene Spalten. Hat das Medium eine Textdatei, öffnet sich der Editor dafür.
+10. „Löschen …“ fragt nach. Mit dem Medium gehen seine Fassungen und Marken, auch eingelagerte Inhalte. Dateien in den Ordnern bleiben.
+
+== TASTEN ==
+Alt+3    Bibliothek öffnen
+Eingabe  im Feld für den Dateinamen: Kennung und Titel vorschlagen
+
+== GESPROCHENER TEXT ==
+0:01  Drei Wege bringen ein Medium in die Datenbank. Dieses Video zeigt alle drei.
+0:07  In der Bibliothek die Mediatabelle wählen, dann auf „Neu“ klicken.
+0:11  Der erste Weg lagert die Datei ein. Ihr Inhalt kommt in die Datenbank.
+0:17  Kennung und Titel schlägt das Studio vor. Beides lässt sich ändern.
+0:21  Darunter stehen die eigenen Spalten. Dann auf „Anlegen“ klicken.
+0:26  Da ist das erste Foto, gleich mit Vorschaubild.
+0:30  Der zweite Weg ist ein Verweis. So bleibt die Datei in ihrem Ordner.
+0:34  Dafür genügen die Quelle und der Name der Datei.
+0:42  Der dritte Weg ist eine Adresse im Netz, hier als zweite Fassung.
+0:51  Ein Medium kann viele Fassungen haben. Eine davon ist die Hauptfassung.
+0:55  „Ändern“ öffnet die Felder noch einmal.
+0:58  „Löschen“ fragt nach. Eingelagertes ist dann weg, Dateien in den Ordnern bleiben.
+1:05  Viel Freude mit deinen Medien! Im nächsten Video bekommen sie eine Textdatei.
+
+== SIEHE AUCH ==
+E04 Mediatabelle anlegen
+E06 Die Textdatei
+E09 Umlagern
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.4; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Das Anlegen ist nachgespielt: Der Mitschnitt liest nur, in der Datenbank ist beim Dreh nichts entstanden. Größe, Prüfsumme und
+Eigenschaften der Bilder sind echt. Die drei Bilder sind für den Film gemalt, die Adresse im Netz ist ein Beispiel.
+Die Dateiauswahl ist unter Linux aufgenommen; unter Windows stehen dort die eigenen Laufwerke.

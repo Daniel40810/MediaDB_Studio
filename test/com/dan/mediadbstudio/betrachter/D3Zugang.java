@@ -158,7 +158,9 @@ public final class D3Zugang {
         D3Ansicht.druecke(v, "untertitel");
         SwingUtilities.invokeAndWait(() -> v.springe(43_500));
 
-        // Wechsel der Fassung: spielend
+        // Wechsel der Fassung: spielend, daneben der gesprochene Text
+        boolean anfangsKapitel = v.markenliste().zeigtKapitel();
+        SwingUtilities.invokeAndWait(() -> v.markenliste().zeige(false));
         f.vergessen();
         D1Zugang.waehle(m[0], r, eins.fassungen().get(1));
         Probeabspieler b = spieler.get(spieler.size() - 1);
@@ -176,6 +178,9 @@ public final class D3Zugang {
             SwingUtilities.invokeAndWait(() -> fenster[0].dispose());
             return;
         }
+        p.pruefe("die Liste neben dem Bild bleibt beim Wechsel, was sie war: Sie zeigt weiter den gesprochenen Text und nicht"
+                + " wieder die Kapitel (seit 0.14.4)", anfangsKapitel && !vb.markenliste().zeigtKapitel()
+                && vb.markenliste().zeilen().size() == 2, vb.markenliste().zeilen().toString());
         // Wechsel der Fassung: in der Pause, mit Tempo
         SwingUtilities.invokeAndWait(() -> {
             b.setzeTempo(1.5f);
@@ -195,6 +200,10 @@ public final class D3Zugang {
         p.pruefe("über die Fassung „Standbild“ hinweg (ein Bild) beginnt der Film von vorn: bereit, nichts übernommen",
                 nachLade(d).equals(List.of("lade Strom e01_ctx_rundgang.mp4")) && d.zustand() == Zustand.BEREIT
                         && r.meldung().startsWith("Wiedergabe über VLC"), nachLade(d) + " · " + r.meldung());
+        boolean text = !vd.markenliste().zeigtKapitel();
+        SwingUtilities.invokeAndWait(() -> vd.markenliste().zeige(true));
+        p.pruefe("auch über das Bild hinweg bleibt es der gesprochene Text; ein Klick auf „Kapitel“ schaltet zurück (seit 0.14.4)",
+                text && vd.markenliste().zeigtKapitel(), null);
 
         // Standbild: vor dem Start gibt es keines
         List<Dateiwahl.Anfrage> gefragt = new ArrayList<>();

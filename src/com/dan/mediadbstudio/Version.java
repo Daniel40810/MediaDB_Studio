@@ -10,7 +10,7 @@ package com.dan.mediadbstudio;
 public final class Version {
 
     /** Version des Studios. */
-    public static final String STUDIO = wert("0.14.3");
+    public static final String STUDIO = wert("0.14.4");
 
     /** Zuletzt gelieferte Stufe. */
     public static final String STUFE = wert("F3");

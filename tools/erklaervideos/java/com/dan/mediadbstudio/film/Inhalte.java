@@ -16,6 +16,7 @@ final class Inhalte implements Abspieler.Inhalte {
     private static final Map<String, String> ORDNER = Map.of("VIDEOS_CTX", "CTX_Studio", "VIDEOS_GEOTIFF", "GeoTiffReader", "VIDEOS_ORADEV", "Oracle_Developer",
             "VIDEOS_ORD", "ORD_Studio");
 
+    private Abspieler.Inhalte sonst = (tabelle, fassungId) -> null;
     /** Je Fassung die Datei. */
     private final Map<Long, File> dateien = new HashMap<>();
 
@@ -35,12 +36,21 @@ final class Inhalte implements Abspieler.Inhalte {
         }
     }
 
+    /** Wird zuerst gefragt: Inhalte, die erst im Film entstehen. */
+    void ergaenze(Abspieler.Inhalte quelle) {
+        sonst = quelle;
+    }
+
     File datei(long fassungId) {
         return dateien.get(fassungId);
     }
 
     @Override
     public byte[] von(String tabelle, long fassungId) throws IOException {
+        byte[] b = sonst.von(tabelle, fassungId);
+        if (b != null) {
+            return b;
+        }
         File f = dateien.get(fassungId);
         return f == null || !f.isFile() ? null : Files.readAllBytes(f.toPath());
     }

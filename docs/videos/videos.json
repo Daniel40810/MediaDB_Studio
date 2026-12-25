@@ -230,7 +230,7 @@
       "hoehe": 1080,
       "bildrate": 30,
       "sprache": "de",
-      "stand": "MediaDB_Studio 0.14.3",
+      "stand": "MediaDB_Studio 0.14.4",
       "erstellt": "2026-12-25",
       "schlagworte": [
         "Mediatabelle",
@@ -275,21 +275,96 @@
       "video": {
         "datei": "e04_mediadb_mediatabelle_anlegen.mp4",
         "mime": "video/mp4",
-        "bytes": 9833797,
-        "sha256": "20e88b33d9b3c73c80189425f82d3fafa8dff0e210b876055091e165628692a4"
+        "bytes": 9823047,
+        "sha256": "1763e940f661627b8b4f172959f2379852454ca4949bc8b5e8b670c810bf8e8b"
       },
       "beschreibung": {
         "datei": "e04_mediadb_mediatabelle_anlegen.txt",
         "mime": "text/plain",
         "zeichensatz": "UTF-8",
         "bytes": 3341,
-        "sha256": "361e0c17b560dad026a50b22b1c20edd35ab0e37bf284316f0f6968e448a5230"
+        "sha256": "5a833f40f9f573d26d8493ba1924dbd2273a0d5caf4cc4411b44837abff9738b"
       },
       "ohne_stimme": {
         "datei": "e04_mediadb_mediatabelle_anlegen_ohne_stimme.mp4",
         "mime": "video/mp4",
-        "bytes": 9758008,
-        "sha256": "4e9c696193b7b356e6d8d1707ed0d5210ba27cc48de2083c0fa489da80d706e3"
+        "bytes": 9747258,
+        "sha256": "5a6d5cd4dacfac50b3217a71e1f15ef33df559f01f1787330c8167da1234af50"
+      }
+    },
+    {
+      "id": "E05",
+      "titel": "Medien anlegen",
+      "staffel": "2 - Arbeiten",
+      "dauer_ms": 73800,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.4",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Medium",
+        "Bibliothek",
+        "Einlagern",
+        "BLOB",
+        "Verweis",
+        "BFILE",
+        "Quelle",
+        "Adresse",
+        "URL",
+        "Fassung",
+        "Hauptfassung",
+        "Eigene Spalten",
+        "Vorschaubild",
+        "Ändern",
+        "Löschen",
+        "MDB_MEDIEN"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 7417,
+          "titel": "Einlagern"
+        },
+        {
+          "ab_ms": 30354,
+          "titel": "Verweisen"
+        },
+        {
+          "ab_ms": 42252,
+          "titel": "Adresse"
+        },
+        {
+          "ab_ms": 55604,
+          "titel": "Pflegen"
+        },
+        {
+          "ab_ms": 64537,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e05_mediadb_medien_anlegen.mp4",
+        "mime": "video/mp4",
+        "bytes": 13449307,
+        "sha256": "df7d2de47bee82e2df2b86dd31ad8e6c5e77e37be6f3b1a125b03b4b9c752242"
+      },
+      "beschreibung": {
+        "datei": "e05_mediadb_medien_anlegen.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 4108,
+        "sha256": "06f73de0fb55c7aa518101992f5da2834f100733a9a28edd11b8b6855915ae58"
+      },
+      "ohne_stimme": {
+        "datei": "e05_mediadb_medien_anlegen_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 13364945,
+        "sha256": "f6d903bd59c11a51270ee522cf08c9df22a2dfbe5f7de1540c7030e520ad0ef6"
       }
     }
   ]

@@ -9,6 +9,7 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import javax.imageio.ImageIO;
@@ -198,8 +199,23 @@ public final class B2Zugang {
         SwingUtilities.invokeAndWait(() -> m[0].reiter("DDL"));
         p.pruefe("Blatt DDL: dunkles Papier, Rollbalken von FStyle (Befund B2)", "DDL".equals(m[0].blattVorn())
                 && com.dan.mediadbstudio.oberflaeche.Codeblatt.dunkel(m[0].ddl), null);
+        double[] kontrast = new double[1];
+        warte(() -> {
+            kontrast[0] = com.dan.mediadbstudio.oberflaeche.Codeblatt.kontrast(m[0].ddl);
+            return kontrast[0] >= 4.5;
+        }, 2000);
+        p.pruefe("Blatt DDL: Schlüsselwörter, Zahlen, Texte und Zeichen heben sich alle mit mindestens 4,5 : 1 vom Papier"
+                + " ab (seit 0.14.4)", kontrast[0] >= 4.5 && kontrast[0] < 21 && m[0].ddl.getText().matches("(?s).*\\d.*"),
+                String.format("schwächster Kontrast %.1f : 1", kontrast[0]));
         bild(fenster[0], "b2_ddl.png", p);
         SwingUtilities.invokeAndWait(() -> m[0].reiter("Spalten"));
+        List<String> kurz = new ArrayList<>();
+        SwingUtilities.invokeAndWait(() -> {
+            kurz.addAll(gekuerzt(m[0].liste, 2, 3));
+            kurz.addAll(gekuerzt(m[0].spaltenTabelle, 0, 1, 2, 3, 4));
+        });
+        p.pruefe("Liste der Mediatabellen: „Zustand“ und „Medien“ sind mit Kopf und Werten ganz zu lesen, die Spalten"
+                + " daneben auch (seit 0.14.4)", kurz.isEmpty(), kurz.toString());
 
         SwingUtilities.invokeAndWait(() -> m[0].waehle("ERKLAERVIDEO"));
         f.vergessen();
@@ -357,6 +373,23 @@ public final class B2Zugang {
         f.pack();
         f.setVisible(true);
         return f;
+    }
+
+    /** Welche der genannten Spalten schmaler sind, als ihr Kopf oder einer ihrer Werte braucht. */
+    private static List<String> gekuerzt(com.dan.ftable.FTable t, int... spalten) {
+        List<String> l = new ArrayList<>();
+        for (int i : spalten) {
+            int breite = t.getColumnModel().getColumn(i).getWidth();
+            int braucht = t.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(t, t.getColumnName(i), false,
+                    false, -1, i).getPreferredSize().width;
+            for (int z = 0; z < t.getRowCount(); z++) {
+                braucht = Math.max(braucht, t.prepareRenderer(t.getCellRenderer(z, i), z, i).getPreferredSize().width);
+            }
+            if (breite < braucht) {
+                l.add(t.getColumnName(i) + " " + breite + " statt " + braucht);
+            }
+        }
+        return l;
     }
 
     private static void bild(JFrame f, String datei, Melder p) throws Exception {

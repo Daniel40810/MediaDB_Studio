@@ -31,6 +31,7 @@ import com.dan.mediadbstudio.oberflaeche.Kurzfeld;
 import com.dan.mediadbstudio.oberflaeche.Look;
 import com.dan.mediadbstudio.oberflaeche.Rueckfrage;
 import com.dan.mediadbstudio.oberflaeche.Schalterleiste;
+import com.dan.mediadbstudio.oberflaeche.Spaltenbreite;
 import com.dan.mediadbstudio.oberflaeche.Stapel;
 import com.dan.mediadbstudio.oberflaeche.Suchfeld;
 import com.dan.mediadbstudio.oberflaeche.Umbruchleiste;
@@ -1405,7 +1406,7 @@ public final class BibliothekModul implements Modul {
         int[] b = new int[KOPF_FASSUNGEN.length];
         int summe = 0;
         for (int i = 0; i < b.length; i++) {
-            b[i] = bedarf(t, i);
+            b[i] = Spaltenbreite.bedarf(t, i);
             if (i == ORT) {
                 b[i] = Math.min(b[i], ORT_MINDESTENS);
             }
@@ -1425,16 +1426,6 @@ public final class BibliothekModul implements Modul {
         for (int i : weg) {
             t.removeColumn(t.getColumnModel().getColumn(i));
         }
-    }
-
-    /** Was eine Spalte braucht, damit weder ihr Kopf noch einer ihrer Werte gekürzt wird. */
-    private static int bedarf(FTable t, int spalte) {
-        int b = t.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(t,
-                t.getColumnModel().getColumn(spalte).getHeaderValue(), false, false, -1, spalte).getPreferredSize().width;
-        for (int z = 0; z < t.getRowCount(); z++) {
-            b = Math.max(b, t.prepareRenderer(t.getCellRenderer(z, spalte), z, spalte).getPreferredSize().width);
-        }
-        return b + 6;
     }
 
     private void blattZeigen(String name) {

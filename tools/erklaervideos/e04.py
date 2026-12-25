@@ -28,11 +28,11 @@ z=e+.45; B.klicke(z,'fertig',.6,.3); F.kamera(z+.1,1.0,790,440,1.08)
 t=z+.8; e=F.sprich(t,'s42'); B.klicke(t+.5,'foto',.6,.3); weg(t+1.0,1130,590); F.heb(t+2.5,e+.3,'spalte_dazu',4,.35)
 p1=e+1.0; F.kamera(p1-.5,.8,*GANZ)
 ABSPANN=B.ende(p1,[(('Alt','2'),'öffnet die Mediatabellen'),(('Entwurf',),'bleibt in der Liste, bis er angelegt ist'),(('Spalten',),'kommen auch später noch dazu')],'E05  ·  Medien anlegen')
-BESCHREIBUNG=dict(titel='Mediatabelle anlegen',staffel='2 - Arbeiten',stand='MediaDB_Studio 0.14.3',erstellt='2026-12-25',
+BESCHREIBUNG=dict(titel='Mediatabelle anlegen',staffel='2 - Arbeiten',stand='MediaDB_Studio 0.14.4',erstellt='2026-12-25',
  schlagworte=['Mediatabelle','Assistent','Entwurf','Eigene Spalten','Auswahl','DDL','Vorschau','Anlegen','MDB_TABELLEN','Tabellen','Sichten','Trigger'],
  kurz=['Das Video legt mit dem Assistenten die Mediatabelle FOTO an: Name und Titel, zwei eigene Spalten,','die Vorschau der Anweisungen und das Anlegen.'],
  schritte=['„Mediatabellen“ öffnen und auf „Neu …“ klicken.','Name (höchstens 20 Zeichen aus A–Z, 0–9 und _), Titel und auf Wunsch eine Beschreibung eintragen, dann „Weiter“. Damit steht der Entwurf im Katalog, und der Name liegt fest.','Eigene Spalten eintragen: Name, Titel, Art (Text, Zahl, Datum, Ja/Nein, Auswahl), dazu die Länge oder die Werte der Auswahl, getrennt durch |. „Übernehmen“ nimmt die Spalte in die Liste, „Nach oben“ und „Nach unten“ ordnen sie.','„Weiter“ zeigt die Vorschau: jede Anweisung, die ausgeführt wird.','„Weiter“ und „Anlegen“. Es entstehen drei Tabellen, zwei Sichten, drei Sequenzen und die Trigger, dazu die Indizes für die Suche.','Wer vorher schließt, findet den Entwurf in der Liste und setzt ihn mit „Fortsetzen …“ fort.','Später kommen mit „Spalte hinzufügen …“ weitere Spalten dazu. Pflicht können sie nur sein, solange die Mediatabelle leer ist.'],
  tasten=[('Alt+2','Mediatabellen öffnen')],
  siehe=['E01 Rundgang','E05 Medien anlegen'],
- nachweise=schluss('MediaDB_Studio 0.14.3')+['Das Anlegen ist nachgespielt: Der Mitschnitt liest nur. Die Anweisungen in der Vorschau sind die der Mediatabelle ERKLAERVIDEO,','mit Namen, Titel und eigenen Spalten von FOTO. In der Datenbank ist beim Dreh nichts entstanden.'])
+ nachweise=schluss('MediaDB_Studio 0.14.4')+['Das Anlegen ist nachgespielt: Der Mitschnitt liest nur. Die Anweisungen in der Vorschau sind die der Mediatabelle ERKLAERVIDEO,','mit Namen, Titel und eigenen Spalten von FOTO. In der Datenbank ist beim Dreh nichts entstanden.'])
 if __name__=='__main__': B.zeig(p1)

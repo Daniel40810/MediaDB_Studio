@@ -17,6 +17,7 @@ Baut die Videos in `docs/videos/`. Nichts davon gehört zum Programm; `build.xml
 | E02 Filme ansehen | `e02_mediadb_filme_ansehen` | 1:02 |
 | E03 Suchen | `e03_mediadb_suchen` | 1:02 |
 | E04 Mediatabelle anlegen | `e04_mediadb_mediatabelle_anlegen` | 1:03 |
+| E05 Medien anlegen | `e05_mediadb_medien_anlegen` | 1:14 |
 
 `stand.py e01 12.5` malt ein einzelnes Bild. Einen Abschnitt neu: `bauen.py e01 NAME 4`. Was die Drehbücher teilen, steht in `helfer.py`.
 
@@ -37,8 +38,9 @@ Beim Filmen antwortet `Abspieler.java` aus dieser Datei. Fehlt dort eine Antwort
 `medien/standbilder`. Statt VLC spielt `Bildabspieler.java`: Er liest den Film aus demselben Strom, zerlegt ihn mit `ffmpeg` und zeigt
 Bild für Bild im Takt der Aufnahme. Einen eigenen Ton hat er dabei nicht. Java und VLC im Umgebungscheck sind die aus dem Mitschnitt.
 
-**Schreiben im Film:** Der Mitschnitt liest nur. Wo ein Film etwas anlegt, spielt `Katalogspiel.java` die Aufrufe des Katalogs nach:
-Es nimmt entgegen, was das Studio schickt, und antwortet danach mit dem neuen Stand. In der Datenbank entsteht dabei nichts; die
+**Schreiben im Film:** Der Mitschnitt liest nur. Wo ein Film etwas anlegt, spielen zwei Klassen die Datenbank nach:
+`Katalogspiel.java` die Mediatabellen, `Medienspiel.java` die Medien und Fassungen. Sie nehmen entgegen, was das Studio schickt, und
+antworten danach mit dem neuen Stand. Größe, SHA-256 und Eigenschaften der Dateien sind echt. In der Datenbank entsteht dabei nichts; die
 Beschreibung des Films sagt es unter `NACHWEISE`.
 
 **Die Regie** (`Regie.java`) startet das Studio mit leeren Einstellungen und bedient es mit Maus und Tastatur. Einige Stellen erreicht
@@ -52,4 +54,5 @@ Liegen die vier Projekte nicht neben diesem, nennt `FILM_NACHBARN` ihren gemeins
 **Rechte**
 - **Musik:** Walzer für Violine und Klavier in d-Moll, für diese Videos komponiert; Noten in `walzer.noten`, Klang MuseScore_General (MIT)
 - **Bilder im Bild:** Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio
+- **Die drei Bilder in E05** (`bilder/`): für diese Videos gemalt mit `bilder.py`
 - **Stimme:** Thorsten (CC0)

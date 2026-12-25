@@ -49,6 +49,7 @@ final class Abspieler {
     /** Was der Mitschnitt neben den Antworten notiert hat: Version der Datenbank, Treiber, Java, VLC. */
     private final Map<String, String> notizen = new HashMap<>();
     private BiFunction<String, List<Object>, Map<String, Object>> sonst = (sql, p) -> null;
+    private java.io.ByteArrayOutputStream hochgeladen = new java.io.ByteArrayOutputStream();
 
     /** Steht dieselbe Frage in mehreren Dateien, gilt die Antwort aus der ersten. */
     Abspieler(Inhalte inhalte, File... dateien) throws IOException {
@@ -79,7 +80,16 @@ final class Abspieler {
 
     /** Wird gefragt, wenn eine Antwort nicht aufgezeichnet ist; liefert {@code null}, wenn auch sie keine hat. */
     void ergaenze(BiFunction<String, List<Object>, Map<String, Object>> quelle) {
-        sonst = quelle;
+        BiFunction<String, List<Object>, Map<String, Object>> davor = sonst;
+        sonst = (sql, p) -> {
+            Map<String, Object> r = davor.apply(sql, p);
+            return r != null ? r : quelle.apply(sql, p);
+        };
+    }
+
+    /** Was das Studio zuletzt als BLOB geschickt hat. */
+    byte[] hochgeladen() {
+        return hochgeladen.toByteArray();
     }
 
     /** Die aufgezeichnete Antwort auf eine Frage, die so beginnt und diese Parameter hat; {@code null}: beliebige. */
@@ -109,6 +119,13 @@ final class Abspieler {
             case "prepareStatement" -> anweisung(PreparedStatement.class, (String) a[0]);
             case "prepareCall" -> anweisung(CallableStatement.class, (String) a[0]);
             case "isValid" -> true;
+            case "createBlob" -> Ergebnis.huelle(Blob.class, (x, b) -> {
+                if ("setBinaryStream".equals(x.getName())) {
+                    hochgeladen = new java.io.ByteArrayOutputStream();
+                    return hochgeladen;
+                }
+                return null;
+            });
             case "getMetaData" -> Ergebnis.huelle(DatabaseMetaData.class, (x, b) -> switch (x.getName()) {
                 case "getDatabaseProductVersion" -> notiz("version");
                 case "getDriverVersion" -> notiz("treiber");

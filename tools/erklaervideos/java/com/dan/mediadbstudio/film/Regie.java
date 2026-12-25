@@ -124,7 +124,7 @@ abstract class Regie {
     protected javax.swing.JFrame fenster;
     /** Die Abspieler, die der Betrachter geholt hat, der jüngste zuletzt. */
     protected final List<Bildabspieler> spieler = new ArrayList<>();
-    private Inhalte inhalte;
+    protected Inhalte inhalte;
 
     Regie(File ziel, File heim) {
         this.ziel = ziel;

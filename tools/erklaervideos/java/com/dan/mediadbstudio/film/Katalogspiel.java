@@ -44,6 +44,19 @@ final class Katalogspiel {
         datenbank.ergaenze(this::antworte);
     }
 
+    /** Stellt eine Mediatabelle hin, die es schon gibt – etwa die aus dem Film davor. Je Spalte: Name, Titel, Art, Länge, Pflicht, Auswahl. */
+    void vorhanden(String name, String titel, String beschreibung, List<List<Object>> eigene) {
+        tabelle = liste(name, titel, beschreibung, "ANGELEGT", BigDecimal.ZERO);
+        spalten.addAll(eigene);
+        nachfuehren();
+    }
+
+    /** Wie viele Medien der Katalog für die neue Mediatabelle nennt. */
+    void anzahl(long n) {
+        tabelle.set(4, BigDecimal.valueOf(n));
+        nachfuehren();
+    }
+
     private Map<String, Object> antworte(String sql, List<Object> p) {
         switch (sql) {
             case "BEGIN mdb_tabellen.entwerfen(?, ?, ?); END;" -> tabelle = liste(p.get(0), p.get(1), p.get(2), "ENTWURF", BigDecimal.ZERO);
@@ -141,7 +154,7 @@ final class Katalogspiel {
         return (List<List<Object>>) m.get("zeilen");
     }
 
-    private static List<Object> liste(Object... o) {
+    static List<Object> liste(Object... o) {
         return new ArrayList<>(java.util.Arrays.asList(o));
     }
 }

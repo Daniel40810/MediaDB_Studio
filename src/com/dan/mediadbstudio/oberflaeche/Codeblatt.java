@@ -38,7 +38,9 @@ public final class Codeblatt {
         s.plainText = Look.text();
         s.keywordColor = Look.primaer();
         s.stringColor = Look.gold();
-        s.numberColor = Look.akzent();
+        // der Akzent selbst ist auf dem dunklen Grund kaum zu lesen (1,6 : 1 in Labor, 2,6 : 1 in Nautik) – aufgehellt bleibt es
+        // derselbe Ton (seit 0.14.4)
+        s.numberColor = Look.lesbar(Look.akzent(), Look.flaeche());
         s.commentColor = Look.leise();
         s.operatorColor = Look.text();
         s.punctuationColor = Look.leise();
@@ -98,6 +100,36 @@ public final class Codeblatt {
     /** Für die Prüfklassen: Hat das Blatt dunkles Papier und die Rollbalken von FStyle? */
     public static boolean dunkel(FCodeEditor e) {
         return dunkel((Container) e, new boolean[2]);
+    }
+
+    /**
+     * Für die Prüfklassen: der schwächste Kontrast der eingefärbten Zeichen gegen das Papier; Leerraum zählt nicht. 21,
+     * wenn nichts dasteht.
+     */
+    public static double kontrast(FCodeEditor e) {
+        JTextPane t = text(e);
+        double k = 21;
+        if (t != null) {
+            String s = t.getText();
+            javax.swing.text.StyledDocument d = t.getStyledDocument();
+            for (int i = 0; i < Math.min(s.length(), d.getLength()); i++) {
+                if (!Character.isWhitespace(s.charAt(i))) {
+                    k = Math.min(k, Look.kontrast(d.getForeground(d.getCharacterElement(i).getAttributes()),
+                            t.getBackground()));
+                }
+            }
+        }
+        return k;
+    }
+
+    private static JTextPane text(Container c) {
+        for (Component k : c.getComponents()) {
+            JTextPane t = k instanceof JTextPane p ? p : k instanceof Container x ? text(x) : null;
+            if (t != null) {
+                return t;
+            }
+        }
+        return null;
     }
 
     private static boolean dunkel(Container c, boolean[] gefunden) {
