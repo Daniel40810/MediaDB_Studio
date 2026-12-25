@@ -1,10 +1,10 @@
 MediaDB_Studio · D3 Check – Sprungmarken, Fassungswechsel, Standbild gegen PDBORCL
-Lauf 25.12.2026 03:51:29 · Java 21.0.8 · MediaDB_Studio 0.8.0 (Stufe D3)
+Lauf 25.12.2026 05:07:10 · Java 21.0.8 · MediaDB_Studio 0.9.0 (Stufe E1)
   info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Schema und VLC
-  ok      mdb_info.version (D3 braucht keinen Nachtrag) – 0.4.1
-  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – C3-1
+  ok      mdb_info.version (D3 braucht keinen Nachtrag) – 0.5.0
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – E1-1
   ok      VLC steht bereit – VLC 3.0.23 Vetinari aus C:\Program Files\VideoLAN\VLC
   ok      der Ordner der Quelle MEDIEN ist von hier aus zu erreichen (Studio und Datenbank auf einem Rechner) – C:\Users\Dan40810\Documents\NetBeansProjects\MediaDB_Studio\medien
 
@@ -15,27 +15,27 @@ Lauf 25.12.2026 03:51:29 · Java 21.0.8 · MediaDB_Studio 0.8.0 (Stufe D3)
   info    Bild: docs/pruefung/d3_check_film.png
   ok      das Plakat ist die Bild-Fassung, die Listen kommen aus den Marken, die Leiste trägt drei Striche – 640 × 360 · [Kapitel 3, Gesprochener Text 2] · 3 Striche
   ok      nach gut einer Sekunde läuft das Kapitel „Mitte“, und die Untertitelzeile zeigt den ersten Satz – 0:01 Mitte · Erster Satz der Prüfung.
-  ok      Wechsel der Fassung beim Spielen: VLC spielt an derselben Stelle weiter – vorher 1702 ms · danach 2023 ms · SPIELT
-  ok      Wechsel der Fassung in der Pause: Die Wiedergabe steht wieder in der Pause, und zu sehen ist das Bild dieser Stelle – PAUSE · Zeit 2037 ms · im Bild 0,51
-  ok      Standbild als PNG: 640 × 360, und es zeigt die Stelle, an der es aufgenommen wurde – 640 × 360 · Zeit 2037 ms · im Bild 0,51
+  ok      Wechsel der Fassung beim Spielen: VLC spielt an derselben Stelle weiter – vorher 1712 ms · danach 2025 ms · SPIELT
+  ok      Wechsel der Fassung in der Pause: Die Wiedergabe steht wieder in der Pause, und zu sehen ist das Bild dieser Stelle – PAUSE · Zeit 2051 ms · im Bild 0,51
+  ok      Standbild als PNG: 640 × 360, und es zeigt die Stelle, an der es aufgenommen wurde – 640 × 360 · Zeit 2051 ms · im Bild 0,51
   ok      Standbild eingelagert, die Wiedergabe lief dabei weiter – Standbild 0:02 · spielt weiter: true
-  ok      in der Datenbank steht die neue Fassung: eingelagert, ein PNG, mit Größe und Prüfsumme – Standbild 0:02 · d3check_film_0-02.png · image/png · 39376 Byte
-  ok      zurückgelesen: dasselbe Bild – 640 × 360, SHA-256 wie im Katalog, und es zeigt eine Stelle des Films – 39376 Byte · STIMMT · im Bild 0,51
+  ok      in der Datenbank steht die neue Fassung: eingelagert, ein PNG, mit Größe und Prüfsumme – Standbild 0:02 · d3check_film_0-02.png · image/png · 39367 Byte
+  ok      zurückgelesen: dasselbe Bild – 640 × 360, SHA-256 wie im Katalog, und es zeigt eine Stelle des Films – 39367 Byte · STIMMT · im Bild 0,52
   ok      Hauptfassung, Marken und die anderen Fassungen sind geblieben – 4 Fassungen · 5 Marken
 
 == 4 Die Probedaten: Folge E01
   info    Bild: docs/pruefung/d3_check_e01.png
   ok      die Folge E01: ihr Standbild als Plakat, 7 Kapitel und 13 Zeilen gesprochener Text in den Listen, ein Strich je Kapitel – 640 × 360 · [Kapitel 7, Gesprochener Text 13] · 7 Striche
   info    nach gut einer Sekunde: Kapitel „0:00 Vorspann“, Untertitel „CTX Studio ist eine Werkstatt für Oracle Text. Hier kommt ein Rundgang durch alle Bereiche.“
-  ok      Wechsel zur Fassung „Ohne Stimme“ beim Spielen: an derselben Stelle weiter – vorher 1705 ms · danach 2027 ms · SPIELT
-  ok      und zurück aus der Pause: wieder in der Pause, an der Stelle – PAUSE · Zeit 2099 ms
-  ok      Standbild als PNG in der Größe des Films – 1920 × 1080 · Standbild bei 0:02 gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d3check-8887021191962371067\e01.png · 1920 × 1080 · 1,0 MB
+  ok      Wechsel zur Fassung „Ohne Stimme“ beim Spielen: an derselben Stelle weiter – vorher 1695 ms · danach 2009 ms · SPIELT
+  ok      und zurück aus der Pause: wieder in der Pause, an der Stelle – PAUSE · Zeit 2093 ms
+  ok      Standbild als PNG in der Größe des Films – 1920 × 1080 · Standbild bei 0:02 gespeichert: C:\Users\Dan40810\AppData\Local\Temp\mediadbstudio-d3check-1094239601962354425\e01.png · 1920 × 1080 · 1,0 MB
 
 == 5 Nichts geblieben
   ok      kein Abspieler ist mehr offen – 0
-  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 70 Objekte
+  ok      Mediatabellen und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 105 Objekte
   ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
   ok      die Dateien des Laufs sind aus dem Ordner der Quelle MEDIEN gelöscht – 0
   ok      keine offene Transaktion in der Studio-Sitzung
 
-23 bestanden, 0 fehlgeschlagen, 4 Hinweise · 18857 ms
+23 bestanden, 0 fehlgeschlagen, 4 Hinweise · 17838 ms

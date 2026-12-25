@@ -9,6 +9,9 @@
 --   zaehlen Rechte aus Rollen nicht, deshalb direkt.
 -- DBMS_CRYPTO: Pruefsummen (SHA-256) im Paket MDB_DATEI.
 -- CTXAPP: Volltextindizes legt MEDIADB selbst an (Stufe E).
+-- CTX_DDL: Das Paket MDB_SUCHE legt die Einstellungen der Suche an und
+--   gleicht die Indizes ab (Stufe E1). In einem Paket zaehlt die Rolle CTXAPP
+--   nicht (E0), deshalb EXECUTE auf CTXSYS.CTX_DDL direkt.
 -- ORDX: dieselben Rechte, die ORD_DEMO auf ORDX hat (Entscheidung 10). ORDX
 --   liest Dateien mit den Rechten des Aufrufers, braucht also selbst keine
 --   Rechte auf die Verzeichnisobjekte.
@@ -47,6 +50,8 @@ BEGIN
   IF n = 1 THEN
     EXECUTE IMMEDIATE 'GRANT CTXAPP TO mediadb';
     DBMS_OUTPUT.PUT_LINE('  GRANT CTXAPP TO mediadb');
+    EXECUTE IMMEDIATE 'GRANT EXECUTE ON ctxsys.ctx_ddl TO mediadb';
+    DBMS_OUTPUT.PUT_LINE('  GRANT EXECUTE ON ctxsys.ctx_ddl TO mediadb');
   END IF;
 
   FOR r IN (SELECT privilege, table_name

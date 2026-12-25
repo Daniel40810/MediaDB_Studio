@@ -1,0 +1,451 @@
+MediaDB_Studio · E0 Check – Bausteine für Suche und Eigenschaften an PDBORCL
+Lauf 25.12.2026 04:35:59 · Java 21.0.8 · MediaDB_Studio 0.8.0 (Stufe D3)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Umgebung
+  info    Datenbank: Oracle Database 21c Enterprise Edition  21.3.0.0.0 · Zeichensatz AL32UTF8
+  info    Sitzung: NLS_COMP=BINARY · NLS_LANGUAGE=GERMAN · NLS_SORT=GERMAN · NLS_TERRITORY=GERMANY
+  info    Schema MEDIADB: Version 0.4.1 · Stand C3-1 · Probedaten ERKLAERVIDEO: 40/121/691/20261224214253
+  info    Rolle CTXAPP in der Sitzung: ja
+  info    Rechte auf CTXSYS direkt an MEDIADB: –
+  info    Vorgaben von Oracle Text: DEFAULT_CLASSIFIER=CTXSYS.DEFAULT_CLASSIFIER · DEFAULT_CLUSTERING=CTXSYS.DEFAULT_CLUSTERING · DEFAULT_CTXCAT_INDEX_SET=CTXSYS.EMPTY_INDEX_SET · DEFAULT_CTXCAT_LEXER=CTXSYS.DEFAULT_LEXER · DEFAULT_CTXCAT_STOPLIST=CTXSYS.DEFAULT_STOPLIST · DEFAULT_CTXCAT_STORAGE=CTXSYS.DEFAULT_STORAGE · DEFAULT_CTXCAT_WORDLIST=CTXSYS.DEFAULT_WORDLIST · DEFAULT_CTXRULE_LEXER=CTXSYS.DEFAULT_LEXER · DEFAULT_CTXRULE_STOPLIST=CTXSYS.DEFAULT_STOPLIST · DEFAULT_CTXRULE_STORAGE=CTXSYS.DEFAULT_STORAGE · DEFAULT_CTXRULE_WORDLIST=CTXSYS.DEFAULT_WORDLIST · DEFAULT_CTXXPATH_STORAGE=CTXSYS.DEFAULT_STORAGE · DEFAULT_DATASTORE=CTXSYS.DEFAULT_DATASTORE · DEFAULT_EXTRACT_LEXER=CTXSYS.DEFAULT_EXTRACT_LEXER · DEFAULT_FILTER_BINARY=CTXSYS.AUTO_FILTER · DEFAULT_FILTER_FILE=CTXSYS.AUTO_FILTER · DEFAULT_FILTER_TEXT=CTXSYS.NULL_FILTER · DEFAULT_INDEX_MEMORY=67108864 · DEFAULT_LEXER=CTXSYS.DEFAULT_LEXER · DEFAULT_SECTION_HTML=CTXSYS.HTML_SECTION_GROUP · DEFAULT_SECTION_TEXT=CTXSYS.NULL_SECTION_GROUP · DEFAULT_SECTION_XML=CTXSYS.PATH_SECTION_GROUP · DEFAULT_SENT_CLASSIFIER=CTXSYS.DEFAULT_SENT_CLASSIFIER · DEFAULT_STOPLIST=CTXSYS.DEFAULT_STOPLIST · DEFAULT_STORAGE=CTXSYS.DEFAULT_STORAGE · DEFAULT_WORDLIST=CTXSYS.DEFAULT_WORDLIST
+  info    CTXSYS.DEFAULT_LEXER: BASIC_LEXER · –
+  info    CTXSYS.DEFAULT_WORDLIST: BASIC_WORDLIST · FUZZY_MATCH=GENERIC, STEMMER=ENGLISH
+  info    CTXSYS.DEFAULT_STOPLIST: 114 Stoppwörter, darunter „der“: nein, „the“: ja · die ersten: a all almost also although an and any are as at be
+  info    Bestand vor dem Lauf: 70 Objekte, 0 Einstellungen, 0 Bereichsgruppen, 0 Text-Indizes, 0 im Papierkorb, 1 Mediatabellen
+
+== 2 Wegwerf-Tabellen und Suchdokument
+  info    dazu aus ERKLAERVIDEO kopiert (nur gelesen): 40 Medien mit Text, 691 Marken – 136 KB Text
+  ok      zwei Wegwerf-Tabellen angelegt und gefüllt – 45 Medien, 699 Marken
+  ok      die Prozedur für das Suchdokument ist gültig – VALID
+  ok      das Suchdokument zu HAFEN: Spalten und Abschnitte als Bereiche – 626 Zeichen
+            | <MEDIUM>
+            | <KENNUNG>HAFEN</KENNUNG>
+            | <TITEL>Hafenrundfahrt in Lübeck</TITEL>
+            | <SCHLAGWORTE>Hafen, Schiff, Trave</SCHLAGWORTE>
+            | <ORT>Lübeck</ORT>
+            | <KURZBESCHREIBUNG>
+            | Das Schiff fährt durch den Hafen von Lübeck. Der Kapitän erklärt die alten Speicher und die Brücken.
+            | </KURZBESCHREIBUNG>
+            | <KAPITEL>
+            | 0:00  Ablegen
+            | 0:42  Durch den Hafen
+            | 1:30  Anlegen
+            | </KAPITEL>
+            | <GESPROCHENER_TEXT>
+            | 0:05  Wir legen ab und fahren hinaus auf die Trave.
+            | 0:50  Links sehen Sie die Speicher &amp; Kräne &lt;aus Backstein&gt;.
+            | 1:35  Die Schiffe fuhren früher bis in die Altstadt.
+            | </GESPROCHENER_TEXT>
+            | <SIEHE_AUCH>
+            | Leuchtturm Travemünde
+            | </SIEHE_AUCH>
+            | </MEDIUM>
+  ok      Einstellung USER_DATASTORE mit der Prozedur aus dem eigenen Schema
+  ok      Bereichsgruppe AUTO_SECTION_GROUP
+  ok      Wortliste: Wortstamm und Ähnlichkeit auf Deutsch
+  ok      Zerlegung „ae“: Groß/klein egal, Umlaut gleich ae
+  info    Index auf der Spalte TEXT (kann leer sein): 1462 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+  info    [passt]  Index auf TEXT: Medium mit Textdatei gefunden – HAFEN
+  info    Index auf TEXT: Medium ohne Textdatei (TEXT ist NULL) gefunden: ja – „Förde“ → MOEWE
+  info    Index auf der Ankerspalte: 1604 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+  ok      Index auf der Ankerspalte SUCH (nie leer) mit Suchdokument, Bereichen und deutscher Zerlegung
+  ok      Medium mit Textdatei wird gefunden („Lübeck“) – HAFEN
+  ok      Medium ohne Textdatei wird über Titel und Schlagworte gefunden („Förde“) – MOEWE
+  ok      kein Fehler beim Indizieren – 0
+
+== 3 Bereiche
+  info    AUTO_SECTION_GROUP – jeder Bereich des Suchdokuments ist von selbst da:
+          16 passt, 0 mehr, 0 fehlt
+            passt  Lübeck WITHIN TITEL → HAFEN
+            passt  Lübeck WITHIN titel → HAFEN
+            passt  Lübeck WITHIN ORT → HAFEN
+            passt  Kiel WITHIN ORT → MOEWE
+            passt  Kiel WITHIN TITEL → –
+            passt  Hafen WITHIN KAPITEL → HAFEN
+            passt  Trave WITHIN GESPROCHENER_TEXT → HAFEN
+            passt  Trave WITHIN KAPITEL → –
+            passt  Travemünde WITHIN SIEHE_AUCH → HAFEN
+            passt  Abfrage WITHIN SCHRITTE → SUCHE
+            passt  (Index AND Pflege) WITHIN KURZBESCHREIBUNG → SUCHE
+            passt  Kräne → HAFEN
+            passt  aus Backstein → HAFEN
+            passt  amp → –
+            passt  KURZBESCHREIBUNG → –
+            passt  Hafen WITHIN UNBEKANNT → –
+  info    BASIC_SECTION_GROUP – zehn Bereiche vorab gemeldet: 1607 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          14 passt, 0 mehr, 2 fehlt
+            passt  Lübeck WITHIN TITEL → HAFEN
+            passt  Lübeck WITHIN titel → HAFEN
+            passt  Lübeck WITHIN ORT → HAFEN
+            passt  Kiel WITHIN ORT → MOEWE
+            passt  Kiel WITHIN TITEL → –
+            passt  Hafen WITHIN KAPITEL → HAFEN
+            passt  Trave WITHIN GESPROCHENER_TEXT → HAFEN
+            passt  Trave WITHIN KAPITEL → –
+            passt  Travemünde WITHIN SIEHE_AUCH → HAFEN
+            passt  Abfrage WITHIN SCHRITTE → SUCHE
+            passt  (Index AND Pflege) WITHIN KURZBESCHREIBUNG → SUCHE
+            passt  Kräne → HAFEN
+            passt  aus Backstein → HAFEN
+            fehlt  amp → HAFEN  (Wunsch: –)
+            passt  KURZBESCHREIBUNG → –
+            fehlt  Hafen WITHIN UNBEKANNT → FEHLER ORA-29902: Fehler bei der Ausführung von Routine ODCIIndexStart() | ORA-20000: Oracle Text error: | DRG-10837: Abschnitt UNBEKANNT ist nicht vorhanden  (Wunsch: –)
+
+== 4 Zerlegung für deutsche Texte
+  info    36 Wünsche je Einstellung; „mehr“ heißt gefunden und noch etwas dazu, „fehlt“ nicht gefunden. Wortliste und leere Stoppwortliste sind außer bei „vorgabe“ immer dieselben.
+  info    „vorgabe“ – Vorgaben der Datenbank (Zerlegung, Wortliste, Stoppwörter): 1599 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          23 passt, 2 mehr, 11 fehlt
+            fehlt  Luebeck → –  (Wunsch: HAFEN)
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Moewen → –  (Wunsch: MOEWE)
+            fehlt  Möwe → –  (Wunsch: MOEWE)
+            fehlt  $Möwe → –  (Wunsch: MOEWE)
+            fehlt  Fluss → –  (Wunsch: STRASSE)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  $pflegen → –  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „schlicht“ – BASIC_LEXER ohne Zutaten: 1614 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          24 passt, 3 mehr, 9 fehlt
+            fehlt  Luebeck → –  (Wunsch: HAFEN)
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Moewen → –  (Wunsch: MOEWE)
+            fehlt  Möwe → –  (Wunsch: MOEWE)
+            fehlt  Fluss → –  (Wunsch: STRASSE)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            mehr   $Indizes → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „ae“ – Umlaut gleich ae: 1608 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          28 passt, 3 mehr, 5 fehlt
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            mehr   $Indizes → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „ae+grund“ – Umlaut gleich ae, dazu Grundbuchstabe (u für ü) und neue Rechtschreibung: 1759 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          29 passt, 3 mehr, 4 fehlt
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            mehr   $Indizes → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „ae+teile“ – Umlaut gleich ae, dazu zusammengesetzte Wörter zerlegt: 1680 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          27 passt, 4 mehr, 5 fehlt
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Schiff → HAFEN, STRASSE  (Wunsch: HAFEN)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            mehr   $Indizes → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „ae+teile+stamm“ – wie davor, dazu der Wortstamm schon im Index: 1683 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          27 passt, 4 mehr, 5 fehlt
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Schiff → HAFEN, STRASSE  (Wunsch: HAFEN)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            mehr   $Indizes → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „ae+stamm“ – Umlaut gleich ae, dazu der Wortstamm schon im Index: 1414 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          28 passt, 3 mehr, 5 fehlt
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            mehr   $Indizes → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „auto“ – AUTO_LEXER auf Deutsch: Umlaut gleich ae, Wortstamm im Index, zusammengesetzte Wörter zerlegt; Wortliste mit Wortstamm AUTO: 6441 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          29 passt, 2 mehr, 5 fehlt
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „auto+grund“ – wie davor, dazu Grundbuchstabe (u für ü): 6424 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          29 passt, 2 mehr, 5 fehlt
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    „auto, Wortliste deutsch“ – AUTO_LEXER wie „auto“, aber mit der Wortliste der anderen (Wortstamm GERMAN): 6418 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+          29 passt, 2 mehr, 5 fehlt
+            fehlt  Lubeck → –  (Wunsch: HAFEN)
+            fehlt  Schifffahrt → –  (Wunsch: STRASSE)
+            mehr   $Index → ENGLISH, SUCHE  (Wunsch: SUCHE)
+            fehlt  Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  $Rundfahrt → –  (Wunsch: HAFEN)
+            fehlt  Volltext → –  (Wunsch: SUCHE)
+            mehr   $indexes → ENGLISH, SUCHE  (Wunsch: ENGLISH)
+  info    Die meisten Wünsche erfüllt „ae+grund“ (32 von 36; bei Gleichstand die einfachere). Mit ihr laufen die Abschnitte 5 bis 8.
+  ok      Index mit der gewählten Zerlegung und SYNC (ON COMMIT) – 1389 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+  info    Token im Index: 2492 · darunter mit „FAHR“: FAHRE FAHREN HAFENRUNDFAHRT SCHIFFAHRT SCHIFFFAHRT UMFAHREN
+
+== 5 Nachführen
+  info    [passt]  neu angelegt, Commit: sofort gefunden (vor dem Commit wartend: 0, Commit 11 ms) – NEU
+  info    ohne Trigger nur den Titel geändert: neuer Titel gefunden: nein · alter Titel noch gefunden: ja · vor dem Commit wartend: 0 (erwartet: der Index merkt davon nichts)
+  info    [passt]  ohne Trigger, aber die Anweisung setzt SUCH = SUCH mit (vor dem Commit wartend: 0) – NEU
+  info    Trigger mit dem CLOB in der Liste (UPDATE OF … text): geht nicht – ORA-25006: Diese Spalte kann in UPDATE OF-Klausel nicht angegeben werden · die Trigger unten feuern deshalb bei jeder Änderung der Zeile
+  info    [passt]  Trigger weist SUCH sich selbst zu (vor dem Commit wartend: 0) – NEU
+  info    [passt]  Trigger wechselt SUCH zwischen X und Y (vor dem Commit wartend: 0) – NEU
+  info    [passt]  der Titel davor ist aus dem Index verschwunden – –
+  info    [passt]  mit Trigger nur den Text (CLOB) geändert – NEU
+  info    [passt]  Rollback: nichts wartet mehr (davor wartend: 0) – 0
+  info    [passt]  Rollback: das verworfene Schlagwort ist nicht im Index – –
+  info    [passt]  gelöscht, Commit: nicht mehr gefunden – –
+  info    von Hand abgleichen (CTX_DDL.SYNC_INDEX über die Rolle, im anonymen Block): geht · 38 ms
+  info    optimieren (CTX_DDL.OPTIMIZE_INDEX, FULL): geht · 115 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+  info    neu aufbauen (ALTER INDEX … REBUILD): geht · 1564 ms · 45 Dokumente, Zustand INDEXED, 0 Fehler
+  info    [passt]  nach dem Neuaufbau wird weiter gefunden – HAFEN
+  info    Fehler beim Indizieren bis hierher: 0
+
+== 6 Marken
+  info    Index auf den Marken: 324 ms · 699 Dokumente, Zustand INDEXED, 0 Fehler
+  ok      zweiter Index auf dem Text der Marken, gleiche Zerlegung, SYNC (ON COMMIT)
+  info    [passt]  Marken zu „$fahren“ mit Sekunde – HAFEN 5000, HAFEN 95000
+  info    [passt]  Marken zu „Index“ – SUCHE 10000
+  info    [passt]  Marken zu „$suchen“ – SUCHE 30000
+  info    [passt]  Marken zu „Kräne“ (Sonderzeichen im Text der Marke) – HAFEN 50000
+  info    Probedaten: „$Index“ trifft 26 Marken in 11 Medien · 11 ms
+  info    [passt]  neue Marke, Commit: sofort gefunden – WEG 7000
+  info    [passt]  Medium gelöscht (Marken fallen über den Fremdschlüssel mit): Marke nicht mehr gefunden – –
+  info    Medien und Zahl ihrer Marken in einer Anweisung (CONTAINS in der Unterabfrage): geht – HAFEN 2
+  info    Verbund aus beiden Indizes mit zwei Bewertungen: geht – HAFEN 5000 (15/9), HAFEN 95000 (15/9)
+
+== 7 Abfragen und Textausschnitt
+  info    Stufenfolge, von Oracle Text umgeschrieben (Wortfolge → alle Worte → Wortstamm → ähnlich → eines der Worte); hinter der Kennung die Bewertung:
+            durch den Hafen → HAFEN 82, SUCHE 1
+            Hafen Lübeck → HAFEN 65
+            Schiffe fahren Hafen → HAFEN 61
+            Index pflegen → SUCHE 42, ENGLISH 1
+            Hafen Index → HAFEN 5, SUCHE 4, ENGLISH 1
+            Kapitan Speicher → HAFEN 42
+  info    Stufenfolge, vom Studio ausgeschrieben (so lassen sich Bereich, Ausschluss und Wortfolge in Anführungszeichen einbauen):
+            Hafen Lübeck → HAFEN 65
+            Index pflegen → SUCHE 42, ENGLISH 1
+            Hafenrundfahrt Lübeck, nur im Titel → HAFEN 36
+            Hafen Lübeck, nur im Titel (Hafen steht dort nur in „Hafenrundfahrt“) → HAFEN 3
+            Rundfahrt Lübeck, letzte Stufe mit Wortteil → HAFEN 3
+            Index Hafen, ohne Lübeck → SUCHE 11, ENGLISH 2
+            Speicher & Kräne, Sonderzeichen als &amp; geschrieben → –
+            Speicher & Kräne, Sonderzeichen roh → HAFEN 8
+            Speicher Kräne, Sonderzeichen vom Studio entfernt → HAFEN 8
+            Kräne <aus, als &lt; geschrieben → –
+            Kräne aus, Sonderzeichen vom Studio entfernt → HAFEN 3
+  info    Eingaben, wie sie jemand tippt – roh an CONTAINS und in geschweiften Klammern:
+            C++ → roh: – · {C++}: –
+            a-b → roh: – · {a-b}: –
+            50% → roh: HAFEN · {50%}: HAFEN
+            Müller & Söhne → roh: – · {Müller & Söhne}: –
+            Hafen AND → roh: FEHLER ORA-29902: Fehler bei der Ausführung von Routine ODCIIndexStart() | ORA-20000: Oracle Text error: | DRG-50901: Syntaxfehler bei Textabfragepars … · {Hafen AND}: –
+            Hafen-Lübeck → roh: – · {Hafen-Lübeck}: –
+            Hafen,Lübeck → roh: HAFEN · {Hafen,Lübeck}: –
+            "Hafen" → roh: HAFEN · {"Hafen"}: HAFEN
+            near → roh: FEHLER ORA-29902: Fehler bei der Ausführung von Routine ODCIIndexStart() | ORA-20000: Oracle Text error: | DRG-50901: Syntaxfehler bei Textabfragepars … · {near}: –
+            within → roh: FEHLER ORA-29902: Fehler bei der Ausführung von Routine ODCIIndexStart() | ORA-20000: Oracle Text error: | DRG-50901: Syntaxfehler bei Textabfragepars … · {within}: –
+            (Hafen → roh: FEHLER ORA-29902: Fehler bei der Ausführung von Routine ODCIIndexStart() | ORA-20000: Oracle Text error: | DRG-50901: Syntaxfehler bei Textabfragepars … · {(Hafen}: HAFEN
+            Hafen? → roh: FEHLER ORA-29902: Fehler bei der Ausführung von Routine ODCIIndexStart() | ORA-20000: Oracle Text error: | DRG-50901: Syntaxfehler bei Textabfragepars … · {Hafen?}: HAFEN
+            $ → roh: FEHLER ORA-29902: Fehler bei der Ausführung von Routine ODCIIndexStart() | ORA-20000: Oracle Text error: | DRG-50901: Syntaxfehler bei Textabfragepars … · {$}: –
+            {Hafen} → roh: HAFEN · {Hafen}: HAFEN
+  info    Textausschnitt (CTX_DOC.SNIPPET) am Medium HAFEN, Schlüssel ist der Primärschlüssel; Zeilenenden stehen hier als ⏎:
+            SQL, ohne Zutaten, „Kapitän“: durch den Hafen von Lübeck. Der <b>Kapitän</b> erklärt die alten Speicher und die Brücken.
+            SQL, eigene Marken [[ ]], „$fahren“: Trave ⏎ Lübeck ⏎ ⏎Das Schiff [[fährt]] durch den Hafen von Lübeck.<b>...</b>Anlegen⏎ ⏎ ⏎0:05  Wir legen ab und [[fahren]] hinaus auf die Trave.⏎0:50  Links<b>...</b>Backstein&gt;.⏎1:35  Die Schiffe [[fuhren]] früher bis in die Altstadt.
+            SQL, „Trave WITHIN GESPROCHENER_TEXT“: legen ab und fahren hinaus auf die [[Trave]].⏎0:50  Links sehen Sie die
+            SQL, „Kräne“ (Sonderzeichen im Text): 50  Links sehen Sie die Speicher &amp; [[Kräne]] &lt;aus Backstein&gt;.⏎1:35  Die Schiffe fuhren
+            SQL, mit der Stufenfolge als Abfrage: geht nicht – ORA-20000: Oracle Text-Fehler: | DRG-50900: Fehler bei Textabfrageparser in Zeile 1, Spalte 8 | DRG-50905: Ungültiger Bewertungsschwellenwert <textquery
+            SQL, benannte Angaben: eigene Marken, eigener Trenner: durch den Hafen von Lübeck. Der [[Kapitän]] erklärt die alten Speicher und die Brücken. … 50  Links sehen Sie die Speicher &amp; [[Kräne]] &lt;aus Backstein&gt;.⏎1:35  Die Schiffe fuhren
+            SQL, benannte Angaben, dazu radius und max_length: Lübeck. Der [[Kapitän]] erklärt die alten Speicher … 0:50  Links sehen Sie die Speicher &amp; [[Kräne]] &lt;aus Backstein&gt;.⏎1:35  Die Schiffe
+            SQL, Abfrage aus Wortstämmen, wie das Studio sie für den Ausschnitt bauen würde: [[HAFEN]] ⏎ Hafenrundfahrt in Lübeck ⏎ [[Hafen]], [[Schiff]], Trave ⏎ Lübeck ⏎ ⏎Das [[Schiff]] [[fährt]] durch den [[Hafen]] von Lübeck. Der Kapitän erklärt<b>...</b>Brücken.⏎ ⏎ ⏎0:00  Ablegen⏎0:42  Durch den [[Hafen]]⏎1:30  Anlegen⏎ ⏎ ⏎0:05  Wir legen ab und [[fahren]] hinaus auf die Trave.⏎0:50
+            PL/SQL, ohne Übersetzung der Sonderzeichen, eigener Trenner: durch den Hafen von Lübeck. Der [[Kapitän]] erklärt die alten Speicher und die Brücken. … 50  Links sehen Sie die Speicher & [[Kräne]] <aus Backstein>.⏎1:35  Die Schiffe fuhren
+            PL/SQL, mit radius und max_length: Lübeck. Der [[Kapitän]] erklärt die alten Speicher … 0:50  Links sehen Sie die Speicher & [[Kräne]] <aus Backstein>.⏎1:35  Die Schiffe
+            Medium ohne Textdatei (MOEWE), „Förde“: MOEWE ⏎ Möwen über der [[Förde]] ⏎ Moewe, Ostsee ⏎ Kiel
+            Schlüssel ROWID statt Primärschlüssel: durch den Hafen von Lübeck. Der [[Kapitän]] erklärt die alten Speicher und die Brücken.
+  info    Probedaten: Trefferliste mit Ausschnitt in einer Anweisung, „Index“: 10 Treffer, Ausschnitte zusammen 2175 Zeichen · 313 ms
+  info    Probedaten: Trefferliste mit Ausschnitt in einer Anweisung, „$Thesaurus“: 4 Treffer, Ausschnitte zusammen 791 Zeichen · 131 ms
+  info    Probedaten: Trefferliste mit Ausschnitt in einer Anweisung, „{Query-Labor}“: 7 Treffer, Ausschnitte zusammen 1156 Zeichen · 219 ms
+            Probedaten: der beste Treffer zu „Index“: VIDEOS_CTX/E03: VIDEOS_CTX/E03 ⏎ [[Index]] anlegen ⏎ Oracle Text, CTXSYS, [[Index]]-Manager, CREATE [[INDEX]], CONTEXT, Assistent, Preferences<b>...</b>COMMIT, DDL-Vorschau ⏎ ⏎Das Video legt im [[Index]]-Manager von CTX Studio mit dem Assistenten einen [[Index]] für Oracle Text an:⏎Tabelle, Name, deutsche
+
+== 8 Rechte in gespeicherten Prozeduren
+  info    Prozedur mit festem Aufruf von CTX_DDL (Rechte des Besitzers): INVALID – Zeile 1: PLS-00201: ID 'CTX_DDL' muss deklariert werden | Zeile 1: PL/SQL: Statement ignored · erwartet, solange CTXAPP nur als Rolle da ist
+  info    Rechte des Besitzers, Aufruf zur Laufzeit zusammengesetzt: geht nicht – ORA-06550: Zeile 1, Spalte 7: | PLS-00201: ID 'CTX_DDL' muss deklariert werden | PL/SQL: Statement ignored
+  info    Rechte des Aufrufers, Aufruf zur Laufzeit zusammengesetzt (Ausweg B aus Entscheidung 7): geht · 38 ms
+  info    Rechte des Besitzers: CREATE INDEX … INDEXTYPE IS CTXSYS.CONTEXT mit den Vorgaben, ohne CTX_DDL: geht · 289 ms
+  info    Rechte des Besitzers: CREATE INDEX mit fertigen eigenen Einstellungen und SYNC (ON COMMIT): geht · 259 ms
+  info    Prozedur mit festem Aufruf von CTX_DOC.SNIPPET (Rechte des Besitzers): VALID
+  info    [passt]  zu einer ROWID die Tabelle finden (eine Prozedur für alle Mediatabellen wäre damit möglich) – E0C_MEDIUM
+  info    Für Entscheidung 7 A fehlt als Nachweis nur noch, dass SYSTEM das Recht geben kann: GRANT EXECUTE ON ctxsys.ctx_ddl TO mediadb – das probiert der Nachtrag zu E1, nicht dieser Lauf.
+
+== 9 ORDX
+  info    ORDX 1.0.0 · Engine in der Datenbank 1.0.0 · Engine im Studio (lib/ORDX_Engine.jar) 1.0.0
+  info    Rechte von MEDIADB auf ORDX: EXECUTE auf ORDX_AUDIO, ORDX_DOC, ORDX_FEHLER, ORDX_FORMAT, ORDX_IMAGE, ORDX_INFO, ORDX_MODERN, ORDX_SI, ORDX_SOURCE, ORDX_VIDEO, com/dan/ordx/db/OrdxDb
+  info    ORDX_AUDIO: 76 Unterprogramme (in e0_ordx.txt)
+  info    ORDX_DOC: 45 Unterprogramme (in e0_ordx.txt)
+  info    ORDX_FEHLER: 4 Unterprogramme
+            ORDX_FEHLER.STATUS(P_ERGEBNIS VARCHAR2) RETURN VARCHAR2
+            ORDX_FEHLER.PRUEFEN(P_ERGEBNIS VARCHAR2)
+            ORDX_FEHLER.AUFRUF(P_TEXT VARCHAR2)
+            ORDX_FEHLER.AUSLOESEN(P_NUMMER BINARY_INTEGER, P_TEXT VARCHAR2)
+  info    ORDX_FORMAT: 38 Unterprogramme
+            ORDX_FORMAT.ERKENNEN(P_INHALT BLOB, P_NAME VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.ERKENNEN(P_DATEI BFILE, P_NAME VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.ERKENNEN(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_FORMAT.ANALYSIEREN(P_INHALT BLOB, P_NAME VARCHAR2, P_OPTIONEN VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.ANALYSIEREN(P_DATEI BFILE, P_NAME VARCHAR2, P_OPTIONEN VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.ANALYSIEREN(P_QUELLE ORDSYS.ORDSOURCE, P_OPTIONEN VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.ANALYSIEREN(P_INHALT BLOB, P_NAME VARCHAR2, P_OPTIONEN VARCHAR2, P_XML IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.ANALYSIEREN(P_DATEI BFILE, P_NAME VARCHAR2, P_OPTIONEN VARCHAR2, P_XML IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.ANALYSIEREN(P_QUELLE ORDSYS.ORDSOURCE, P_OPTIONEN VARCHAR2, P_XML IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.PRUEFEN(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_FORMAT.EINZELBILD(P_QUELLE ORDSYS.ORDSOURCE, P_NR NUMBER, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.BEARBEITEN(P_QUELLE ORDSYS.ORDSOURCE, P_BEFEHL VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.BEARBEITEN(P_INHALT BLOB, P_NAME VARCHAR2, P_BEFEHL VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.BEARBEITEN(P_DATEI BFILE, P_NAME VARCHAR2, P_BEFEHL VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.BEFEHL_PRUEFEN(P_BEFEHL VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.WASSERZEICHEN(P_QUELLE ORDSYS.ORDSOURCE, P_TEXT VARCHAR2, P_EIGENSCHAFTEN VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.WASSERZEICHEN(P_INHALT BLOB, P_NAME VARCHAR2, P_TEXT VARCHAR2, P_EIGENSCHAFTEN VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.WASSERZEICHEN(P_DATEI BFILE, P_NAME VARCHAR2, P_TEXT VARCHAR2, P_EIGENSCHAFTEN VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.WASSERZEICHEN_BILD(P_QUELLE ORDSYS.ORDSOURCE, P_BILD ORDSYS.ORDSOURCE, P_EIGENSCHAFTEN VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.WASSERZEICHEN_BILD(P_INHALT BLOB, P_NAME VARCHAR2, P_BILD BLOB, P_EIGENSCHAFTEN VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.WASSERZEICHEN_BILD(P_DATEI BFILE, P_NAME VARCHAR2, P_BILD BLOB, P_EIGENSCHAFTEN VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.WASSERZEICHEN_BILD(P_DATEI BFILE, P_NAME VARCHAR2, P_BILD BFILE, P_EIGENSCHAFTEN VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.EIGENSCHAFTEN(P_LISTE ORDSYS.ORD_STR_LIST) RETURN VARCHAR2
+            ORDX_FORMAT.MERKMALE(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_FORMAT.MERKMALE(P_INHALT BLOB, P_NAME VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.MERKMALE(P_DATEI BFILE, P_NAME VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.AEHNLICHKEIT(P_GESUCHT VARCHAR2, P_BILD VARCHAR2) RETURN VARCHAR2
+            ORDX_FORMAT.METADATEN(P_QUELLE ORDSYS.ORDSOURCE, P_TYP VARCHAR2, P_XML IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.METADATEN(P_INHALT BLOB, P_NAME VARCHAR2, P_TYP VARCHAR2, P_XML IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.METADATEN(P_DATEI BFILE, P_NAME VARCHAR2, P_TYP VARCHAR2, P_XML IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.XMP_SCHREIBEN(P_QUELLE ORDSYS.ORDSOURCE, P_XMP CLOB, P_KODIERUNG VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.XMP_SCHREIBEN(P_INHALT BLOB, P_NAME VARCHAR2, P_XMP CLOB, P_KODIERUNG VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.XMP_SCHREIBEN(P_DATEI BFILE, P_NAME VARCHAR2, P_XMP CLOB, P_KODIERUNG VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN VARCHAR2
+            ORDX_FORMAT.TEXTAUSZUG(P_QUELLE ORDSYS.ORDSOURCE, P_TEXT IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.TEXTAUSZUG(P_INHALT BLOB, P_NAME VARCHAR2, P_TEXT IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.TEXTAUSZUG(P_DATEI BFILE, P_NAME VARCHAR2, P_TEXT IN/OUT CLOB) RETURN VARCHAR2
+            ORDX_FORMAT.LETZTES_ERGEBNIS() RETURN VARCHAR2
+            ORDX_FORMAT.WERT(P_ERGEBNIS VARCHAR2, P_SCHLUESSEL VARCHAR2) RETURN VARCHAR2
+  info    ORDX_IMAGE: 100 Unterprogramme (in e0_ordx.txt)
+  info    ORDX_INFO: 8 Unterprogramme
+            ORDX_INFO.VERSION() RETURN VARCHAR2
+            ORDX_INFO.STUFE() RETURN BINARY_INTEGER
+            ORDX_INFO.TEILSTUFE() RETURN VARCHAR2
+            ORDX_INFO.ENGINE_VERSION() RETURN VARCHAR2
+            ORDX_INFO.JDK_VERSION() RETURN VARCHAR2
+            ORDX_INFO.ORDSYS_METHODEN_AKTIV() RETURN VARCHAR2
+            ORDX_INFO.OBJEKTE() RETURN SYS.ODCIVARCHAR2LIST
+            ORDX_INFO.KANTEN() RETURN SYS.ODCIVARCHAR2LIST
+  info    ORDX_MODERN: 12 Unterprogramme
+            ORDX_MODERN.VERSION() RETURN VARCHAR2
+            ORDX_MODERN.PRUEFSUMME(P_INHALT BLOB) RETURN VARCHAR2
+            ORDX_MODERN.ANALYSIEREN(P_INHALT BLOB, P_NAME VARCHAR2) RETURN JSON
+            ORDX_MODERN.METADATEN(P_INHALT BLOB, P_NAME VARCHAR2) RETURN JSON
+            ORDX_MODERN.MERKMALE(P_INHALT BLOB, P_NAME VARCHAR2) RETURN JSON
+            ORDX_MODERN.AEHNLICHKEIT(P_GESUCHT JSON, P_BILD JSON) RETURN JSON
+            ORDX_MODERN.TEXTAUSZUG(P_INHALT BLOB, P_NAME VARCHAR2, P_TEXT IN/OUT CLOB) RETURN JSON
+            ORDX_MODERN.BEARBEITEN(P_INHALT BLOB, P_NAME VARCHAR2, P_BEFEHL VARCHAR2, P_ZIEL IN/OUT BLOB) RETURN JSON
+            ORDX_MODERN.EXIF_JSON(P_EXIF PUBLIC.XMLTYPE) RETURN JSON
+            ORDX_MODERN.IPTC_JSON(P_IPTC PUBLIC.XMLTYPE) RETURN JSON
+            ORDX_MODERN.XMP_JSON(P_XMP PUBLIC.XMLTYPE) RETURN JSON
+            ORDX_MODERN.MEDIUM_JSON(P_MEDIUM PUBLIC.XMLTYPE) RETURN JSON
+  info    ORDX_SI: 93 Unterprogramme (in e0_ordx.txt)
+  info    ORDX_SOURCE: 36 Unterprogramme
+            ORDX_SOURCE.INIT() RETURN ORDSYS.ORDSOURCE
+            ORDX_SOURCE.INIT(P_SRC_TYPE VARCHAR2, P_SRC_LOCATION VARCHAR2, P_SRC_NAME VARCHAR2) RETURN ORDSYS.ORDSOURCE
+            ORDX_SOURCE.AUS_BLOB(P_INHALT BLOB, P_NAME VARCHAR2) RETURN ORDSYS.ORDSOURCE
+            ORDX_SOURCE.IS_LOCAL(P_QUELLE ORDSYS.ORDSOURCE) RETURN PL/SQL BOOLEAN
+            ORDX_SOURCE.GET_LOCAL_CONTENT(P_QUELLE ORDSYS.ORDSOURCE) RETURN BLOB
+            ORDX_SOURCE.GET_SOURCE_TYPE(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_SOURCE.GET_SOURCE_LOCATION(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_SOURCE.GET_SOURCE_NAME(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_SOURCE.GET_SOURCE_INFORMATION(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_SOURCE.GET_UPDATE_TIME(P_QUELLE ORDSYS.ORDSOURCE) RETURN DATE
+            ORDX_SOURCE.GET_BFILE(P_QUELLE ORDSYS.ORDSOURCE) RETURN BFILE
+            ORDX_SOURCE.GET_CONTENT_LENGTH(P_QUELLE ORDSYS.ORDSOURCE) RETURN NUMBER
+            ORDX_SOURCE.SET_LOCAL(P_QUELLE IN/OUT ORDSYS.ORDSOURCE)
+            ORDX_SOURCE.CLEAR_LOCAL(P_QUELLE IN/OUT ORDSYS.ORDSOURCE)
+            ORDX_SOURCE.SET_SOURCE_INFORMATION(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_SRC_TYPE VARCHAR2, P_SRC_LOCATION VARCHAR2, P_SRC_NAME VARCHAR2)
+            ORDX_SOURCE.SET_UPDATE_TIME(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_ZEIT DATE)
+            ORDX_SOURCE.IMPORT(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_MIME_TYPE OUT VARCHAR2, P_FORMAT OUT VARCHAR2)
+            ORDX_SOURCE.IMPORT(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_DLOB IN/OUT BLOB, P_MIME_TYPE OUT VARCHAR2, P_FORMAT OUT VARCHAR2)
+            ORDX_SOURCE.IMPORT_FROM(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_MIME_TYPE OUT VARCHAR2, P_FORMAT OUT VARCHAR2, P_SRC_TYPE VARCHAR2, P_SRC_LOCATION VARCHAR2, P_SRC_NAME VARCHAR2)
+            ORDX_SOURCE.IMPORT_FROM(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_DLOB IN/OUT BLOB, P_MIME_TYPE OUT VARCHAR2, P_FORMAT OUT VARCHAR2, P_SRC_TYPE VARCHAR2, P_SRC_LOCATION VARCHAR2, P_SRC_NAME VARCHAR2)
+            ORDX_SOURCE.EXPORT(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_SRC_TYPE VARCHAR2, P_SRC_LOCATION VARCHAR2, P_SRC_NAME VARCHAR2)
+            ORDX_SOURCE.GET_SOURCE_ADDRESS(P_QUELLE ORDSYS.ORDSOURCE, P_USER_DATA VARCHAR2) RETURN VARCHAR2
+            ORDX_SOURCE.GET_CONTENT_IN_TEMP_LOB(P_QUELLE ORDSYS.ORDSOURCE, P_TEMP_LOB IN/OUT BLOB, P_MIME_TYPE OUT VARCHAR2, P_FORMAT OUT VARCHAR2, P_DURATION BINARY_INTEGER, P_CACHE PL/SQL BOOLEAN)
+            ORDX_SOURCE.DELETE_LOCAL_CONTENT(P_QUELLE IN/OUT ORDSYS.ORDSOURCE)
+            ORDX_SOURCE.OPEN(P_QUELLE ORDSYS.ORDSOURCE, P_USER_ARG RAW) RETURN NUMBER
+            ORDX_SOURCE.CLOSE(P_QUELLE ORDSYS.ORDSOURCE) RETURN NUMBER
+            ORDX_SOURCE.TRIM(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_NEWLEN NUMBER) RETURN NUMBER
+            ORDX_SOURCE.READ(P_QUELLE ORDSYS.ORDSOURCE, P_START_POS NUMBER, P_NUM_BYTES IN/OUT NUMBER, P_BUFFER OUT RAW)
+            ORDX_SOURCE.WRITE(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_START_POS NUMBER, P_NUM_BYTES IN/OUT NUMBER, P_BUFFER RAW)
+            ORDX_SOURCE.PROCESS_COMMAND(P_QUELLE IN/OUT ORDSYS.ORDSOURCE, P_COMMAND VARCHAR2, P_ARGLIST VARCHAR2, P_RESULT OUT RAW) RETURN RAW
+            ORDX_SOURCE.QUELLART(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_SOURCE.PRUEFSUMME(P_QUELLE ORDSYS.ORDSOURCE) RETURN VARCHAR2
+            ORDX_SOURCE.PRUEFSUMME(P_DATEI BFILE) RETURN VARCHAR2
+            ORDX_SOURCE.GET_CONTENT_IN_LOB(P_QUELLE ORDSYS.ORDSOURCE, P_ZIEL IN/OUT BLOB)
+            ORDX_SOURCE.IMPORT_FROM(P_ZIEL IN/OUT BLOB, P_SRC_TYPE VARCHAR2, P_SRC_LOCATION VARCHAR2, P_SRC_NAME VARCHAR2)
+            ORDX_SOURCE.EXPORT(P_INHALT BLOB, P_SRC_TYPE VARCHAR2, P_SRC_LOCATION VARCHAR2, P_SRC_NAME VARCHAR2)
+  info    ORDX_VIDEO: 83 Unterprogramme (in e0_ordx.txt)
+  info    alle Unterprogramme: docs/pruefung/e0_ordx.txt
+  info    Prozedur in MEDIADB mit festem Aufruf von ORDX_FORMAT.ANALYSIEREN(BLOB, Name, Optionen): VALID – ein Paket von MEDIADB darf ORDX also selbst aufrufen
+  info    Eingelagerte Fassungen (BLOB), ORDX in der Datenbank mit „tiefe=struktur“:
+            VIDEOS_CTX/E01 „Standbild“ e01_ctx_rundgang.jpg (27148 Byte) – BLOB, Name, Optionen: 58 ms · 248 Zeichen · status=OK, art=BILD, format=JFIF, mime=image/jpeg, kompression=JPEG, breite=640, hoehe=360, ordx=1.0.0 (16 Schlüssel)
+  info    [passt]  VIDEOS_CTX/E01 „Standbild“ e01_ctx_rundgang.jpg (27148 Byte): Engine im Studio = ORDX in der Datenbank (16 Schlüssel, im Studio 5 ms) – gleich
+            VIDEOS_CTX/E02 „Standbild“ e02_ctx_query_labor.jpg (36806 Byte) – BLOB, Name, Optionen: 4 ms · 248 Zeichen · status=OK, art=BILD, format=JFIF, mime=image/jpeg, kompression=JPEG, breite=640, hoehe=360, ordx=1.0.0 (16 Schlüssel)
+  info    [passt]  VIDEOS_CTX/E02 „Standbild“ e02_ctx_query_labor.jpg (36806 Byte): Engine im Studio = ORDX in der Datenbank (16 Schlüssel, im Studio 0 ms) – gleich
+            VIDEOS_CTX/E03 „Standbild“ e03_ctx_index_anlegen.jpg (44041 Byte) – BLOB, Name, Optionen: 3 ms · 248 Zeichen · status=OK, art=BILD, format=JFIF, mime=image/jpeg, kompression=JPEG, breite=640, hoehe=360, ordx=1.0.0 (16 Schlüssel)
+  info    [passt]  VIDEOS_CTX/E03 „Standbild“ e03_ctx_index_anlegen.jpg (44041 Byte): Engine im Studio = ORDX in der Datenbank (16 Schlüssel, im Studio 0 ms) – gleich
+            dieselbe erste Fassung mit „tiefe=voll; pruefsumme=ja“: 42 ms · 324 Zeichen · status=OK, art=BILD, format=JFIF, mime=image/jpeg, kompression=JPEG, breite=640, hoehe=360, ordx=1.0.0 (17 Schlüssel)
+            dieselbe erste Fassung über die Prozedur in MEDIADB: 6 ms · 248 Zeichen · status=OK, art=BILD, format=JFIF, mime=image/jpeg, kompression=JPEG, breite=640, hoehe=360, ordx=1.0.0 (16 Schlüssel)
+  info    Verweise (BFILE): die kleinste und die größte Datei – drei Wege in der Datenbank, die kleinste dazu im Studio:
+            VIDEOS_ORADEV/E01 „Ohne Stimme“ e01_oracledev_rundgang_ohne_stimme.mp4 (9,3 MB) – a) BFILE, Name, Optionen: 51 ms · 469 Zeichen · status=OK, art=VIDEO, format=MP4, mime=video/mp4, kompression=avc1, breite=1920, hoehe=1080, bildrate=30, dauer_ms=63034, ton_kompression=MP4A, ton_abtastrate=48000, ton_kanaele=2, ordx=1.0.0 (28 Schlüssel)
+            VIDEOS_ORADEV/E01 „Ohne Stimme“ e01_oracledev_rundgang_ohne_stimme.mp4 (9,3 MB) – b) ORDSource auf die Datei, Optionen: 61 ms · 469 Zeichen · status=OK, art=VIDEO, format=MP4, mime=video/mp4, kompression=avc1, breite=1920, hoehe=1080, bildrate=30, dauer_ms=63034, ton_kompression=MP4A, ton_abtastrate=48000, ton_kanaele=2, ordx=1.0.0 (28 Schlüssel)
+            VIDEOS_ORADEV/E01 „Ohne Stimme“ e01_oracledev_rundgang_ohne_stimme.mp4 (9,3 MB) – c) Datei in einen flüchtigen BLOB geladen, dann BLOB, Name, Optionen: 89 ms · 469 Zeichen · status=OK, art=VIDEO, format=MP4, mime=video/mp4, kompression=avc1, breite=1920, hoehe=1080, bildrate=30, dauer_ms=63034, ton_kompression=MP4A, ton_abtastrate=48000, ton_kanaele=2, ordx=1.0.0 (28 Schlüssel)
+            d) im Studio: Datei über die Verbindung geholt in 68 ms
+  info    [passt]  VIDEOS_ORADEV/E01 „Ohne Stimme“ e01_oracledev_rundgang_ohne_stimme.mp4 (9,3 MB): Engine im Studio = ORDX in der Datenbank (28 Schlüssel, im Studio 10 ms) – gleich
+            VIDEOS_ORD/E03 „Original“ e03_studio_archiv_stoebern.mp4 (24,0 MB) – a) BFILE, Name, Optionen: 32 ms · 470 Zeichen · status=OK, art=VIDEO, format=MP4, mime=video/mp4, kompression=avc1, breite=1920, hoehe=1080, bildrate=30, dauer_ms=85367, ton_kompression=MP4A, ton_abtastrate=48000, ton_kanaele=2, ordx=1.0.0 (28 Schlüssel)
+            VIDEOS_ORD/E03 „Original“ e03_studio_archiv_stoebern.mp4 (24,0 MB) – b) ORDSource auf die Datei, Optionen: 85 ms · 470 Zeichen · status=OK, art=VIDEO, format=MP4, mime=video/mp4, kompression=avc1, breite=1920, hoehe=1080, bildrate=30, dauer_ms=85367, ton_kompression=MP4A, ton_abtastrate=48000, ton_kanaele=2, ordx=1.0.0 (28 Schlüssel)
+            VIDEOS_ORD/E03 „Original“ e03_studio_archiv_stoebern.mp4 (24,0 MB) – c) Datei in einen flüchtigen BLOB geladen, dann BLOB, Name, Optionen: 121 ms · 470 Zeichen · status=OK, art=VIDEO, format=MP4, mime=video/mp4, kompression=avc1, breite=1920, hoehe=1080, bildrate=30, dauer_ms=85367, ton_kompression=MP4A, ton_abtastrate=48000, ton_kanaele=2, ordx=1.0.0 (28 Schlüssel)
+
+== 10 JSON für die Eigenschaften
+  info    Spalte CLOB mit CHECK (… IS JSON): geht; eine Fassung ohne Eigenschaften (NULL) ist erlaubt
+  info    [passt]  was kein JSON ist, lehnt die Datenbank ab – abgelehnt
+  info    [passt]  Sicht mit JSON_VALUE: Werte als Spalten, Zahlen als Zahlen – MP4 1920 1080 72267 true
+  info    [passt]  Sicht mit JSON_VALUE: ohne Eigenschaften sind die Spalten leer – leer
+  info    [passt]  Filtern über die Sicht (Breite ab 1280, Dauer über eine Minute) – 1
+  info    Datentyp JSON (neu in 21c): geht – Breite daraus 1920
+
+== 11 Nichts geblieben
+  ok      Objekte, Einstellungen und Indizes vorher = nachher – 70 Objekte, 0 Einstellungen, 0 Bereichsgruppen, 0 Text-Indizes, 0 im Papierkorb, 1 Mediatabellen
+  ok      kein Objekt des Laufs ist übrig – 0
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+Befunde: 329 wie gewünscht, 89 anders
+
+18 bestanden, 0 fehlgeschlagen, 98 Hinweise · 53834 ms

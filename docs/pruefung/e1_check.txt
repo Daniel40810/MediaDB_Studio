@@ -1,0 +1,131 @@
+MediaDB_Studio · E1 Check – Volltextsuche gegen PDBORCL
+Lauf 25.12.2026 05:05:33 · Java 21.0.8 · MediaDB_Studio 0.9.0 (Stufe E1)
+  info    verbunden: MEDIADB@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Schema-Nachtrag 0.5.0
+  ok      mdb_info.version – 0.5.0
+  ok      Stand der Datenbank = Stand der Skripte (mdb_info.stand) – E1-1
+  ok      EXECUTE auf CTXSYS.CTX_DDL direkt an MEDIADB – 1
+  ok      Paket MDB_SUCHE, Prozedur MDB_SUCHDOK und Sicht MDB_SUCHE_V sind da und gültig – MDB_SUCHDOK PROCEDURE VALID, MDB_SUCHE PACKAGE VALID, MDB_SUCHE PACKAGE BODY VALID, MDB_SUCHE_V VIEW VALID
+  ok      die vier gemeinsamen Einstellungen der Suche – 4
+  ok      Zerlegung: Umlaut gleich ae, Grundbuchstabe, neue Rechtschreibung – ALTERNATE_SPELLING, BASE_LETTER, NEW_GERMAN_SPELLING, OVERRIDE_BASE_LETTER
+  info    Einstellungen im Einzelnen: MDB_DOKUMENT.OUTPUT_TYPE=CLOB · MDB_DOKUMENT.PROCEDURE="MEDIADB"."MDB_SUCHDOK" · MDB_LEXER.ALTERNATE_SPELLING=GERMAN · MDB_LEXER.BASE_LETTER=YES · MDB_LEXER.NEW_GERMAN_SPELLING=YES · MDB_LEXER.OVERRIDE_BASE_LETTER=YES · MDB_WORTLISTE.FUZZY_MATCH=GERMAN · MDB_WORTLISTE.STEMMER=GERMAN
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      Bereichsnamen: das Studio bildet sie wie die Datenbank – gleich
+
+== 2 Die Probedaten: ERKLAERVIDEO
+  ok      ERKLAERVIDEO hat seine beiden Indizes, bereit, nichts ausstehend, kein Fehler – MEDIEN ERKLAERVIDEO_SX INDEXED 0 0 · MARKEN ERKLAERVIDEO_MARKE_SX INDEXED 0 0
+  ok      der Trigger der Suche ist da und gültig – VALID
+  info    über ihre Kennung gefunden (VIDEOS% im Bereich KENNUNG): 40 von 40 Medien
+  ok      „Thesaurus“ findet Medien, jedes mit Textausschnitt und hervorgehobenem Wort – 4 Treffer in 203 ms
+  info    bester Treffer: VIDEOS_CTX/E06 „Thesaurus“ · Bewertung 89 · VIDEOS_CTX/E06 [[Thesaurus]] Oracle Text, CTX_THES, [[Thesaurus]], Oberbegriff, Unterbegriff … Studio - Erklärvideos 2 - Arbeiten e06_ctx_[[thesaurus]].mp4 e06_ctx_[[thesaurus]]_ohne_stimme.mp4 1:00 60.1 MP4, H … Das Vid …
+  ok      nur im Titel sind es nicht mehr, und jeder Titel nennt das Wort – 1 von 4 · VIDEOS_CTX/E06
+  ok      „Thesaurus“ findet Marken mit ihrer Stelle, und jede gehört zu einem gefundenen Medium – 5 Marken in 52 ms
+  info    erste Marke: Medium 11 · TEXT bei 39000 ms · „Der Thesaurus kennt verwandte Wörter, hier als Netz.“
+  info    Wortteil „analyse“ (steckt in „Textanalyse“): 3 Treffer · VIDEOS_CTX/E09, VIDEOS_CTX/E01, VIDEOS_CTX/E08 · beste Bewertung 10
+  ok      das Suchdokument eines Mediums: Kennung, Titel, Kopfzeilen und Abschnitte als Bereiche – 3959 Zeichen · Bereiche: MEDIUM, KENNUNG, TITEL, SCHLAGWORTE, REIHE, STAFFEL, STAND, KOPF, KURZBESCHREIBUNG, KAPITEL, SCHRITTE, TASTEN, GESPROCHENER_TEXT, SIEHE_AUCH, NACHWEISE
+
+== 3 Eine eigene Mediatabelle
+  ok      die DDL-Vorschau nennt die beiden Text-Indizes und den Trigger der Suche – 6728 Zeichen
+  info    Mediatabelle angelegt in 662 ms
+  ok      zwei Text-Indizes vom Typ CONTEXT – E1CHECK_MARKE_SX CTXSYS.CONTEXT VALID, E1CHECK_SX CTXSYS.CONTEXT VALID
+  ok      Trigger der Suche und alle anderen Objekte der Mediatabelle gültig – 0
+  ok      der Stand zeigt beide Indizes als bereit – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
+  ok      das DDL-Protokoll führt die drei Anweisungen der Suche – 3
+  info    drei Medien und vier Marken angelegt; der Commit führt den Index nach: 115 ms
+  ok      kein Fehler beim Indizieren, nichts ausstehend – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
+  ok      das Suchdokument zu HAFEN: Spalten, eigene Spalten, Kopfzeile, Abschnitte, Sonderzeichen – 607 Zeichen
+            | <MEDIUM>
+            | <KENNUNG>HAFEN</KENNUNG>
+            | <TITEL>Hafenrundfahrt in Lübeck</TITEL>
+            | <SCHLAGWORTE>Hafen, Schiff, Trave</SCHLAGWORTE>
+            | <ORT>Lübeck</ORT>
+            | <THEMA>Hafen</THEMA>
+            | <KOPF>
+            | Küstenfilme
+            | </KOPF>
+            | <KURZBESCHREIBUNG>
+            | Das Schiff fährt durch den Hafen von Lübeck. Der Kapitän erklärt die alten Speicher und die Brücken.
+            | </KURZBESCHREIBUNG>
+            | <KAPITEL>
+            | 0:00  Ablegen
+            | 0:42  Durch den Hafen
+            | </KAPITEL>
+            | <GESPROCHENER_TEXT>
+            | 0:05  Wir legen ab und fahren hinaus auf die Trave.
+            | 0:50  Links sehen Sie die Speicher &amp; Kräne &lt;aus Backstein&gt;.
+            | </GESPROCHENER_TEXT>
+            | <X_2_WEGE>
+            | Zu Fuß oder mit dem Boot.
+            | </X_2_WEGE>
+            | </MEDIUM>
+  ok      das Suchdokument eines Mediums ohne Textdatei – <MEDIUM>|<KENNUNG>MOEWE</KENNUNG>|<TITEL>Möwen über der Förde</TITEL>|<SCHLAGWORTE>Moewe, Ostsee</SCHLAGWORTE>|<ORT>Kiel</ORT>|<THEMA>Küste</THEMA>|</MEDIUM>
+
+== 4 Finden
+  ok      Titel, wie er dasteht – HAFEN
+  ok      Großbuchstaben – HAFEN
+  ok      ae statt Umlaut – HAFEN
+  ok      Umlaut statt ae (Schlagwort „Moewe“) – MOEWE
+  ok      ss statt ß – STRASSE
+  ok      ß statt ss, und umgekehrt („Fluß“ steht da) – STRASSE
+  ok      neue Rechtschreibung findet die alte („Schiffahrt“ steht da): bester Treffer – STRASSE
+  ok      Medium ohne Textdatei über Titel – MOEWE
+  ok      Wortteil: „Rundfahrt“ findet die „Hafenrundfahrt“ – HAFEN
+  info    Wortteil mit Umlaut: „Brück“ (für „Brücken“) → HAFEN · „rücke“ → HAFEN
+  info    Wortstamm: „Speichern“ → HAFEN · „gefahren“ → HAFEN · „Möwe“ im Titel → MOEWE (was der deutsche Wortstamm von Oracle Text daraus macht)
+  info    ähnlich: „Kapitan“ → HAFEN · „Hafenrundfart“ → HAFEN
+  ok      Bereich eigene Spalte: Kiel im Ort – MOEWE
+  ok      … aber nicht im Titel – –
+  ok      Bereich eigene Spalte der Art AUSWAHL: Küste im Thema – MOEWE
+  ok      Bereich Abschnitt: Trave im gesprochenen Text – HAFEN
+  ok      … aber nicht in den Kapiteln – –
+  ok      Bereich Abschnitt, dessen Name mit einer Ziffer beginnt („2 WEGE“) – HAFEN
+  ok      Bereich Kopfzeilen: die Reihe aus der Textdatei – HAFEN
+  ok      eine Zahlenspalte steht nicht im Dokument, ein unbekannter Bereich findet nichts – –
+  ok      Wortfolge in Anführungszeichen – HAFEN
+  ok      … in anderer Reihenfolge nicht – –
+  ok      zwei Worte, beide müssen vorkommen – HAFEN
+  ok      … kommt eines nicht vor, findet die Suche nichts – –
+  ok      Ausschluss – –
+  ok      Sonderzeichen in der Eingabe stören nicht – HAFEN
+  ok      Operatorwörter und Klammern in der Eingabe: kein Fehler – –
+  ok      roher Ausdruck von Oracle Text – HAFEN
+  ok      ein kaputter roher Ausdruck: die Meldung von Oracle Text, in einem Satz – FEHLER DRG-50901: Syntaxfehler bei Textabfrageparser in Zeile 1, Spalte 10
+  ok      Textausschnitt: die Worte hervorgehoben, Sonderzeichen lesbar, eine Zeile – Der Kapitän erklärt die alten [[Speicher]] und die Brücken. 0:00 Ablegen 0 … Trave. 0:50 Links sehen Sie die [[Speicher]] & [[Kräne]] <aus Backstein>. Zu Fuß oder
+  ok      die Bewertung zeigt die Stufe: das Wort selbst zählt mehr als der Wortteil – Hafen 81 · Rundfahrt 1
+  ok      Marken: „hinaus“ trifft den gesprochenen Text bei 0:05 – TEXT 5000
+  ok      Marken: die Wortfolge „durch den Hafen“ trifft das Kapitel bei 0:42 – KAPITEL 42000
+  info    Marken zu „fahren“ (auch ähnliche Worte zählen): TEXT 5000
+  ok      Marken: Sonderzeichen im Text der Marke – TEXT 50000
+  ok      Marken: was nur im Titel steht, trifft keine Marke – –
+
+== 5 Nachführen beim Commit
+  ok      nur den Titel geändert, Commit (4 ms): der neue Titel wird gefunden – MOEWE
+  ok      … der alte nicht mehr – –
+  ok      nur die eigene Spalte geändert – MOEWE · –
+  ok      nur den Text geändert – MOEWE
+  ok      die letzte Änderung des Mediums ist gesetzt wie immer (der Trigger der Suche ändert daran nichts) – 1
+  ok      Rollback: das verworfene Schlagwort ist nicht im Index – –
+  ok      eine neue Spalte an der angelegten Tabelle: alles gültig, Indizes bereit – 0 · MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
+  ok      … ihr Wert wird gefunden, im eigenen Bereich – STRASSE
+  ok      eine neue Marke, Commit: gefunden – TEXT 7000
+  ok      Medium gelöscht, Commit: weder das Medium noch seine Marke wird gefunden – – · –
+  ok      kein Fehler beim Indizieren, nichts ausstehend – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
+
+== 6 Pflege
+  ok      Abgleichen (79 ms) und Optimieren (104 ms) über das Paket: weiter gefunden – HAFEN
+  ok      Neu aufbauen (895 ms): beide Indizes wieder bereit – MEDIEN E1CHECK_SX INDEXED 0 0 · MARKEN E1CHECK_MARKE_SX INDEXED 0 0
+  ok      … und alles wird wieder gefunden: Medium, Bereich, Marke – HAFEN · MOEWE · TEXT 5000
+  ok      … der Trigger ist wieder da: eine Änderung kommt an – HAFEN
+  ok      Pflege einer Tabelle, die es nicht gibt: ORA-20910
+
+== 7 Entfernen, nichts geblieben
+  ok      von E1CHECK ist nichts übrig – auch kein Index, kein Trigger, keine Tabelle von Oracle Text – 0
+  ok      kein Text-Index zu E1CHECK – 0
+  ok      die gemeinsamen Einstellungen bleiben – 4
+  ok      Mediatabellen, Spalten und Objekte vorher = nachher – 1 Mediatabellen, 4 Spalten, 105 Objekte, 2 Text-Indizes, 0 im Papierkorb
+  ok      ERKLAERVIDEO unverändert (Medien/Fassungen/Marken/letzte Änderung) – 40/121/691/20261224214253
+  ok      alle Objekte im Schema sind gültig – 0
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+77 bestanden, 0 fehlgeschlagen, 12 Hinweise · 11387 ms

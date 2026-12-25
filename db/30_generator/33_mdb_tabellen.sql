@@ -235,7 +235,10 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
                                    p_name || '_FASSUNG_BEZ_UK',
                                    p_name || '_FASSUNG_HAUPT_UX',
                                    p_name || '_MARKE_PK',
-                                   p_name || '_MARKE_M_IX'));
+                                   p_name || '_MARKE_M_IX',
+                                   p_name || '_SX',
+                                   p_name || '_MARKE_SX',
+                                   p_name || '_SX_BU'));
     RETURN l_namen;
   END belegt;
 
@@ -356,6 +359,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
     l_eigene  VARCHAR2(32000);
     l_titel   VARCHAR2(600) := REPLACE(p_tabelle.titel, '''', '''''');
     l_spalte  mdb_spalte%ROWTYPE;
+    l_suche   SYS.ODCIVARCHAR2LIST;
 
     CURSOR c_spalten IS
       SELECT *
@@ -459,6 +463,12 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
     dazu(ausloeser(n || '_fassung_biu', n || '_fassung', 'fassung_id', n || '_fassung_seq', TRUE));
     dazu(ausloeser(n || '_marke_bi', n || '_marke', 'marke_id', n || '_marke_seq', FALSE));
 
+    -- Volltextsuche (Stufe E1): Index der Medien, Index der Marken, Trigger
+    l_suche := mdb_suche.anweisungen(p_tabelle.name);
+    FOR i IN 1 .. l_suche.COUNT LOOP
+      dazu(l_suche(i));
+    END LOOP;
+
     dazu(sicht_medien(p_tabelle.name));
     dazu(sicht_fassung(p_tabelle.name));
 
@@ -513,6 +523,21 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
     weg('SEQUENCE', p_name || '_MARKE_SEQ');
     weg('SEQUENCE', p_name || '_FASSUNG_SEQ');
     weg('SEQUENCE', p_name || '_SEQ');
+    -- Mit den Tabellen sind die beiden Text-Indizes und der Trigger der Suche
+    -- gegangen (Stufe E1). Sollte Oracle Text dabei eine seiner Tabellen in den
+    -- Papierkorb gelegt haben, kommt sie hier heraus.
+    BEGIN
+      FOR r IN (SELECT object_name
+                  FROM user_recyclebin
+                 WHERE type = 'TABLE'
+                   AND (original_name LIKE 'DR$' || p_name || '\_SX$%' ESCAPE '\'
+                     OR original_name LIKE 'DR$' || p_name || '\_MARKE\_SX$%' ESCAPE '\')) LOOP
+        EXECUTE IMMEDIATE 'PURGE TABLE "' || r.object_name || '"';
+      END LOOP;
+    EXCEPTION
+      WHEN OTHERS THEN
+        protokolliere(p_name, p_vorgang, 'PURGE TABLE (Papierkorb, Tabellen von Oracle Text)', 'FEHLER', einzeilig(SQLERRM));
+    END;
   END abraeumen;
 
   -- Nach ALTER TABLE: die Sicht der Medien neu anlegen (m.* ist beim Anlegen
@@ -524,7 +549,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
     FOR o IN (SELECT object_type, object_name
                 FROM user_objects
                WHERE object_name IN (p_name || '_V', p_name || '_FASSUNG_V', p_name || '_BIU',
-                                     p_name || '_FASSUNG_BIU', p_name || '_MARKE_BI')
+                                     p_name || '_FASSUNG_BIU', p_name || '_MARKE_BI', p_name || '_SX_BU')
                  AND object_type IN ('VIEW', 'TRIGGER')
                  AND status <> 'VALID'
                ORDER BY object_type, object_name) LOOP
@@ -856,6 +881,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
 
     l_liste := anweisungen(t);
     BEGIN
+      mdb_suche.einrichten;   -- die gemeinsamen Einstellungen der Suche, wenn sie noch fehlen
       FOR i IN 1 .. l_liste.COUNT LOOP
         fuehre_aus(t.name, 'ANLEGEN', l_liste(i));
       END LOOP;
@@ -863,7 +889,7 @@ CREATE OR REPLACE PACKAGE BODY mdb_tabellen AS
         INTO n
         FROM user_objects
        WHERE object_name IN (t.name || '_BIU', t.name || '_FASSUNG_BIU', t.name || '_MARKE_BI',
-                             t.name || '_V', t.name || '_FASSUNG_V')
+                             t.name || '_SX_BU', t.name || '_V', t.name || '_FASSUNG_V')
          AND status <> 'VALID';
       IF n > 0 THEN
         RAISE_APPLICATION_ERROR(mdb_fehler.c_ddl_gescheitert,

@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MEDIADB - Stufe A1 bis C3 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
+-- MEDIADB - Stufe A1 bis E1 / 24: Paket MDB_FEHLER, die Fehlernummern des Schemas
 --
 -- MEDIADB meldet eigene Fehler im Bereich ORA-20900 bis ORA-20949 (ORDX nutzt
 -- 207xx, das Kuestenarchiv 208xx). Der Text nennt immer, was zu tun ist.
@@ -76,6 +76,10 @@ CREATE OR REPLACE PACKAGE mdb_fehler AUTHID DEFINER AS
   c_datei_vorhanden     CONSTANT PLS_INTEGER := -20931;
   -- Das Medium hat keine Textdatei - oder schon eine, wo keine erwartet wird
   c_textdatei_falsch    CONSTANT PLS_INTEGER := -20932;
+
+  -- Volltextsuche (Stufe E1)
+  -- Eine Anweisung von Oracle Text ist gescheitert (Einstellungen, Index, Abgleich)
+  c_suche_gescheitert   CONSTANT PLS_INTEGER := -20933;
 END mdb_fehler;
 /
 SHOW ERRORS PACKAGE mediadb.mdb_fehler

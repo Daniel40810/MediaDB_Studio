@@ -1,5 +1,5 @@
 -- ===========================================================================
--- MediaDB_Studio - Schema MEDIADB 0.4.1 (Stufe C3) - Installation
+-- MediaDB_Studio - Schema MEDIADB 0.5.0 (Stufe E1) - Installation
 --
 -- Legt an: den Tablespace MEDIADB_DATA, den Benutzer MEDIADB mit seinen
 -- Rechten, die sechs Verzeichnisobjekte MEDIADB_* (vier Videoordner und die
@@ -8,7 +8,8 @@
 -- MDB_QUELLEN und MDB_DATEI) und ab A2 den Tabellen-Generator (Tabellen
 -- MDB_MEDIATABELLE, MDB_SPALTE, MDB_PROTOKOLL, Sicht MDB_V_MEDIATABELLE, Paket
 -- MDB_TABELLEN) und ab A3 den Lader (Tabellen MDB_LADELAUF, MDB_LADEZEILE,
--- Pakete MDB_TEXT und MDB_LADEN) und ab C2 das Paket MDB_MEDIEN. Was in
+-- Pakete MDB_TEXT und MDB_LADEN), ab C2 das Paket MDB_MEDIEN und ab E1 die
+-- Volltextsuche (Paket MDB_SUCHE, Prozedur MDB_SUCHDOK, Sicht MDB_SUCHE_V). Was in
 -- welcher Stufe dazukommt, steht in
 -- docs/KONZEPT.md. Die Probedaten laedt danach db/laden.sql als MEDIADB.
 --
@@ -43,7 +44,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 SET DEFINE ON
 
 PROMPT
-PROMPT MediaDB_Studio - Schema MEDIADB 0.4.1 (Stufe C3) - Installation
+PROMPT MediaDB_Studio - Schema MEDIADB 0.5.0 (Stufe E1) - Installation
 PROMPT ================================================================
 PROMPT Ein vorhandener Benutzer MEDIADB, die Verzeichnisobjekte MEDIADB_* und der
 PROMPT Tablespace MEDIADB_DATA werden geloescht und neu angelegt - mit allen Mediatabellen.
@@ -58,7 +59,7 @@ WHENEVER OSERROR EXIT FAILURE ROLLBACK
 SPOOL docs/pruefung/install.txt
 
 PROMPT
-PROMPT Start: Installation MEDIADB 0.4.1
+PROMPT Start: Installation MEDIADB 0.5.0
 SELECT USER AS angemeldet,
        SYS_CONTEXT('USERENV', 'CON_NAME') AS container,
        TO_CHAR(SYSDATE, 'DD.MM.YYYY HH24:MI:SS') AS zeitpunkt,
@@ -87,6 +88,7 @@ SET DEFINE OFF
 @db/30_generator/30_sequenzen.sql
 @db/30_generator/31_tabellen.sql
 @db/30_generator/32_trigger.sql
+@db/30_generator/32a_mdb_suche.sql
 @db/30_generator/33_mdb_tabellen.sql
 @db/30_generator/34_sichten.sql
 @db/40_lader/40_sequenzen.sql
@@ -116,7 +118,7 @@ END;
 @db/90_pruefung/90_install_pruefen.sql
 
 PROMPT
-PROMPT Installation MEDIADB 0.4.1 abgeschlossen.
+PROMPT Installation MEDIADB 0.5.0 abgeschlossen.
 PROMPT Naechster Schritt: als MEDIADB die Probedaten laden:  sqlplus mediadb@pdborcl  und  @db/laden.sql
 
 SPOOL OFF

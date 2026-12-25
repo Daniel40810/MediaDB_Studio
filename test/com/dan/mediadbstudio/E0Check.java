@@ -35,7 +35,7 @@ import java.util.TreeSet;
  *   <li>Wegwerf-Tabellen und das Suchdokument aus einer Prozedur ({@code USER_DATASTORE}); Medium ohne
  *       Textdatei.</li>
  *   <li>Bereiche: Abschnitte der Textdatei und Spalten als Bereiche ({@code WITHIN}).</li>
- *   <li>Zerlegung für deutsche Texte: sieben Einstellungen gegen dieselbe Liste von Wünschen.</li>
+ *   <li>Zerlegung für deutsche Texte: zehn Einstellungen gegen dieselbe Liste von Wünschen.</li>
  *   <li>Nachführen beim Commit, auch wenn sich nur Titel oder Schlagworte ändern.</li>
  *   <li>Der zweite Index auf den Marken: Treffer mit Sekunde.</li>
  *   <li>Abfragen: Stufenfolge, Sonderzeichen, Textausschnitt.</li>
@@ -50,7 +50,7 @@ import java.util.TreeSet;
  * trägt – dass sich ein Index anlegen lässt und dass am Ende nichts zurückbleibt.</p>
  *
  * <p>Der Lauf legt in MEDIADB Objekte an, deren Name mit {@code E0C_} beginnt, und entfernt sie wieder. Aus
- * ERKLAERVIDEO liest er nur (Texte, Marken, drei Standbilder, drei Filme). Er schreibt keine Dateien außer den
+ * ERKLAERVIDEO liest er nur (Texte, Marken, drei Standbilder, zwei Filme). Er schreibt keine Dateien außer den
  * beiden Protokollen.</p>
  *
  * <p>Start in NetBeans: Rechtsklick → Run File (Umschalt+F6), im Passwort-Dialog des Studios als MEDIADB anmelden.
@@ -78,7 +78,8 @@ public final class E0Check {
     }
 
     /** Eine Einstellung der Zerlegung: Name der Preference oder {@code null} für die Vorgabe der Datenbank. */
-    private record Variante(String kurz, String text, String lexer, String... attribute) {
+    private record Variante(String kurz, String text, String typ, String lexer, String wortliste,
+            String... attribute) {
     }
 
     private final Pruefer p = new Pruefer("MediaDB_Studio · E0 Check – Bausteine für Suche und Eigenschaften an PDBORCL");
@@ -88,6 +89,7 @@ public final class E0Check {
     private boolean grundlage;
     private boolean ordxDa;
     private String besterLexer = "E0C_LEX_AE";
+    private String besteWortliste = WORTE;
     private int passt;
     private int anders;
 
@@ -160,8 +162,6 @@ public final class E0Check {
     // ================================================================ 1 Umgebung
 
     private void umgebung() {
-        versuch("Oracle Text", () -> p.info("Oracle Text: Wörterbuch " + eins("SELECT ver_dict FROM ctx_version")
-                + " · Code " + eins("SELECT ver_code FROM ctx_version")));
         versuch("Datenbank", () -> p.info("Datenbank: " + eins("SELECT product || ' ' || version_full FROM"
                 + " product_component_version WHERE ROWNUM = 1") + " · Zeichensatz " + eins("SELECT value FROM"
                 + " nls_database_parameters WHERE parameter = 'NLS_CHARACTERSET'")));
@@ -483,18 +483,29 @@ public final class E0Check {
     // ================================================================ 4 Zerlegung
 
     private static final List<Variante> VARIANTEN = List.of(
-            new Variante("vorgabe", "Vorgaben der Datenbank (Zerlegung, Wortliste, Stoppwörter)", null),
-            new Variante("schlicht", "BASIC_LEXER ohne Zutaten", "E0C_LEX_1"),
-            new Variante("ae", "Umlaut gleich ae", "E0C_LEX_2", "ALTERNATE_SPELLING", "GERMAN"),
+            new Variante("vorgabe", "Vorgaben der Datenbank (Zerlegung, Wortliste, Stoppwörter)", null, null, null),
+            new Variante("schlicht", "BASIC_LEXER ohne Zutaten", "BASIC_LEXER", "E0C_LEX_1", "E0C_WL"),
+            new Variante("ae", "Umlaut gleich ae", "BASIC_LEXER", "E0C_LEX_2", "E0C_WL", "ALTERNATE_SPELLING",
+                    "GERMAN"),
             new Variante("ae+grund", "Umlaut gleich ae, dazu Grundbuchstabe (u für ü) und neue Rechtschreibung",
-                    "E0C_LEX_3", "ALTERNATE_SPELLING", "GERMAN", "BASE_LETTER", "YES", "OVERRIDE_BASE_LETTER", "TRUE",
-                    "NEW_GERMAN_SPELLING", "YES"),
-            new Variante("ae+teile", "Umlaut gleich ae, dazu zusammengesetzte Wörter zerlegt", "E0C_LEX_4",
-                    "ALTERNATE_SPELLING", "GERMAN", "COMPOSITE", "GERMAN"),
-            new Variante("ae+teile+stamm", "wie davor, dazu der Wortstamm schon im Index", "E0C_LEX_5",
-                    "ALTERNATE_SPELLING", "GERMAN", "COMPOSITE", "GERMAN", "INDEX_STEMS", "GERMAN"),
-            new Variante("ae+stamm", "Umlaut gleich ae, dazu der Wortstamm schon im Index", "E0C_LEX_6",
-                    "ALTERNATE_SPELLING", "GERMAN", "INDEX_STEMS", "GERMAN"));
+                    "BASIC_LEXER", "E0C_LEX_3", "E0C_WL", "ALTERNATE_SPELLING", "GERMAN", "BASE_LETTER", "YES",
+                    "OVERRIDE_BASE_LETTER", "TRUE", "NEW_GERMAN_SPELLING", "YES"),
+            new Variante("ae+teile", "Umlaut gleich ae, dazu zusammengesetzte Wörter zerlegt", "BASIC_LEXER",
+                    "E0C_LEX_4", "E0C_WL", "ALTERNATE_SPELLING", "GERMAN", "COMPOSITE", "GERMAN"),
+            new Variante("ae+teile+stamm", "wie davor, dazu der Wortstamm schon im Index", "BASIC_LEXER", "E0C_LEX_5",
+                    "E0C_WL", "ALTERNATE_SPELLING", "GERMAN", "COMPOSITE", "GERMAN", "INDEX_STEMS", "GERMAN"),
+            new Variante("ae+stamm", "Umlaut gleich ae, dazu der Wortstamm schon im Index", "BASIC_LEXER",
+                    "E0C_LEX_6", "E0C_WL", "ALTERNATE_SPELLING", "GERMAN", "INDEX_STEMS", "GERMAN"),
+            new Variante("auto", "AUTO_LEXER auf Deutsch: Umlaut gleich ae, Wortstamm im Index, zusammengesetzte"
+                    + " Wörter zerlegt; Wortliste mit Wortstamm AUTO", "AUTO_LEXER", "E0C_LEX_7", "E0C_WL_AUTO",
+                    "LANGUAGE", "GERMAN", "ALTERNATE_SPELLING", "GERMAN", "INDEX_STEMS", "YES",
+                    "GERMAN_DECOMPOUND", "YES"),
+            new Variante("auto+grund", "wie davor, dazu Grundbuchstabe (u für ü)", "AUTO_LEXER", "E0C_LEX_8",
+                    "E0C_WL_AUTO", "LANGUAGE", "GERMAN", "ALTERNATE_SPELLING", "GERMAN", "INDEX_STEMS", "YES",
+                    "GERMAN_DECOMPOUND", "YES", "BASE_LETTER", "YES", "OVERRIDE_BASE_LETTER", "TRUE"),
+            new Variante("auto, Wortliste deutsch", "AUTO_LEXER wie „auto“, aber mit der Wortliste der anderen"
+                    + " (Wortstamm GERMAN)", "AUTO_LEXER", "E0C_LEX_9", "E0C_WL", "LANGUAGE", "GERMAN",
+                    "ALTERNATE_SPELLING", "GERMAN", "INDEX_STEMS", "YES", "GERMAN_DECOMPOUND", "YES"));
 
     private static final List<Wunsch> DEUTSCH = List.of(
             new Wunsch("Lübeck", "HAFEN"),
@@ -527,6 +538,8 @@ public final class E0Check {
             new Wunsch("?Hafenrundfart", "HAFEN"),
             new Wunsch("Speich%", "HAFEN"),
             new Wunsch("%rundfahrt", "HAFEN"),
+            new Wunsch("%rundfahrt%", "HAFEN"),
+            new Wunsch("%volltext%", "SUCHE"),
             new Wunsch("durch den Hafen", "HAFEN"),
             new Wunsch("Der Kapitän erklärt die alten Speicher", "HAFEN"),
             new Wunsch("$searching", "ENGLISH"),
@@ -535,17 +548,20 @@ public final class E0Check {
     private void zerlegung() throws Exception {
         p.info(DEUTSCH.size() + " Wünsche je Einstellung; „mehr“ heißt gefunden und noch etwas dazu, „fehlt“ nicht"
                 + " gefunden. Wortliste und leere Stoppwortliste sind außer bei „vorgabe“ immer dieselben.");
+        versuch("Wortliste mit Wortstamm AUTO (für den AUTO_LEXER)", () -> einstellung("E0C_WL_AUTO",
+                "BASIC_WORDLIST", "STEMMER", "AUTO", "FUZZY_MATCH", "GERMAN"));
         String beste = null;
+        String besteWorte = WORTE;
         int besteZahl = -1;
         for (Variante var : VARIANTEN) {
             weg("DROP INDEX " + IDX + " FORCE", 1418, false);
             List<String> nicht = new ArrayList<>();
             try {
                 if (var.lexer() != null) {
-                    nicht = einstellung(var.lexer(), "BASIC_LEXER", var.attribute());
+                    nicht = einstellung(var.lexer(), var.typ(), var.attribute());
                 }
                 long ms = index(IDX, "e0c_medium", "such", GRUND + " SECTION GROUP E0C_SG_AUTO" + (var.lexer() == null
-                        ? "" : " LEXER " + var.lexer() + WORTE));
+                        ? "" : " LEXER " + var.lexer() + worte(var.wortliste())));
                 p.info("„" + var.kurz() + "“ – " + var.text() + ": " + ms + " ms · " + indexstand(IDX)
                         + (nicht.isEmpty() ? "" : " · NICHT gesetzt: " + nicht));
             } catch (SQLException x) {
@@ -557,13 +573,15 @@ public final class E0Check {
                 besteZahl = z[0] + z[1];
                 beste = var.kurz();
                 besterLexer = var.lexer();
+                besteWorte = worte(var.wortliste());
             }
         }
         p.info("Die meisten Wünsche erfüllt „" + beste + "“ (" + besteZahl + " von " + DEUTSCH.size()
                 + "; bei Gleichstand die einfachere). Mit ihr laufen die Abschnitte 5 bis 8.");
         weg("DROP INDEX " + IDX + " FORCE", 1418, false);
-        long ms = index(IDX, "e0c_medium", "such", GRUND + " SECTION GROUP E0C_SG_AUTO LEXER " + besterLexer + WORTE
-                + BEIM_COMMIT);
+        besteWortliste = besteWorte;
+        long ms = index(IDX, "e0c_medium", "such", GRUND + " SECTION GROUP E0C_SG_AUTO LEXER " + besterLexer
+                + besteWortliste + BEIM_COMMIT);
         p.pruefe("Index mit der gewählten Zerlegung und SYNC (ON COMMIT)", true, ms + " ms · " + indexstand(IDX));
         versuch("Token", () -> p.info("Token im Index: " + eins("SELECT COUNT(*) FROM dr$e0c_medium_tx$i")
                 + " · darunter mit „FAHR“: " + leer(verbinde(zeilen("SELECT token_text FROM (SELECT DISTINCT"
@@ -596,9 +614,21 @@ public final class E0Check {
         befund("ohne Trigger, aber die Anweisung setzt SUCH = SUCH mit (vor dem Commit wartend: " + wartend + ")",
                 "NEU", finde("such", "Tonnenleger"));
 
+        try {
+            tu("""
+                    CREATE OR REPLACE TRIGGER e0c_medium_tr
+                      BEFORE UPDATE OF kennung, titel, text ON e0c_medium FOR EACH ROW
+                    BEGIN
+                      NULL;
+                    END;""");
+            p.info("Trigger mit dem CLOB in der Liste (UPDATE OF … text): geht");
+        } catch (SQLException x) {
+            p.info("Trigger mit dem CLOB in der Liste (UPDATE OF … text): geht nicht – " + kurz(x) + " · die Trigger"
+                    + " unten feuern deshalb bei jeder Änderung der Zeile");
+        }
         tu("""
                 CREATE OR REPLACE TRIGGER e0c_medium_tr
-                  BEFORE UPDATE OF kennung, titel, schlagworte, ort, text ON e0c_medium FOR EACH ROW
+                  BEFORE UPDATE ON e0c_medium FOR EACH ROW
                 BEGIN
                   :NEW.such := :NEW.such;
                 END;""");
@@ -610,7 +640,7 @@ public final class E0Check {
 
         tu("""
                 CREATE OR REPLACE TRIGGER e0c_medium_tr
-                  BEFORE UPDATE OF kennung, titel, schlagworte, ort, text ON e0c_medium FOR EACH ROW
+                  BEFORE UPDATE ON e0c_medium FOR EACH ROW
                 BEGIN
                   :NEW.such := CASE :OLD.such WHEN 'X' THEN 'Y' ELSE 'X' END;
                 END;""");
@@ -665,7 +695,7 @@ public final class E0Check {
 
     private void marken() throws Exception {
         boolean da = muss("zweiter Index auf dem Text der Marken, gleiche Zerlegung, SYNC (ON COMMIT)", () -> {
-            long ms = index(IDX_MARKE, "e0c_marke", "text", "LEXER " + besterLexer + WORTE + BEIM_COMMIT);
+            long ms = index(IDX_MARKE, "e0c_marke", "text", "LEXER " + besterLexer + besteWortliste + BEIM_COMMIT);
             p.info("Index auf den Marken: " + ms + " ms · " + indexstand(IDX_MARKE));
         });
         if (!da) {
@@ -739,12 +769,20 @@ public final class E0Check {
                 + " ${Lübeck}</seq><seq>?{Hafen} AND ?{Lübeck}</seq><seq>${Hafen} OR ${Lübeck}</seq>");
         eigene.put("Index pflegen", "<seq>{Index} {pflegen}</seq><seq>{Index} AND {pflegen}</seq><seq>${Index} AND"
                 + " ${pflegen}</seq><seq>?{Index} AND ?{pflegen}</seq><seq>${Index} OR ${pflegen}</seq>");
-        eigene.put("Hafen Lübeck, nur im Titel", "<seq>({Hafen} {Lübeck}) WITHIN TITEL</seq><seq>({Hafen} AND"
-                + " {Lübeck}) WITHIN TITEL</seq><seq>(${Hafen} AND ${Lübeck}) WITHIN TITEL</seq>");
+        eigene.put("Hafenrundfahrt Lübeck, nur im Titel", "<seq>({Hafenrundfahrt} {Lübeck}) WITHIN TITEL</seq><seq>"
+                + "({Hafenrundfahrt} AND {Lübeck}) WITHIN TITEL</seq><seq>(${Hafenrundfahrt} AND ${Lübeck}) WITHIN"
+                + " TITEL</seq>");
+        eigene.put("Hafen Lübeck, nur im Titel (Hafen steht dort nur in „Hafenrundfahrt“)", "<seq>({Hafen} AND"
+                + " {Lübeck}) WITHIN TITEL</seq><seq>(%Hafen% AND {Lübeck}) WITHIN TITEL</seq>");
+        eigene.put("Rundfahrt Lübeck, letzte Stufe mit Wortteil", "<seq>{Rundfahrt} AND {Lübeck}</seq><seq>"
+                + "${Rundfahrt} AND ${Lübeck}</seq><seq>%Rundfahrt% AND ${Lübeck}</seq>");
         eigene.put("Index Hafen, ohne Lübeck", "<seq>({Index} AND {Hafen}) NOT {Lübeck}</seq><seq>(${Index} OR"
                 + " ${Hafen}) NOT {Lübeck}</seq>");
-        eigene.put("„Speicher & Kräne“ <aus", "<seq>{Speicher &amp; Kräne}</seq><seq>{Speicher} AND {Kräne} AND"
-                + " {&lt;aus}</seq>");
+        eigene.put("Speicher & Kräne, Sonderzeichen als &amp; geschrieben", "<seq>{Speicher &amp; Kräne}</seq>");
+        eigene.put("Speicher & Kräne, Sonderzeichen roh", "<seq>{Speicher & Kräne}</seq>");
+        eigene.put("Speicher Kräne, Sonderzeichen vom Studio entfernt", "<seq>{Speicher Kräne}</seq>");
+        eigene.put("Kräne <aus, als &lt; geschrieben", "<seq>{Kräne} AND {&lt;aus}</seq>");
+        eigene.put("Kräne aus, Sonderzeichen vom Studio entfernt", "<seq>{Kräne} AND {aus}</seq>");
         for (Map.Entry<String, String> e : eigene.entrySet()) {
             p.zeile("            " + e.getKey() + " → " + findeBewertet("<query><textquery grammar=\"CONTEXT\">"
                     + "<progression>" + e.getValue() + "</progression></textquery><score datatype=\"INTEGER\"/>"
@@ -772,6 +810,15 @@ public final class E0Check {
         ausschnitt("SQL, mit der Stufenfolge als Abfrage", () -> eins("SELECT ctx_doc.snippet(?, '1', ?, '[[',"
                 + " ']]') FROM dual", IDX, "<query><textquery grammar=\"CONTEXT\">Schiffe fahren Hafen" + UMSCHREIBEN
                 + "</textquery></query>"));
+        ausschnitt("SQL, benannte Angaben: eigene Marken, eigener Trenner", () -> eins("SELECT"
+                + " ctx_doc.snippet(index_name => ?, textkey => '1', text_query => ?, starttag => '[[', endtag =>"
+                + " ']]', separator => ' … ') FROM dual", IDX, "Kräne OR Kapitän"));
+        ausschnitt("SQL, benannte Angaben, dazu radius und max_length", () -> eins("SELECT"
+                + " ctx_doc.snippet(index_name => ?, textkey => '1', text_query => ?, starttag => '[[', endtag =>"
+                + " ']]', separator => ' … ', radius => 30, max_length => 120) FROM dual", IDX, "Kräne OR Kapitän"));
+        ausschnitt("SQL, Abfrage aus Wortstämmen, wie das Studio sie für den Ausschnitt bauen würde", () -> eins(
+                "SELECT ctx_doc.snippet(?, '1', ?, '[[', ']]') FROM dual", IDX, "${Schiffe} OR ${fahren} OR"
+                + " ${Hafen}"));
         ausschnitt("PL/SQL, ohne Übersetzung der Sonderzeichen, eigener Trenner", () -> aufrufClob("BEGIN ? :="
                 + " ctx_doc.snippet(index_name => '" + IDX + "', textkey => '1', text_query => 'Kräne OR Kapitän',"
                 + " starttag => '[[', endtag => ']]', entity_translation => FALSE, separator => ' … '); END;"));
@@ -835,7 +882,7 @@ public final class E0Check {
         weg("DROP INDEX e0c_medium_t2 FORCE", 1418, true);
         tu("CREATE OR REPLACE PROCEDURE e0c_recht_p AUTHID DEFINER IS BEGIN EXECUTE IMMEDIATE 'CREATE INDEX"
                 + " e0c_medium_t2 ON e0c_medium (titel) INDEXTYPE IS CTXSYS.CONTEXT PARAMETERS (''LEXER "
-                + besterLexer + WORTE + BEIM_COMMIT + "'')'; END;");
+                + besterLexer + besteWortliste + BEIM_COMMIT + "'')'; END;");
         ruf("Rechte des Besitzers: CREATE INDEX mit fertigen eigenen Einstellungen und SYNC (ON COMMIT)",
                 "BEGIN e0c_recht_p; END;");
         weg("DROP INDEX e0c_medium_t2 FORCE", 1418, true);
@@ -844,6 +891,14 @@ public final class E0Check {
         String sx = status("E0C_RECHT_X");
         p.info("Prozedur mit festem Aufruf von CTX_DOC.SNIPPET (Rechte des Besitzers): " + sx + ("VALID".equals(sx)
                 ? "" : " – " + fehlertext("E0C_RECHT_X")));
+        try {
+            befund("zu einer ROWID die Tabelle finden (eine Prozedur für alle Mediatabellen wäre damit möglich)",
+                    "E0C_MEDIUM", eins("SELECT o.object_name FROM user_objects o WHERE o.object_type = 'TABLE' AND"
+                    + " o.data_object_id = (SELECT DBMS_ROWID.ROWID_OBJECT(ROWID) FROM e0c_medium WHERE medium_id ="
+                    + " 1)"));
+        } catch (SQLException x) {
+            p.info("zu einer ROWID die Tabelle finden: geht nicht – " + kurz(x));
+        }
         p.info("Für Entscheidung 7 A fehlt als Nachweis nur noch, dass SYSTEM das Recht geben kann: GRANT EXECUTE ON"
                 + " ctxsys.ctx_ddl TO mediadb – das probiert der Nachtrag zu E1, nicht dieser Lauf.");
     }
@@ -906,11 +961,12 @@ public final class E0Check {
         }
 
         List<String[]> filme = zeilen("SELECT fassung_id, kennung, bezeichnung, datei, bytes FROM (SELECT"
-                + " f.fassung_id, m.kennung, f.bezeichnung, f.datei, f.bytes, ROW_NUMBER() OVER (ORDER BY f.bytes) k,"
-                + " COUNT(*) OVER () n, CASE WHEN m.kennung = 'E01' AND f.hauptfassung = 'J' THEN 1 ELSE 0 END e01"
-                + " FROM erklaervideo_fassung f JOIN erklaervideo m ON m.medium_id = f.medium_id WHERE f.speicherart"
-                + " = 'BFILE') WHERE k = 1 OR k = n OR e01 = 1 ORDER BY bytes");
-        p.info("Verweise (BFILE): die kleinste und die größte Datei und die Hauptfassung von E01 – vier Wege:");
+                + " f.fassung_id, m.kennung, f.bezeichnung, f.datei, f.bytes, ROW_NUMBER() OVER (ORDER BY f.bytes,"
+                + " f.fassung_id) k, COUNT(*) OVER () n FROM erklaervideo_fassung f JOIN erklaervideo m ON"
+                + " m.medium_id = f.medium_id WHERE f.speicherart = 'BFILE') WHERE k = 1 OR k = n ORDER BY bytes");
+        p.info("Verweise (BFILE): die kleinste und die größte Datei – drei Wege in der Datenbank, die kleinste dazu"
+                + " im Studio:");
+        boolean verglichen = false;
         for (String[] f : filme) {
             String wer = f[1] + " „" + f[2] + "“ " + f[3] + " (" + mb(f[4]) + ")";
             long id = Long.parseLong(f[0]);
@@ -933,7 +989,8 @@ public final class E0Check {
                     + " l_j := ordx.ordx_format.analysieren(l_b, ?, ?); DBMS_LOB.FREETEMPORARY(l_b); ? := l_j; END;",
                     id, f[3], STRUKTUR);
             erste = erste == null ? a3 : erste;
-            if (erste != null && "E01".equals(f[1])) {
+            if (erste != null && !verglichen) {
+                verglichen = true;
                 long t0 = System.nanoTime();
                 byte[] d = hole(true, id);
                 p.zeile("            d) im Studio: Datei über die Verbindung geholt in " + ms(t0) + " ms");
@@ -1033,7 +1090,6 @@ public final class E0Check {
     private String ordxAufruf(String was, String sql, long id, String name, String optionen) {
         long t0 = System.nanoTime();
         try (CallableStatement cs = c.prepareCall(sql)) {
-            cs.setEscapeProcessing(false);
             cs.setLong(1, id);
             cs.setString(2, name);
             cs.setString(3, optionen);
@@ -1205,6 +1261,10 @@ public final class E0Check {
         return nicht;
     }
 
+    private static String worte(String wortliste) {
+        return " WORDLIST " + wortliste + " STOPLIST CTXSYS.EMPTY_STOPLIST";
+    }
+
     /** Legt einen Text-Index an. @return Dauer in Millisekunden */
     private long index(String name, String tabelle, String spalte, String parameter) throws SQLException {
         long t0 = System.nanoTime();
@@ -1345,6 +1405,11 @@ public final class E0Check {
         }
     }
 
+    /**
+     * Eine Anweisung ohne Platzhalter. Nur hier ist die Escape-Verarbeitung des Treibers abgeschaltet (wegen
+     * {@code :NEW} und geschweifter Klammern); bei Anweisungen mit Platzhaltern schaltet der Oracle-Treiber damit
+     * auch die Fragezeichen ab (ORA-00911, erster Lauf von E0).
+     */
     private void tu(String sql) throws SQLException {
         try (Statement st = c.createStatement()) {
             st.setEscapeProcessing(false);
@@ -1361,7 +1426,6 @@ public final class E0Check {
 
     private void block(String sql) throws SQLException {
         try (CallableStatement cs = c.prepareCall(sql)) {
-            cs.setEscapeProcessing(false);
             cs.execute();
         }
     }
@@ -1369,7 +1433,6 @@ public final class E0Check {
     /** Ein Block mit genau einer Ausgabe, die als CLOB oder Text gelesen wird. */
     private String aufrufClob(String sql) throws SQLException {
         try (CallableStatement cs = c.prepareCall(sql)) {
-            cs.setEscapeProcessing(false);
             cs.registerOutParameter(1, Types.CLOB);
             cs.execute();
             return clob(cs.getClob(1));
@@ -1386,7 +1449,6 @@ public final class E0Check {
 
     private String eins(String sql, Object... binde) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setEscapeProcessing(false);
             for (int i = 0; i < binde.length; i++) {
                 ps.setObject(i + 1, binde[i]);
             }
@@ -1399,7 +1461,6 @@ public final class E0Check {
     private List<String[]> zeilen(String sql, Object... binde) throws SQLException {
         List<String[]> l = new ArrayList<>();
         try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setEscapeProcessing(false);
             for (int i = 0; i < binde.length; i++) {
                 ps.setObject(i + 1, binde[i]);
             }

@@ -1,0 +1,143 @@
+
+MediaDB_Studio - Schema MEDIADB - Nachtrag 0.5.0
+================================================
+vorher: MEDIADB 0.4.1
+EXECUTE auf CTXSYS.CTX_DDL: vorhanden
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== 20 MEDIADB: Paket MDB_INFO ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 24 MEDIADB: Paket MDB_FEHLER ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+=== 25 MEDIADB: Paket MDB_QUELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 32a MEDIADB: Paket MDB_SUCHE ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+Prozedur wurde erstellt.
+
+Keine Fehler.
+
+View wurde erstellt.
+
+
+Kommentar wurde angelegt.
+
+
+=== 33 MEDIADB: Paket MDB_TABELLEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 44 MEDIADB: Paket MDB_LADEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== 60 MEDIADB: Paket MDB_MEDIEN ===
+
+Session wurde geändert.
+
+
+Package wurde erstellt.
+
+Keine Fehler.
+
+Package Body wurde erstellt.
+
+Keine Fehler.
+
+=== Neu uebersetzen, was ungueltig ist ===
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Uebersetzt? ===
+alle Objekte gueltig
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+=== Suche einrichten: Einstellungen, dann je Mediatabelle zwei Indizes und ein Trigger ===
+gemeinsame Einstellungen: 4 von 4
+ERKLAERVIDEO: angelegt oder schon da (4458 ms)
+1 Mediatabellen
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+TABELLE                  TEIL     INDEX_NAME                     ZUSTAND    AUSSTEHEND     FEHLER LETZTER_FEHLER
+------------------------ -------- ------------------------------ ---------- ---------- ---------- ------------------------------------------------------------
+ERKLAERVIDEO             MARKEN   ERKLAERVIDEO_MARKE_SX          INDEXED             0          0
+ERKLAERVIDEO             MEDIEN   ERKLAERVIDEO_SX                INDEXED             0          0
+
+2 Zeilen ausgewählt.
+
+
+=== Ergebnis ===
+nachher: MEDIADB 0.5.0, Stand E1-1
+Text-Indizes: 2 von 2, Fehler beim Indizieren: 0
+Mediatabellen im Katalog: 1 - unveraendert
+
+PL/SQL-Prozedur erfolgreich abgeschlossen.
+
+
+Nachtrag 0.5.0 abgeschlossen.
+Naechster Schritt: in NetBeans E1Check als MEDIADB.

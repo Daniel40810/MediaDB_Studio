@@ -1,0 +1,62 @@
+MediaDB_Studio · E1 SmokeTest – Volltextsuche, ohne Datenbank
+Lauf 25.12.2026 05:04:41 · Java 21.0.8 · MediaDB_Studio 0.9.0 (Stufe E1)
+
+== 1 Suchausdruck
+  ok      zwei Worte: fünf Stufen – Wortfolge, alle, Wortstamm, ähnlich, Wortteil – [({Hafen} {Lübeck}), ({Hafen} AND {Lübeck}), (${Hafen} AND ${Lübeck}), (?{Hafen} AND ?{Lübeck}), (%Hafen% AND %Lübeck%)]
+  ok      als Abfrage: eine Stufenfolge für Oracle Text – <query><textquery grammar="CONTEXT"><progression><seq>({Hafen} {Lübeck})</seq><seq>({Hafen} AND {Lübeck})</seq><seq>(${Hafen} AND ${Lübeck})</seq><seq>(?{Hafen} AND ?{Lübeck})</seq><seq>(%Hafen% AND %Lübeck%)</seq></progression></textquery><score datatype="INTEGER"/></query>
+  ok      ein Wort: vier Stufen, keine Wortfolge, keine Klammern – [{Rundfahrt}, ${Rundfahrt}, ?{Rundfahrt}, %Rundfahrt%]
+  ok      ein kurzes Wort: kein Wortteil, die Stufe fällt weg – [{ab}, ${ab}, ?{ab}]
+  ok      ein Wort mit Punkt oder Bindestrich: kein Wortteil – [({H.264} {Query-Labor}), ({H.264} AND {Query-Labor}), (${H.264} AND ${Query-Labor}), (?{H.264} AND ?{Query-Labor})]
+  ok      Wortfolge in Anführungszeichen, zwei Ausschlüsse – [Teil[text=durch den Hafen, wortfolge=true, ohne=false], Teil[text=Lübeck, wortfolge=false, ohne=false], Teil[text=Kiel, wortfolge=false, ohne=true], Teil[text=alte Speicher, wortfolge=true, ohne=true]]
+  ok      … die Wortfolge bleibt in jeder Stufe wörtlich, die Ausschlüsse hängen an jeder Stufe – [({durch den Hafen} {Lübeck}) NOT ({Kiel} OR {alte Speicher}), ({durch den Hafen} AND {Lübeck}) NOT ({Kiel} OR {alte Speicher}), ({durch den Hafen} AND ${Lübeck}) NOT ({Kiel} OR {alte Speicher}), ({durch den Hafen} AND ?{Lübeck}) NOT ({Kiel} OR {alte Speicher}), ({durch den Hafen} AND %Lübeck%) NOT ({Kiel} OR {alte Speicher})]
+  ok      Bereich: jede Stufe gilt nur dort – [({Hafen}) WITHIN GESPROCHENER_TEXT, (${Hafen}) WITHIN GESPROCHENER_TEXT, (?{Hafen}) WITHIN GESPROCHENER_TEXT, (%Hafen%) WITHIN GESPROCHENER_TEXT]
+  ok      Bereich und Ausschluss – ((${Hafen}) WITHIN TITEL) NOT {Kiel}
+  ok      für die Marken: dieselbe Stufenfolge ohne Bereich – <query><textquery grammar="CONTEXT"><progression><seq>({Hafen} {Lübeck})</seq><seq>({Hafen} AND {Lübeck})</seq><seq>(${Hafen} AND ${Lübeck})</seq><seq>(?{Hafen} AND ?{Lübeck})</seq><seq>(%Hafen% AND %Lübeck%)</seq></progression></textquery><score datatype="INTEGER"/></query>
+  ok      für den Textausschnitt: Wortstamm oder Wortteil, mit ODER – ${Schiffe} OR %Schiffe% OR ${fahren} OR %fahren% OR {alte Speicher}
+  ok      Sonderzeichen: { } < > & \ fallen weg, Zeichen ohne Buchstaben auch – [C++, a b, aus, near, within, AND, (Hafen, Hafen?, x]
+  ok      … in der Abfrage steht außerhalb der Vorlage kein < und kein & – 463 Zeichen
+  ok      … Operatorwörter stehen in geschweiften Klammern
+  ok      nichts eingegeben – Es fehlt ein Suchwort.
+  ok      nur ausgeschlossen – Es fehlt ein Suchwort – nur ausschließen geht nicht.
+  ok      ohne Suchwort gibt es keine Abfrage
+  ok      mit Suchwort: kein Problem – null
+  ok      roher Ausdruck: unverändert – Hafen NEAR Lübeck
+  ok      roher Ausdruck mit Bereich – (Hafen NEAR Lübeck) WITHIN TITEL
+  ok      roher Ausdruck für Marken und Ausschnitt – Hafen NEAR Lübeck|Hafen NEAR Lübeck
+  ok      leerer roher Ausdruck – Der Ausdruck ist leer.
+
+== 2 Bereichsnamen
+  ok      9 Namen: Großbuchstaben, sonst _, vor Ziffer oder _ am Anfang ein X_
+  ok      leerer Name – null
+  ok      höchstens 100 Zeichen – 100
+
+== 3 SucheDienst gegen den Stellvertreter
+  ok      Medien: eine Anweisung mit CONTAINS auf der Ankerspalte, Bewertung, Ausschnitt und Grenze – SELECT t.medium_id, t.kennung, t.titel, t.art, t.bewertung, ctx_doc.snippet(index_name => ?, textkey => TO_CHAR(t.medium_id), text_query => ?, starttag => ?, endtag => ?, separator => ?) FROM (SELECT m.medium_id, m.kennung, m.titel, m.art, SCORE(1) AS bewertung FROM ERKLAERVIDEO m WHERE CONTAINS(m.kennung, ?, 1) > 0 ORDER BY SCORE(1) DESC, m.kennung) t WHERE ROWNUM <= ?
+  ok      … gebunden: Index, Abfrage für den Ausschnitt, Marken, Trenner, Abfrage, Grenze – [ERKLAERVIDEO_SX, ${Schiffe} OR %Schiffe% OR ${Hafen} OR %Hafen%, [[, ]],  … , <query><textquery grammar="CONTEXT"><progression><seq>({Schiffe} {Hafen}) WITHIN KURZBESCHREIBUNG</seq><seq>({Schiffe} AND {Hafen}) WITHIN KURZBESCHREIBUNG</seq><seq>(${Schiffe} AND ${Hafen}) WITHIN KURZBESCHREIBUNG</seq><seq>(?{Schiffe} AND ?{Hafen}) WITHIN KURZBESCHREIBUNG</seq><seq>(%Schiffe% AND %Hafen%) WITHIN KURZBESCHREIBUNG</seq></progression></textquery><score datatype="INTEGER"/></query>, 50]
+  ok      … zwei Treffer in der Reihenfolge der Datenbank – HAFEN 82, MOEWE 3
+  ok      … der Ausschnitt: eine Zeile, Sonderzeichen zurückübersetzt – Das Schiff [[fährt]] durch den [[Hafen]]. … Speicher & Kräne <aus Backstein>.
+  ok      … in Stücken: Text und gefundenes Wort im Wechsel – [Das Schiff , fährt,  durch den , Hafen, . … Speicher & Kräne <aus Backstein>.]
+  ok      … ein Treffer ohne Ausschnitt bleibt ohne – null
+  ok      … Stücke ohne Ausschnitt: keine – 0
+  ok      scheitert nur der Textausschnitt: dieselbe Suche noch einmal ohne ihn – 1 · HAFEN · null · 2
+  ok      scheitert die Suche selbst, kommt die Meldung von Oracle Text in einem Satz – DRG-50901: Syntaxfehler bei Textabfrageparser in Zeile 1, Spalte 10
+  ok      Marken: CONTAINS auf dem Text der Marken, nach Medium und Zeit – SELECT k.medium_id, k.art, k.ab_ms, k.text, k.bewertung FROM (SELECT medium_id, art, ab_ms, text, SCORE(1) AS bewertung FROM ERKLAERVIDEO_marke WHERE CONTAINS(text, ?, 1) > 0 ORDER BY medium_id, ab_ms, art) k WHERE ROWNUM <= ? [<query><textquery grammar="CONTEXT"><progression><seq>({Schiffe} {Hafen})</seq><seq>({Schiffe} AND {Hafen})</seq><seq>(${Schiffe} AND ${Hafen})</seq><seq>(?{Schiffe} AND ?{Hafen})</seq><seq>(%Schiffe% AND %Hafen%)</seq></progression></textquery><score datatype="INTEGER"/></query>, 200]
+  ok      … zwei Marken mit ihrer Stelle – 7 TEXT 5000 12, 7 KAPITEL 42000 9
+  ok      Stand: je Index Zustand, Ausstehendes und Fehler – MEDIEN bereit 0 0 · MARKEN nicht bereit 3 1 DRG-12604
+  ok      Pflege: drei Aufrufe des Pakets MDB_SUCHE – [BEGIN mdb_suche.abgleichen(?); END; [ERKLAERVIDEO], BEGIN mdb_suche.optimieren(?); END; [ERKLAERVIDEO], BEGIN mdb_suche.neu_aufbauen(?); END; [ERKLAERVIDEO]]
+  ok      ein Name, der keiner ist, kommt nicht in eine Anweisung
+
+== 4 Versionen und Skripte
+  ok      Studio und Schema – 0.9.0 · E1 · 0.5.0 · E1-1
+  ok      mdb_info nennt dieselbe Version und denselben Stand wie das Studio
+  ok      db/install.sql: jede der 28 aufgerufenen Dateien ist da – []
+  ok      db/nachtrag_0.5.0.sql: jede der 7 aufgerufenen Dateien ist da – []
+  ok      db/laden.sql: jede der 5 aufgerufenen Dateien ist da – []
+  ok      Installation und Nachtrag übersetzen MDB_SUCHE vor MDB_TABELLEN
+  ok      der Nachtrag hält an, bevor er etwas ändert, wenn das Recht auf CTX_DDL fehlt
+  ok      das Recht steht in der Installation und im Teil für SYSTEM
+  ok      MDB_SUCHE: Paket, Prozedur für Oracle Text und Sicht
+  ok      der Generator hängt die Anweisungen der Suche an und richtet vorher ein
+  ok      die überholten Nachträge verweisen auf 0.5.0 und ändern nichts
+
+50 bestanden, 0 fehlgeschlagen · 256 ms

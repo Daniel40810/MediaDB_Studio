@@ -238,7 +238,7 @@ public final class A2Check {
         }
         p.pruefe("DDL-Vorschau nennt Tabellen, Sequenzen, Sichten, eigene Spalten und Prüfbedingungen", fehlt.isEmpty(),
                 fehlt.isEmpty() ? (ddl.length() + " Zeichen") : "es fehlt " + fehlt);
-        p.gleich("DDL-Vorschau: drei Trigger, je mit / abgeschlossen", 3,
+        p.gleich("DDL-Vorschau: vier Trigger (seit E1 mit dem der Suche), je mit / abgeschlossen", 4,
                 ddl == null ? -1 : ddl.split("\n/\n", -1).length - 1);
 
         p.pruefe("reserviertes Wort als Name: ORA-20906",
@@ -289,7 +289,8 @@ public final class A2Check {
                 eins("SELECT t.zustand || ' · ' || NVL2(t.erzeugt_am, 1, 0) || ' · ' || (SELECT COUNT(*) FROM mdb_spalte s"
                         + " WHERE s.tabelle_id = t.tabelle_id AND s.zustand = 'ANGELEGT') FROM mdb_mediatabelle t"
                         + " WHERE t.name = ?", T));
-        p.gleich("erzeugte Objekte", "7 INDEX, 3 SEQUENCE, 3 TABLE, 3 TRIGGER, 2 VIEW", objekte());
+        p.gleich("erzeugte Objekte (seit E1 mit zwei Text-Indizes und dem Trigger der Suche)",
+                "9 INDEX, 3 SEQUENCE, 3 TABLE, 4 TRIGGER, 2 VIEW", objekte());
         p.gleich("alle erzeugten Objekte gültig", "0",
                 eins("SELECT COUNT(*) FROM user_objects WHERE object_name LIKE 'A2CHECK%' AND status <> 'VALID'"));
         p.gleich("LOBs als SecureFile in MEDIADB_DATA",
@@ -302,7 +303,7 @@ public final class A2Check {
                         + " char_length END || ' ' || nullable, ', ') WITHIN GROUP (ORDER BY column_name)"
                         + " FROM user_tab_columns WHERE table_name = 'A2CHECK' AND column_name IN"
                         + " ('REIHE', 'STAFFEL', 'FOLGE', 'ERSTELLT', 'FREIGEGEBEN')"));
-        p.gleich("Protokoll: 16 Anweisungen ANLEGEN, alle OK", "16 · 0",
+        p.gleich("Protokoll: 19 Anweisungen ANLEGEN (seit E1 mit den dreien der Suche), alle OK", "19 · 0",
                 eins("SELECT SUM(CASE WHEN ergebnis = 'OK' THEN 1 ELSE 0 END) || ' · ' || SUM(CASE WHEN ergebnis = 'OK'"
                         + " THEN 0 ELSE 1 END) FROM mdb_protokoll WHERE protokoll_id > ? AND tabelle = ?"
                         + " AND vorgang = 'ANLEGEN'", protokollVorher, T));

@@ -1,6 +1,6 @@
 # MediaDB_Studio – Konzept
 
-Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0 – abgeschlossen, siehe [pruefung/D2.md](pruefung/D2.md); D3 – Sprungmarken, Fassungswechsel, Plakat, Standbild, Studio 0.8.0, ohne Schema-Nachtrag – abgeschlossen, siehe [pruefung/D3.md](pruefung/D3.md); damit ist Stufe D abgeschlossen; Stufe E geplant und entschieden; E0 – die Bausteinprüfung an der Datenbank – geliefert, siehe [pruefung/E0.md](pruefung/E0.md))
+Stand: 25.12.2026 (Stufen 0, A, B und C abgeschlossen, siehe [pruefung/C3.md](pruefung/C3.md); Stufe D geplant und entschieden; D1 – Betrachter für Bild und Dokument, Studio 0.6.0 – abgeschlossen, siehe [pruefung/D1.md](pruefung/D1.md); D2 – Wiedergabe von Film und Ton über VLC, Studio 0.7.0 – abgeschlossen, siehe [pruefung/D2.md](pruefung/D2.md); D3 – Sprungmarken, Fassungswechsel, Plakat, Standbild, Studio 0.8.0, ohne Schema-Nachtrag – abgeschlossen, siehe [pruefung/D3.md](pruefung/D3.md); damit ist Stufe D abgeschlossen; Stufe E geplant und entschieden; E0 – die Bausteinprüfung an der Datenbank – abgeschlossen, siehe [pruefung/E0.md](pruefung/E0.md); E1 – die Volltextsuche in der Datenbank, Schema 0.5.0, Studio 0.9.0 – geliefert, siehe [pruefung/E1.md](pruefung/E1.md))
 
 ## Ziel
 
@@ -281,7 +281,9 @@ Teilstufen: **E0** Bausteinprüfung (Schema 0.4.1, Studio 0.8.0) · **E1** Paket
 
 Festlegungen: Die Filterzeile der Bibliothek bleibt, wie sie ist. Die Suche liest nur. Der Betrachter bekommt „Öffnen an einer Stelle“. Wird eine Mediatabelle gelöscht, verschwinden Index, Einstellungen und Prozedur mit; „Nichts geblieben“ prüft das. Prüfklassen arbeiten an eigenen Tabellen; `ERKLAERVIDEO` bekommt Index und neue Spalten nur durch den Nachtrag, Inhalt und letzte Änderung bleiben. Eigenschaften überschreiben nichts Eingegebenes, und ein Lesefehler verhindert nie das Speichern.
 
-Was E0 an der Datenbank ausprobiert und wie sein Protokoll zu lesen ist, steht in [pruefung/E0.md](pruefung/E0.md). Die Entscheidungen 3, 5 und 7 stehen unter dem Vorbehalt dessen, was E0 findet.
+Was E0 an der Datenbank ausprobiert hat und was dabei herauskam, steht in [pruefung/E0.md](pruefung/E0.md). Die Entscheidungen 3 und 7 haben sich bestätigt. Entscheidung 5 gilt mit einer Abweichung: Oracle Text zerlegt zusammengesetzte Wörter hier mit keiner Einstellung; stattdessen sucht das Studio in einer letzten Stufe nach Wortteilen.
+
+Was E1 daraus gemacht hat, steht in [pruefung/E1.md](pruefung/E1.md). Festgelegt dabei: Der Index der Medien hängt an der Spalte `KENNUNG` (nur als Anker, nie leer, keine neue Spalte); die Einstellungen der Suche sind für alle Mediatabellen dieselben (`MDB_DOKUMENT`, `MDB_BEREICHE`, `MDB_LEXER`, `MDB_WORTLISTE`, keine Stoppwörter); der Trigger feuert bei jeder Änderung der Zeile; die Kopfzeilen der Textdatei bilden den Bereich `KOPF`; die Stufenfolge ist Wortfolge, alle Worte, Wortstamm, ähnlich, Wortteil. Fehler der Suche meldet das Schema als ORA-20933.
 
 ## Offene Punkte
 
