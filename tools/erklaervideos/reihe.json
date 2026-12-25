@@ -1,0 +1,20 @@
+{
+ "app": "MediaDB_Studio",
+ "kopf": "MEDIADB STUDIO",
+ "musik": {
+  "skript": "musik_walzer.py",
+  "noten": "walzer.noten"
+ },
+ "filmklasse": "com.dan.mediadbstudio.film.Film",
+ "ablage": ".mediadbstudio",
+ "hoeren": {
+  "oracle": "orrakel",
+  "orakel": "orrakel",
+  "mediadb_studio": "mediadebestudio",
+  "mediadb": "mediadebe",
+  "media db": "mediadebe",
+  "strg": "steuerung",
+  "mit esc ": "mit escape ",
+  "f elf": "f11"
+ }
+}

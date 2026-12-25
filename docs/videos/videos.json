@@ -1,0 +1,225 @@
+{
+  "reihe": "MediaDB_Studio - Erklärvideos",
+  "version": 1,
+  "hinweis": "Je Video eine MP4 und eine Textdatei gleichen Namens (UTF-8 ohne BOM, LF).",
+  "videos": [
+    {
+      "id": "E01",
+      "titel": "Rundgang",
+      "staffel": "1 - Einstieg",
+      "dauer_ms": 67067,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.2",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Rundgang",
+        "Verbinden",
+        "Profil",
+        "Startseite",
+        "Umgebungscheck",
+        "Mediatabelle",
+        "Bibliothek",
+        "Fassung",
+        "BLOB",
+        "BFILE",
+        "URL",
+        "Suche",
+        "Betrachter",
+        "Abgleich",
+        "Dashboard",
+        "Protokoll"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 8615,
+          "titel": "Verbinden"
+        },
+        {
+          "ab_ms": 18772,
+          "titel": "Medien"
+        },
+        {
+          "ab_ms": 32850,
+          "titel": "Finden"
+        },
+        {
+          "ab_ms": 43709,
+          "titel": "Überblick"
+        },
+        {
+          "ab_ms": 57980,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e01_mediadb_rundgang.mp4",
+        "mime": "video/mp4",
+        "bytes": 18443772,
+        "sha256": "419d39659fbe20e2fdb309394e0ebd91c689c177770cba72b6532e23ec3b8b59"
+      },
+      "beschreibung": {
+        "datei": "e01_mediadb_rundgang.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3473,
+        "sha256": "7db67c3bdc7f8c7005fe6233f5eafe45e626967aa737862510ae06d157acd528"
+      },
+      "ohne_stimme": {
+        "datei": "e01_mediadb_rundgang_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 18360929,
+        "sha256": "13d8960a75e01b551e4d8a053717b2d50645fccfae07d7791eddf68b6156c13f"
+      }
+    },
+    {
+      "id": "E02",
+      "titel": "Filme ansehen",
+      "staffel": "1 - Einstieg",
+      "dauer_ms": 61700,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.2",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Betrachter",
+        "Film",
+        "Wiedergabe",
+        "VLC",
+        "BFILE",
+        "Kapitel",
+        "Sprungmarken",
+        "Gesprochener Text",
+        "Fassung",
+        "Vollbild",
+        "Tempo",
+        "Standbild",
+        "Tastenkürzel"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 6656,
+          "titel": "Öffnen"
+        },
+        {
+          "ab_ms": 19340,
+          "titel": "Springen"
+        },
+        {
+          "ab_ms": 36496,
+          "titel": "Einstellen"
+        },
+        {
+          "ab_ms": 47994,
+          "titel": "Standbild"
+        },
+        {
+          "ab_ms": 52497,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e02_mediadb_filme_ansehen.mp4",
+        "mime": "video/mp4",
+        "bytes": 17601785,
+        "sha256": "5708db715688a0275c0b8e16e18bb16c99b810059856e1913e4444ede1de878e"
+      },
+      "beschreibung": {
+        "datei": "e02_mediadb_filme_ansehen.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3788,
+        "sha256": "805da287bc3c324ee93c2de4d1a25a38cc7cfd2c638cb275ea8ef48576029ce3"
+      },
+      "ohne_stimme": {
+        "datei": "e02_mediadb_filme_ansehen_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 17524787,
+        "sha256": "e67c84b34e3c6b0478da2cbaca6bc8895b8ecfc354e5be7a5054b13460cfa65c"
+      }
+    },
+    {
+      "id": "E03",
+      "titel": "Suchen",
+      "staffel": "1 - Einstieg",
+      "dauer_ms": 62300,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.2",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Suche",
+        "Volltext",
+        "Oracle Text",
+        "Treffer",
+        "Bewertung",
+        "Fundstelle",
+        "Sprungmarken",
+        "Gesprochener Text",
+        "Bereich",
+        "Filter",
+        "Wortfolge",
+        "Index"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 6967,
+          "titel": "Ein Wort"
+        },
+        {
+          "ab_ms": 15544,
+          "titel": "Treffer"
+        },
+        {
+          "ab_ms": 26784,
+          "titel": "Eingrenzen"
+        },
+        {
+          "ab_ms": 47878,
+          "titel": "Index"
+        },
+        {
+          "ab_ms": 52652,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e03_mediadb_suchen.mp4",
+        "mime": "video/mp4",
+        "bytes": 14518904,
+        "sha256": "c6fd50259ff55cd61eb70da7f925945da1ceb84f9d4edfbbc71d60bc014ea65e"
+      },
+      "beschreibung": {
+        "datei": "e03_mediadb_suchen.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3431,
+        "sha256": "fd8722a8ca23b1445aa2cb8cef24294ddb1566965e333e1676d54d6ddfd18e4a"
+      },
+      "ohne_stimme": {
+        "datei": "e03_mediadb_suchen_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 14442391,
+        "sha256": "c4380f2b1bbcb03f08fd700ab198c0078d2b4bfccc531dfe11fb41abbc9c765f"
+      }
+    }
+  ]
+}

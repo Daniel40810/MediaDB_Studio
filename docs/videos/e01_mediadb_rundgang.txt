@@ -1,0 +1,67 @@
+KENNUNG: E01
+TITEL: Rundgang
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 1 - Einstieg
+DATEI: e01_mediadb_rundgang.mp4
+DATEI_OHNE_STIMME: e01_mediadb_rundgang_ohne_stimme.mp4
+DAUER: 1:07
+DAUER_S: 67.1
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.2
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Rundgang, Verbinden, Profil, Startseite, Umgebungscheck, Mediatabelle, Bibliothek, Fassung, BLOB, BFILE, URL, Suche, Betrachter, Abgleich, Dashboard, Protokoll
+
+== KURZBESCHREIBUNG ==
+Das Video verbindet MediaDB_Studio mit der Datenbank und führt einmal durch alle sieben Module.
+Ein Treffer der Suche führt dabei direkt an die Stelle im Film.
+
+== KAPITEL ==
+0:00  Vorspann
+0:08  Verbinden
+0:18  Medien
+0:32  Finden
+0:43  Überblick
+0:57  Kurz gemerkt
+
+== SCHRITTE ==
+1. Oben auf „Verbinden“ klicken, das Profil wählen und „Verbinden“ drücken. Ist kein Passwort gemerkt, fragt das Studio danach.
+2. Die Startseite zeigt die Kennzahlen und den Umgebungscheck: Java, VLC, Schema, Quellen, Oracle Text und ORDX.
+3. Links das Modul wählen. „Mediatabellen“: Tabellen mit eigenen Spalten; „Neu …“ öffnet den Assistenten.
+4. „Bibliothek“: links die Medien, rechts Kern, Fassungen, Marken und Text. Unter „Fassungen“ steht, wo jede liegt: in der Datenbank (BLOB), auf der Platte (BFILE) oder im Netz (URL).
+5. „Suche“: ein Wort eingeben, Eingabetaste. Ein Klick auf eine Zeit öffnet den Film im Betrachter und spielt ab dort.
+6. „Abgleich“: vergleicht die Ordner mit der Datenbank. „Dashboard“: Bestand, Speicher, Läufe und Zustand.
+7. „Protokoll“ in der Leiste oben zeigt jede Anweisung an Oracle; „Als SQL-Skript …“ speichert sie.
+
+== TASTEN ==
+Strg+Umschalt+C  verbinden
+Alt+1 bis Alt+7  die sieben Module
+Alt+0            Protokoll
+Strg+K           Befehlspalette
+Strg+T           Thema wechseln
+
+== GESPROCHENER TEXT ==
+0:01  MediaDB_Studio speichert Filme, Bilder und Dokumente in Oracle. Hier kommt ein Rundgang.
+0:08  Oben auf „Verbinden“ klicken, das Profil wählen, und du bist angemeldet.
+0:13  Die Startseite zählt, was da ist. Grüne Punkte zeigen, dass alles bereit ist.
+0:18  Links stehen die sieben Module. Eine Mediatabelle legst du mit einem Assistenten an.
+0:23  Die Bibliothek listet jedes Medium, mit Vorschaubild und Beschreibung.
+0:28  Seine Fassungen liegen in der Datenbank, auf der Platte oder im Netz.
+0:32  Die Suche kennt auch den gesprochenen Text. Ein Klick auf die Zeit genügt.
+0:38  Dann spielt der Betrachter den Film ab dieser Stelle, direkt aus der Datenbank.
+0:43  Der Abgleich vergleicht die Ordner mit der Datenbank und zeigt, was neu ist.
+0:48  Das Dashboard fasst zusammen: Bestand, Speicher und Zustand.
+0:53  Und das Protokoll unten zeigt jede Anweisung an Oracle.
+0:59  Viel Freude beim Entdecken! Im nächsten Video sehen wir uns Filme an.
+
+== SIEHE AUCH ==
+E02 Filme ansehen
+E03 Suchen
+E04 Mediatabelle anlegen
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.2; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Der Film im Bild läuft ohne eigenen Ton; seine Bilder kommen aus der Datei, nicht aus VLC.

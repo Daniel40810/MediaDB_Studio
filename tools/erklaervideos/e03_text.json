@@ -1,0 +1,14 @@
+[
+ ["s00", "Die Suche findet auch, was in den Filmen gesagt wird. So geht es.", "Die Suche findet auch, was in den Filmen gesagt wird. So geht es."],
+ ["s10", "Ein Wort eingeben und die Eingabetaste drücken.", "Ein Wort eingeben und die Eingabetaste drücken."],
+ ["s11", "Gesucht wird in Titeln, Schlagworten, Beschreibungen und im gesprochenen Text.", "Gesucht wird in Titeln, Schlagworten, Beschreibungen und im gesprochenen Text."],
+ ["s20", "Die besten Treffer stehen oben. Das gefundene Wort ist hervorgehoben.", "Die besten Treffer stehen oben. Das gefundene Wort ist hervorgehoben."],
+ ["s21", "Darunter stehen die Stellen im Film. Ein Klick, und er spielt genau dort.", "Darunter stehen die Stellen im Film. Ein Klick, und er spielt genau dort."],
+ ["s30", "Zurück in der Suche: Ein Bereich schränkt sie ein, zum Beispiel auf den Titel.", "Zurück in der Suche: Ein Bereich schränkt sie ein, zum Beispiel auf den Titel."],
+ ["s31", "Die Filter darunter trennen nach Art, Dauer, Bildgröße und Format.", "Die Filter darunter trennen nach Art, Dauer, Bildgröße und Format."],
+ ["s32", "Ein Minus vor einem Wort schließt es aus.", "Ein Minus vor einem Wort schließt es aus."],
+ ["s33", "Anführungszeichen suchen genau diese Wortfolge.", "Anführungszeichen suchen genau diese Wortfolge."],
+ ["s34", "Für Kenner: Der Schalter rechts spricht direkt mit Orrakel Text.", "Für Kenner: Der Schalter rechts spricht direkt mit Oracle Text."],
+ ["s40", "Rechts steht, ob der Index bereit ist. Aktuell hält er sich von selbst.", "Rechts steht, ob der Index bereit ist. Aktuell hält er sich von selbst."],
+ ["s90", "Viel Freude beim Finden! Im nächsten Video entsteht eine eigene Mediatabelle.", "Viel Freude beim Finden! Im nächsten Video entsteht eine eigene Mediatabelle."]
+]

@@ -1,0 +1,75 @@
+KENNUNG: E02
+TITEL: Filme ansehen
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 1 - Einstieg
+DATEI: e02_mediadb_filme_ansehen.mp4
+DATEI_OHNE_STIMME: e02_mediadb_filme_ansehen_ohne_stimme.mp4
+DAUER: 1:02
+DAUER_S: 61.7
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.2
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Betrachter, Film, Wiedergabe, VLC, BFILE, Kapitel, Sprungmarken, Gesprochener Text, Fassung, Vollbild, Tempo, Standbild, Tastenkürzel
+
+== KURZBESCHREIBUNG ==
+Das Video öffnet einen Film aus der Bibliothek und zeigt, wie sich der Betrachter bedienen lässt:
+starten, zu Kapiteln und Sätzen springen, die Fassung wechseln, Vollbild, Tempo und Standbild.
+
+== KAPITEL ==
+0:00  Vorspann
+0:06  Öffnen
+0:19  Springen
+0:36  Einstellen
+0:47  Standbild
+0:52  Kurz gemerkt
+
+== SCHRITTE ==
+1. In der „Bibliothek“ den Film wählen und auf „Ansehen“ klicken; Doppelklick oder Eingabetaste gehen auch.
+2. Leertaste: spielen und anhalten. Der Film wird stückweise über die Datenbank gelesen, eine Zwischendatei entsteht nicht.
+3. Rechts unter „Kapitel“ oder „Gesprochener Text“ eine Zeile anklicken: Der Film springt dorthin.
+4. Mit den Pfeiltasten 5 Sekunden zurück oder vor, mit Bild auf und Bild ab zum Kapitel davor oder danach. Auf der Leiste lässt sich die Stelle auch ziehen; die Striche sind die Kapitel.
+5. Oben unter „Fassung“ eine andere wählen, etwa „Ohne Stimme“. Stelle und Tempo bleiben.
+6. F11 oder Doppelklick auf das Bild: Vollbild. Ruht die Maus, verschwindet die Leiste. Esc beendet es.
+7. Unter „Tempo“ zwischen 0,5× und 2× wählen.
+8. Das Kamerasymbol nimmt das Bild auf, das gerade zu sehen ist: „Als PNG speichern …“ oder „Als neue Fassung einlagern“.
+
+== TASTEN ==
+Leertaste oder K   spielen, anhalten
+← und →            5 Sekunden zurück, vor
+Bild ↑ und Bild ↓  Kapitel davor, danach
+Pos1               an den Anfang
+↑ und ↓            lauter, leiser
+M                  Ton aus, an
+U                  gesprochenen Text als Untertitel zeigen
+L                  Sprungmarken zeigen, verbergen
+Umschalt+S         Standbild
+F11 oder F         Vollbild
+Esc                Vollbild beenden
+
+== GESPROCHENER TEXT ==
+0:01  Filme laufen direkt aus der Datenbank. So bedienst du den Betrachter.
+0:06  In der Bibliothek den Film wählen und auf „Ansehen“ klicken. Ein Doppelklick geht auch.
+0:11  Die Leertaste startet den Film und hält ihn wieder an.
+0:15  Gelesen wird er stückweise aus der Datenbank, ohne Zwischendatei.
+0:19  Rechts stehen die Kapitel. Ein Klick springt an den Anfang des Kapitels.
+0:23  Beim gesprochenen Text steht jeder Satz mit seiner Zeit. Auch er lässt sich anklicken.
+0:28  Mit den Pfeiltasten geht es fünf Sekunden vor oder zurück.
+0:32  Die Striche auf der Leiste sind die Kapitel. Auch ziehen geht.
+0:36  Oben wechselst du die Fassung. Der Film läuft an derselben Stelle weiter.
+0:40  F11 zeigt ihn im Vollbild, mit Esc geht es zurück.
+0:44  Und das Tempo reicht von halb bis doppelt so schnell.
+0:47  Die Kamera hält ein Bild fest, als Datei oder als neue Fassung.
+0:53  Viel Freude beim Ansehen! Im nächsten Video durchsuchen wir alle Medien.
+
+== SIEHE AUCH ==
+E01 Rundgang
+E03 Suchen
+E05 Medien anlegen
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.2; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Der Film im Bild läuft ohne eigenen Ton; seine Bilder kommen aus der Datei, nicht aus VLC.

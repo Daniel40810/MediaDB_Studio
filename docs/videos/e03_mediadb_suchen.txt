@@ -1,0 +1,67 @@
+KENNUNG: E03
+TITEL: Suchen
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 1 - Einstieg
+DATEI: e03_mediadb_suchen.mp4
+DATEI_OHNE_STIMME: e03_mediadb_suchen_ohne_stimme.mp4
+DAUER: 1:02
+DAUER_S: 62.3
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.2
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Suche, Volltext, Oracle Text, Treffer, Bewertung, Fundstelle, Sprungmarken, Gesprochener Text, Bereich, Filter, Wortfolge, Index
+
+== KURZBESCHREIBUNG ==
+Das Video sucht ein Wort in allen Medien, springt von einem Treffer an die Stelle im Film
+und zeigt, wie sich die Suche mit Bereich, Filter, Minus und Anführungszeichen eingrenzen lässt.
+
+== KAPITEL ==
+0:00  Vorspann
+0:06  Ein Wort
+0:15  Treffer
+0:26  Eingrenzen
+0:47  Index
+0:52  Kurz gemerkt
+
+== SCHRITTE ==
+1. „Suche“ öffnen, ein Wort eingeben, Eingabetaste. Mehrere Wörter müssen alle vorkommen. Nach den genauen Treffern folgen, niedriger bewertet, Wortstamm, ähnliche Schreibweisen und Teile von Wörtern.
+2. Die besten Treffer stehen oben, rechts die Bewertung. Das gefundene Wort ist hervorgehoben.
+3. Unter einem Treffer stehen bis zu vier Stellen im Film. Ein Klick öffnet den Betrachter und spielt ab dort.
+4. Über der Liste einen Bereich wählen, etwa „Titel“ oder „Gesprochener Text“; „Alles“ hebt ihn auf.
+5. Darunter nach Art, Dauer, Bildgröße und Format filtern. „Filter aufheben“ setzt alle zurück.
+6. Ein Minus direkt vor einem Wort schließt es aus: Karte -Oracle.
+7. Anführungszeichen halten eine Wortfolge zusammen: "Oracle Text".
+8. Der Schalter „Oracle-Text-Ausdruck“ gibt die Eingabe unverändert an Oracle Text weiter, etwa Hafen NEAR Lübeck.
+9. Rechts steht der Stand des Index. Er wird bei jedem Commit nachgeführt; „Abgleichen“ holt nach, was noch aussteht.
+
+== TASTEN ==
+Alt+5    Suche öffnen
+Eingabe  suchen; in der Trefferliste: ansehen
+↑ und ↓  in der Trefferliste blättern
+
+== GESPROCHENER TEXT ==
+0:01  Die Suche findet auch, was in den Filmen gesagt wird. So geht es.
+0:06  Ein Wort eingeben und die Eingabetaste drücken.
+0:10  Gesucht wird in Titeln, Schlagworten, Beschreibungen und im gesprochenen Text.
+0:15  Die besten Treffer stehen oben. Das gefundene Wort ist hervorgehoben.
+0:19  Darunter stehen die Stellen im Film. Ein Klick, und er spielt genau dort.
+0:26  Zurück in der Suche: Ein Bereich schränkt sie ein, zum Beispiel auf den Titel.
+0:31  Die Filter darunter trennen nach Art, Dauer, Bildgröße und Format.
+0:37  Ein Minus vor einem Wort schließt es aus.
+0:40  Anführungszeichen suchen genau diese Wortfolge.
+0:43  Für Kenner: Der Schalter rechts spricht direkt mit Oracle Text.
+0:47  Rechts steht, ob der Index bereit ist. Aktuell hält er sich von selbst.
+0:54  Viel Freude beim Finden! Im nächsten Video entsteht eine eigene Mediatabelle.
+
+== SIEHE AUCH ==
+E01 Rundgang
+E02 Filme ansehen
+E04 Mediatabelle anlegen
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.2; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Der Film im Bild läuft ohne eigenen Ton; seine Bilder kommen aus der Datei, nicht aus VLC.

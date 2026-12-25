@@ -1,0 +1,15 @@
+[
+ ["s00", "Filme laufen direkt aus der Datenbank. So bedienst du den Betrachter.", "Filme laufen direkt aus der Datenbank. So bedienst du den Betrachter."],
+ ["s10", "In der Bibliothek den Film wählen und auf Ansehen klicken. Ein Doppelklick geht auch.", "In der Bibliothek den Film wählen und auf „Ansehen“ klicken. Ein Doppelklick geht auch."],
+ ["s11", "Die Leertaste startet den Film und hält ihn wieder an.", "Die Leertaste startet den Film und hält ihn wieder an."],
+ ["s12", "Gelesen wird er stückweise aus der Datenbank, ohne Zwischendatei.", "Gelesen wird er stückweise aus der Datenbank, ohne Zwischendatei."],
+ ["s20", "Rechts stehen die Kapitel. Ein Klick springt an den Anfang des Kapitels.", "Rechts stehen die Kapitel. Ein Klick springt an den Anfang des Kapitels."],
+ ["s21", "Beim gesprochenen Text steht jeder Satz mit seiner Zeit. Auch er lässt sich anklicken.", "Beim gesprochenen Text steht jeder Satz mit seiner Zeit. Auch er lässt sich anklicken."],
+ ["s22", "Mit den Pfeiltasten geht es fünf Sekunden vor oder zurück.", "Mit den Pfeiltasten geht es fünf Sekunden vor oder zurück."],
+ ["s23", "Die Striche auf der Leiste sind die Kapitel. Auch ziehen geht.", "Die Striche auf der Leiste sind die Kapitel. Auch ziehen geht."],
+ ["s30", "Oben wechselst du die Fassung. Der Film läuft an derselben Stelle weiter.", "Oben wechselst du die Fassung. Der Film läuft an derselben Stelle weiter."],
+ ["s31", "F elf zeigt ihn im Vollbild, mit Escape geht es zurück.", "F11 zeigt ihn im Vollbild, mit Esc geht es zurück."],
+ ["s32", "Und das Tempo reicht von halb bis doppelt so schnell.", "Und das Tempo reicht von halb bis doppelt so schnell."],
+ ["s40", "Die Kamera hält ein Bild fest, als Datei oder als neue Fassung.", "Die Kamera hält ein Bild fest, als Datei oder als neue Fassung."],
+ ["s90", "Viel Freude beim Ansehen! Im nächsten Video durchsuchen wir alle Medien.", "Viel Freude beim Ansehen! Im nächsten Video durchsuchen wir alle Medien."]
+]

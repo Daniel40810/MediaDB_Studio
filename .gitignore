@@ -29,3 +29,7 @@ medien/f3check_*
 *~
 Thumbs.db
 .DS_Store
+
+# Kopien aus dem Chat und Zwischenstaende der Erklaervideos
+/Claude outputs/
+__pycache__/

@@ -1,0 +1,14 @@
+[
+ ["s00", "Media De Be Studio speichert Filme, Bilder und Dokumente in Orrakel. Hier kommt ein Rundgang.", "MediaDB_Studio speichert Filme, Bilder und Dokumente in Oracle. Hier kommt ein Rundgang."],
+ ["s10", "Oben auf Verbinden klicken, das Profil wählen, und du bist angemeldet.", "Oben auf „Verbinden“ klicken, das Profil wählen, und du bist angemeldet."],
+ ["s11", "Die Startseite zählt, was da ist. Grüne Punkte zeigen, dass alles bereit ist.", "Die Startseite zählt, was da ist. Grüne Punkte zeigen, dass alles bereit ist."],
+ ["s20", "Links stehen die sieben Module. Eine Mediatabelle legst du mit einem Assistenten an.", "Links stehen die sieben Module. Eine Mediatabelle legst du mit einem Assistenten an."],
+ ["s21", "Die Bibliothek listet jedes Medium, mit Vorschaubild und Beschreibung.", "Die Bibliothek listet jedes Medium, mit Vorschaubild und Beschreibung."],
+ ["s22", "Seine Fassungen liegen in der Datenbank, auf der Platte oder im Netz.", "Seine Fassungen liegen in der Datenbank, auf der Platte oder im Netz."],
+ ["s30", "Die Suche kennt auch den gesprochenen Text. Ein Klick auf die Zeit genügt.", "Die Suche kennt auch den gesprochenen Text. Ein Klick auf die Zeit genügt."],
+ ["s31", "Dann spielt der Betrachter den Film ab dieser Stelle, direkt aus der Datenbank.", "Dann spielt der Betrachter den Film ab dieser Stelle, direkt aus der Datenbank."],
+ ["s40", "Der Abgleich vergleicht die Ordner mit der Datenbank und zeigt, was neu ist.", "Der Abgleich vergleicht die Ordner mit der Datenbank und zeigt, was neu ist."],
+ ["s41", "Das Dashboard fasst zusammen: Bestand, Speicher und Zustand.", "Das Dashboard fasst zusammen: Bestand, Speicher und Zustand."],
+ ["s50", "Und das Protokoll unten zeigt jede Anweisung an Orrakel.", "Und das Protokoll unten zeigt jede Anweisung an Oracle."],
+ ["s90", "Viel Freude beim Entdecken! Im nächsten Video sehen wir uns Filme an.", "Viel Freude beim Entdecken! Im nächsten Video sehen wir uns Filme an."]
+]
