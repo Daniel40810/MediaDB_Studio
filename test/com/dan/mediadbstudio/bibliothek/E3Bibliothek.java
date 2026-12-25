@@ -166,6 +166,37 @@ public final class E3Bibliothek {
         return l;
     }
 
+    /** Die Spalten der Tabelle „Fassungen“, die gerade zu sehen sind. */
+    public static String spalten(Modul m) throws Exception {
+        List<String> l = new ArrayList<>();
+        SwingUtilities.invokeAndWait(() -> {
+            for (int i = 0; i < b(m).fassungenTabelle.getColumnCount(); i++) {
+                l.add(b(m).fassungenTabelle.getColumnName(i));
+            }
+        });
+        return String.join(", ", l);
+    }
+
+    /** Die Spalten der Tabelle „Fassungen“, in denen der Kopf oder ein Wert nicht ganz zu lesen ist (seit 0.14.3). */
+    public static List<String> gekuerzt(Modul m) throws Exception {
+        List<String> l = new ArrayList<>();
+        SwingUtilities.invokeAndWait(() -> {
+            javax.swing.JTable t = b(m).fassungenTabelle;
+            for (int i = 0; i < t.getColumnCount(); i++) {
+                int breite = t.getColumnModel().getColumn(i).getWidth();
+                int braucht = t.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(t, t.getColumnName(i),
+                        false, false, -1, i).getPreferredSize().width;
+                for (int z = 0; z < t.getRowCount(); z++) {
+                    braucht = Math.max(braucht, t.prepareRenderer(t.getCellRenderer(z, i), z, i).getPreferredSize().width);
+                }
+                if (braucht > breite) {
+                    l.add(t.getColumnName(i));
+                }
+            }
+        });
+        return l;
+    }
+
     /** Wie viele Zeilen die Schalter des Blatts „Fassungen“ gerade brauchen. */
     public static int schalterzeilen(Modul m) {
         java.util.Set<Integer> y = new java.util.TreeSet<>();

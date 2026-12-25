@@ -1,0 +1,13 @@
+[
+ ["s00", "Eigene Medien bekommen eine eigene Mediatabelle. Ein Assistent legt sie an.", "Eigene Medien bekommen eine eigene Mediatabelle. Ein Assistent legt sie an."],
+ ["s10", "Unter Mediatabellen öffnet der Knopf Neu den Assistenten.", "Unter „Mediatabellen“ öffnet der Knopf „Neu“ den Assistenten."],
+ ["s11", "Name und Titel genügen. Nach dem ersten Weiter liegt der Name fest.", "Name und Titel genügen. Nach dem ersten „Weiter“ liegt der Name fest."],
+ ["s20", "Titel, Art und Beschreibung hat jedes Medium von Haus aus.", "Titel, Art und Beschreibung hat jedes Medium von Haus aus."],
+ ["s21", "Dazu kommen eigene Spalten. Hier ist es der Ort, als Text.", "Dazu kommen eigene Spalten. Hier ist es der Ort, als Text."],
+ ["s22", "Eine Auswahl lässt nur die Werte zu, die du vorgibst.", "Eine Auswahl lässt nur die Werte zu, die du vorgibst."],
+ ["s30", "Die Vorschau zeigt jede Anweisung, bevor etwas entsteht.", "Die Vorschau zeigt jede Anweisung, bevor etwas entsteht."],
+ ["s40", "Noch ist alles ein Entwurf. Wer schließt, setzt ihn später aus der Liste fort.", "Noch ist alles ein Entwurf. Wer schließt, setzt ihn später aus der Liste fort."],
+ ["s41", "Anlegen baut drei Tabellen und alles, was dazugehört.", "„Anlegen“ baut drei Tabellen und alles, was dazugehört."],
+ ["s42", "Da ist die neue Mediatabelle, noch leer. Weitere Spalten gehen auch später.", "Da ist die neue Mediatabelle, noch leer. Weitere Spalten gehen auch später."],
+ ["s90", "Viel Erfolg beim Anlegen! Im nächsten Video kommen die ersten Medien hinein.", "Viel Erfolg beim Anlegen! Im nächsten Video kommen die ersten Medien hinein."]
+]

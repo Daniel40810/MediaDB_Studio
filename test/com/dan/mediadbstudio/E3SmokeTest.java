@@ -382,11 +382,18 @@ public final class E3SmokeTest {
                     + " Feldern", "[]", E3Bibliothek.auslegung(m, fenster[0], 1426, 640).toString());
             p.gleich("dort stehen die sieben Schalter des Blatts in zwei Zeilen", "2", String.valueOf(E3Bibliothek
                     .schalterzeilen(m)));
+            // seit 0.14.3: Hier schrumpften alle sieben Spalten der Tabelle, bis keine mehr zu lesen war
+            p.gleich("dort ist in der Tabelle der Fassungen kein Kopf und kein Wert gekürzt", "[]", E3Bibliothek.gekuerzt(m)
+                    .toString());
             D2Ansicht.bild(fenster[0].getRootPane(), "e3_bibliothek_klein.png", melder);
             p.gleich("schmales Fenster (1010 × 560): ebenso – die Schalter brechen um, das Blatt rollt", "[]",
                     E3Bibliothek.auslegung(m, fenster[0], 1010, 560).toString());
-            p.gleich("großes Fenster (1600 × 900): ebenso", "[]", E3Bibliothek.auslegung(m, fenster[0], 1600, 900)
-                    .toString());
+            p.gleich("großes Fenster (1600 × 900): ebenso, in der Tabelle ist höchstens der Ort gekürzt", "[] · true",
+                    E3Bibliothek.auslegung(m, fenster[0], 1600, 900) + " · " + List.of("Ort").containsAll(E3Bibliothek
+                            .gekuerzt(m)));
+            E3Bibliothek.auslegung(m, fenster[0], 2100, 900);
+            p.gleich("sehr breit (2100 × 900): alle sieben Spalten sind da, nichts ist gekürzt", "#, Bezeichnung, Haupt,"
+                    + " Speicherart, Ort, Typ, Größe · []", E3Bibliothek.spalten(m) + " · " + E3Bibliothek.gekuerzt(m));
         } finally {
             E3Bibliothek.schliessen(m, fenster[0]);
             v.schliessen();

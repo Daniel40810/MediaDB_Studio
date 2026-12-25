@@ -12,7 +12,7 @@
       "hoehe": 1080,
       "bildrate": 30,
       "sprache": "de",
-      "stand": "MediaDB_Studio 0.14.2",
+      "stand": "MediaDB_Studio 0.14.3",
       "erstellt": "2026-12-25",
       "schlagworte": [
         "Rundgang",
@@ -61,21 +61,21 @@
       "video": {
         "datei": "e01_mediadb_rundgang.mp4",
         "mime": "video/mp4",
-        "bytes": 18443772,
-        "sha256": "419d39659fbe20e2fdb309394e0ebd91c689c177770cba72b6532e23ec3b8b59"
+        "bytes": 18419148,
+        "sha256": "f1cb9ff77bf7ac35da4a506335755eb621dd865bbf2a8f0b125a3830ed96c300"
       },
       "beschreibung": {
         "datei": "e01_mediadb_rundgang.txt",
         "mime": "text/plain",
         "zeichensatz": "UTF-8",
         "bytes": 3473,
-        "sha256": "7db67c3bdc7f8c7005fe6233f5eafe45e626967aa737862510ae06d157acd528"
+        "sha256": "d55e5d52f4e66bbc548629868dc1e66da4422f0de3f4acbd9187a3df77b6d25b"
       },
       "ohne_stimme": {
         "datei": "e01_mediadb_rundgang_ohne_stimme.mp4",
         "mime": "video/mp4",
-        "bytes": 18360929,
-        "sha256": "13d8960a75e01b551e4d8a053717b2d50645fccfae07d7791eddf68b6156c13f"
+        "bytes": 18336305,
+        "sha256": "b95908310844aebf1133ea319cd690119d98ff0f36f2cd168becb8d0af44a777"
       }
     },
     {
@@ -87,7 +87,7 @@
       "hoehe": 1080,
       "bildrate": 30,
       "sprache": "de",
-      "stand": "MediaDB_Studio 0.14.2",
+      "stand": "MediaDB_Studio 0.14.3",
       "erstellt": "2026-12-25",
       "schlagworte": [
         "Betrachter",
@@ -133,21 +133,21 @@
       "video": {
         "datei": "e02_mediadb_filme_ansehen.mp4",
         "mime": "video/mp4",
-        "bytes": 17601785,
-        "sha256": "5708db715688a0275c0b8e16e18bb16c99b810059856e1913e4444ede1de878e"
+        "bytes": 17572772,
+        "sha256": "b89b1c21c2af0e41f4000bd57c8208667ea65f154cf6152bf2d60c468db11d57"
       },
       "beschreibung": {
         "datei": "e02_mediadb_filme_ansehen.txt",
         "mime": "text/plain",
         "zeichensatz": "UTF-8",
         "bytes": 3788,
-        "sha256": "805da287bc3c324ee93c2de4d1a25a38cc7cfd2c638cb275ea8ef48576029ce3"
+        "sha256": "50b24a8d1ed9c215c07b351765b4607eecfaab8f578995c631b662a90a7e1c9c"
       },
       "ohne_stimme": {
         "datei": "e02_mediadb_filme_ansehen_ohne_stimme.mp4",
         "mime": "video/mp4",
-        "bytes": 17524787,
-        "sha256": "e67c84b34e3c6b0478da2cbaca6bc8895b8ecfc354e5be7a5054b13460cfa65c"
+        "bytes": 17495774,
+        "sha256": "3639e83a183f748d14243793c4da6c39fb4bbe4984d5b2f3b0e8083d953bcccd"
       }
     },
     {
@@ -159,7 +159,7 @@
       "hoehe": 1080,
       "bildrate": 30,
       "sprache": "de",
-      "stand": "MediaDB_Studio 0.14.2",
+      "stand": "MediaDB_Studio 0.14.3",
       "erstellt": "2026-12-25",
       "schlagworte": [
         "Suche",
@@ -204,21 +204,92 @@
       "video": {
         "datei": "e03_mediadb_suchen.mp4",
         "mime": "video/mp4",
-        "bytes": 14518904,
-        "sha256": "c6fd50259ff55cd61eb70da7f925945da1ceb84f9d4edfbbc71d60bc014ea65e"
+        "bytes": 14551696,
+        "sha256": "708e6e98fe558158db397a0ea97a27404c922f229a67eb564dd368fb47c58ae9"
       },
       "beschreibung": {
         "datei": "e03_mediadb_suchen.txt",
         "mime": "text/plain",
         "zeichensatz": "UTF-8",
         "bytes": 3431,
-        "sha256": "fd8722a8ca23b1445aa2cb8cef24294ddb1566965e333e1676d54d6ddfd18e4a"
+        "sha256": "048b5ab94ffdbace624d159ba0652e6d3d6d413ab6c7931d4440923c61dfb3ec"
       },
       "ohne_stimme": {
         "datei": "e03_mediadb_suchen_ohne_stimme.mp4",
         "mime": "video/mp4",
-        "bytes": 14442391,
-        "sha256": "c4380f2b1bbcb03f08fd700ab198c0078d2b4bfccc531dfe11fb41abbc9c765f"
+        "bytes": 14475183,
+        "sha256": "3bef5b01cc4aff0191a1ede7e65f3929da78ce6188910bb7e189253209e5726d"
+      }
+    },
+    {
+      "id": "E04",
+      "titel": "Mediatabelle anlegen",
+      "staffel": "2 - Arbeiten",
+      "dauer_ms": 62700,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "MediaDB_Studio 0.14.3",
+      "erstellt": "2026-12-25",
+      "schlagworte": [
+        "Mediatabelle",
+        "Assistent",
+        "Entwurf",
+        "Eigene Spalten",
+        "Auswahl",
+        "DDL",
+        "Vorschau",
+        "Anlegen",
+        "MDB_TABELLEN",
+        "Tabellen",
+        "Sichten",
+        "Trigger"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 7455,
+          "titel": "Name und Titel"
+        },
+        {
+          "ab_ms": 16201,
+          "titel": "Eigene Spalten"
+        },
+        {
+          "ab_ms": 33061,
+          "titel": "Vorschau"
+        },
+        {
+          "ab_ms": 38544,
+          "titel": "Anlegen"
+        },
+        {
+          "ab_ms": 53102,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e04_mediadb_mediatabelle_anlegen.mp4",
+        "mime": "video/mp4",
+        "bytes": 9833797,
+        "sha256": "20e88b33d9b3c73c80189425f82d3fafa8dff0e210b876055091e165628692a4"
+      },
+      "beschreibung": {
+        "datei": "e04_mediadb_mediatabelle_anlegen.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3341,
+        "sha256": "361e0c17b560dad026a50b22b1c20edd35ab0e37bf284316f0f6968e448a5230"
+      },
+      "ohne_stimme": {
+        "datei": "e04_mediadb_mediatabelle_anlegen_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 9758008,
+        "sha256": "4e9c696193b7b356e6d8d1707ed0d5210ba27cc48de2083c0fa489da80d706e3"
       }
     }
   ]

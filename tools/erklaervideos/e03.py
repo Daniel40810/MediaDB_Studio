@@ -23,11 +23,11 @@ t=max(e,z)+.6; e=F.sprich(t,'s34'); F.kamera(t-.4,1.0,945,420,1.3); F.heb(t+.5,e
 t=e+.9; F.kapitel(t,'Index'); e=F.sprich(t,'s40'); F.kamera(t-.4,1.1,1060,590,1.4); F.heb(t+.2,e+.3,'index',6,.4)
 p1=e+.9; F.kamera(p1-.5,.8,*GANZ)
 ABSPANN=B.ende(p1,[(('Alt','5'),'öffnet die Suche'),(('−Wort',),'schließt ein Wort aus'),(('"…"',),'sucht genau diese Wortfolge')],'E04  ·  Mediatabelle anlegen')
-BESCHREIBUNG=dict(titel='Suchen',staffel='1 - Einstieg',stand='MediaDB_Studio 0.14.2',erstellt='2026-12-25',
+BESCHREIBUNG=dict(titel='Suchen',staffel='1 - Einstieg',stand='MediaDB_Studio 0.14.3',erstellt='2026-12-25',
  schlagworte=['Suche','Volltext','Oracle Text','Treffer','Bewertung','Fundstelle','Sprungmarken','Gesprochener Text','Bereich','Filter','Wortfolge','Index'],
  kurz=['Das Video sucht ein Wort in allen Medien, springt von einem Treffer an die Stelle im Film','und zeigt, wie sich die Suche mit Bereich, Filter, Minus und Anführungszeichen eingrenzen lässt.'],
  schritte=['„Suche“ öffnen, ein Wort eingeben, Eingabetaste. Mehrere Wörter müssen alle vorkommen. Nach den genauen Treffern folgen, niedriger bewertet, Wortstamm, ähnliche Schreibweisen und Teile von Wörtern.','Die besten Treffer stehen oben, rechts die Bewertung. Das gefundene Wort ist hervorgehoben.','Unter einem Treffer stehen bis zu vier Stellen im Film. Ein Klick öffnet den Betrachter und spielt ab dort.','Über der Liste einen Bereich wählen, etwa „Titel“ oder „Gesprochener Text“; „Alles“ hebt ihn auf.','Darunter nach Art, Dauer, Bildgröße und Format filtern. „Filter aufheben“ setzt alle zurück.','Ein Minus direkt vor einem Wort schließt es aus: Karte -Oracle.','Anführungszeichen halten eine Wortfolge zusammen: "Oracle Text".','Der Schalter „Oracle-Text-Ausdruck“ gibt die Eingabe unverändert an Oracle Text weiter, etwa Hafen NEAR Lübeck.','Rechts steht der Stand des Index. Er wird bei jedem Commit nachgeführt; „Abgleichen“ holt nach, was noch aussteht.'],
  tasten=[('Alt+5','Suche öffnen'),('Eingabe','suchen; in der Trefferliste: ansehen'),('↑ und ↓','in der Trefferliste blättern')],
  siehe=['E01 Rundgang','E02 Filme ansehen','E04 Mediatabelle anlegen'],
- nachweise=SCHLUSS+[FILM])
+ nachweise=schluss('MediaDB_Studio 0.14.3')+[FILM])
 if __name__=='__main__': B.zeig(p1)

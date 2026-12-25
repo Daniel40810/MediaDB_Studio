@@ -215,6 +215,21 @@ public final class Markenliste extends JPanel {
         return i >= 0 && i < zeilen.lagen.size() && zeilen.getVisibleRect().intersects(zeilen.lagen.get(i));
     }
 
+    /**
+     * Wie viele Punkte die breiteste Zeile rechts über das Blatt ragte, wenn ihr Satz der laufende und damit fett wäre;
+     * 0, wenn alle passen (für Prüfklassen).
+     */
+    int ueberhang() {
+        int mehr = 0;
+        FontMetrics fett = zeilen.getFontMetrics(zeilen.schrift().deriveFont(Font.BOLD));
+        for (List<String> satz : zeilen.umbrueche) {
+            for (String z : satz) {
+                mehr = Math.max(mehr, ZEITSPALTE + fett.stringWidth(z) - zeilen.getWidth());
+            }
+        }
+        return mehr;
+    }
+
     /** Das Blatt mit den Zeilen: Zeit links, Text daneben, umbrochen. */
     private final class Zeilen extends JComponent implements Scrollable {
 
@@ -283,8 +298,10 @@ public final class Markenliste extends JPanel {
             ausgelegtFuer = breite;
             lagen.clear();
             umbrueche.clear();
-            FontMetrics fm = getFontMetrics(schrift());
-            int zh = fm.getHeight() + 2;
+            // Der laufende Satz steht fett. Umbrochen wird deshalb jeder Satz nach der fetten Schrift: Er passt dann auch
+            // hervorgehoben, und die Zeilen springen nicht, wenn die Hervorhebung weiterwandert (seit 0.14.3)
+            FontMetrics fm = getFontMetrics(schrift().deriveFont(Font.BOLD));
+            int zh = getFontMetrics(schrift()).getHeight() + 2;
             int y = 2;
             for (Sprungmarke m : gezeigte()) {
                 List<String> u = Feldliste.umbrechen(fm, m.text(), Math.max(60, breite - ZEITSPALTE - 14));

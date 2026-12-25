@@ -143,6 +143,33 @@ public final class E2Zugang {
         }
     }
 
+    /**
+     * Klappt die Liste „Dauer“ auf, malt sie und vergleicht ihre häufigste Farbe mit der Fläche des Themas: „ja“, oder
+     * was stattdessen da ist (seit 0.14.3).
+     */
+    public static String listeImThema(Modul m) throws Exception {
+        String[] e = new String[1];
+        SwingUtilities.invokeAndWait(() -> {
+            com.dan.mediadbstudio.oberflaeche.Auswahlpille p = pille(m, "DAUER");
+            p.aufklappen();
+            javax.swing.JPopupMenu liste = p.liste();
+            java.awt.image.BufferedImage b = new java.awt.image.BufferedImage(liste.getWidth(), liste.getHeight(),
+                    java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = b.createGraphics();
+            liste.paint(g);
+            g.dispose();
+            liste.setVisible(false);
+            java.util.Map<Integer, Integer> zahl = new java.util.HashMap<>();
+            for (int c : b.getRGB(0, 0, b.getWidth(), b.getHeight(), null, 0, b.getWidth())) {
+                zahl.merge(c & 0xFFFFFF, 1, Integer::sum);
+            }
+            int da = java.util.Collections.max(zahl.entrySet(), java.util.Map.Entry.comparingByValue()).getKey();
+            int soll = com.dan.mediadbstudio.oberflaeche.Look.flaeche().getRGB() & 0xFFFFFF;
+            e[0] = da == soll ? "ja" : String.format("#%06X statt #%06X", da, soll);
+        });
+        return e[0];
+    }
+
     /** Setzt die Suchzeile, ohne zu suchen. */
     public static void tippe(Modul m, String text) throws Exception {
         SwingUtilities.invokeAndWait(() -> s(m).suchfeld.setText(text));

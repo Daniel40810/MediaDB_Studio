@@ -89,6 +89,12 @@ public final class BibliothekModul implements Modul {
     static final String[] BLAETTER = {"Kern", "Fassungen", "Marken", "Text"};
     private static final Object[] KOPF_LISTE = {"Kennung", "Titel", "Art", "Dauer", "Fassungen"};
     private static final Object[] KOPF_FASSUNGEN = {"#", "Bezeichnung", "Haupt", "Speicherart", "Ort", "Typ", "Größe"};
+    /** Spalten darin, die mitwachsen; unter {@code ORT_MINDESTENS} Punkten sagt der Ort nichts mehr. */
+    private static final int BEZEICHNUNG = 1;
+    private static final int ORT = 4;
+    private static final int ORT_MINDESTENS = 180;
+    /** Was in einem schmalen Blatt entfällt, in dieser Reihenfolge: Ort, Typ, Nummer, Größe, Haupt. */
+    private static final int[] ENTBEHRLICH = {ORT, 5, 0, 6, 2};
     private static final Object[] KOPF_MARKEN = {"Ab", "Art", "Text"};
     /** Bis zu dieser Größe holt die Bibliothek ein Bild als Vorschau. */
     public static final long VORSCHAU_BIS = 16L * 1024 * 1024;
@@ -875,7 +881,7 @@ public final class BibliothekModul implements Modul {
         stelltEin = true;
         try {
             fassungenTabelle.setData(KOPF_FASSUNGEN, fz);
-            breiten(fassungenTabelle, 44, 150, 66, 150, 310, 100, 84);
+            fassungenAuslegen();
             if (fz.length > 0) {
                 fassungenTabelle.getSelectionModel().setSelectionInterval(0, 0);
             }
@@ -1377,6 +1383,60 @@ public final class BibliothekModul implements Modul {
         }
     }
 
+    /**
+     * Verteilt die Breite der Tabelle „Fassungen“ (seit 0.14.3): Jede Spalte bekommt, was ihr Kopf und ihre Werte
+     * brauchen, der Ort den Rest. Ist das Blatt dafür zu schmal, entfallen Spalten, eine nach der anderen, bis die
+     * übrigen passen – was fehlt, steht darunter bei der gewählten Fassung. Vorher schrumpften alle sieben Spalten, bis
+     * keine mehr zu lesen war.
+     */
+    private void fassungenAuslegen() {
+        FTable t = fassungenTabelle;
+        if (t.getModel().getColumnCount() != KOPF_FASSUNGEN.length) {
+            return;
+        }
+        if (t.getColumnCount() != KOPF_FASSUNGEN.length) {
+            t.createDefaultColumnsFromModel();
+        }
+        int breite = t.getParent() == null ? 0 : t.getParent().getWidth();
+        if (breite <= 0) {
+            breiten(t, 44, 150, 66, 150, 310, 100, 84); // noch nicht ausgelegt: Der Rahmen meldet sich, wenn es so weit ist
+            return;
+        }
+        int[] b = new int[KOPF_FASSUNGEN.length];
+        int summe = 0;
+        for (int i = 0; i < b.length; i++) {
+            b[i] = bedarf(t, i);
+            if (i == ORT) {
+                b[i] = Math.min(b[i], ORT_MINDESTENS);
+            }
+            summe += b[i];
+        }
+        List<Integer> weg = new ArrayList<>();
+        for (int i : ENTBEHRLICH) {
+            if (summe > breite) {
+                weg.add(i);
+                summe -= b[i];
+            }
+        }
+        int gibtNach = weg.contains(ORT) ? BEZEICHNUNG : ORT;
+        b[gibtNach] = Math.max(40, b[gibtNach] + breite - summe);
+        breiten(t, b);
+        weg.sort(java.util.Comparator.reverseOrder());
+        for (int i : weg) {
+            t.removeColumn(t.getColumnModel().getColumn(i));
+        }
+    }
+
+    /** Was eine Spalte braucht, damit weder ihr Kopf noch einer ihrer Werte gekürzt wird. */
+    private static int bedarf(FTable t, int spalte) {
+        int b = t.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(t,
+                t.getColumnModel().getColumn(spalte).getHeaderValue(), false, false, -1, spalte).getPreferredSize().width;
+        for (int z = 0; z < t.getRowCount(); z++) {
+            b = Math.max(b, t.prepareRenderer(t.getCellRenderer(z, spalte), z, spalte).getPreferredSize().width);
+        }
+        return b + 6;
+    }
+
     private void blattZeigen(String name) {
         blattVorn = name;
         karten.show(stapel, name);
@@ -1507,6 +1567,12 @@ public final class BibliothekModul implements Modul {
         fassungenRahmen.setOpaque(false);
         fassungenRahmen.add(fassungenTabelle.getTableHeader(), BorderLayout.NORTH);
         fassungenRahmen.add(fassungenTabelle, BorderLayout.CENTER);
+        fassungenRahmen.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                fassungenAuslegen();
+            }
+        });
         fassungenStapel.add(fassungKnoepfe);
         fassungenStapel.add(fassungenRahmen);
         fassungenStapel.add(new Abschnitt("Gewählte Fassung", fassungFelder));

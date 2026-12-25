@@ -1,0 +1,62 @@
+KENNUNG: E04
+TITEL: Mediatabelle anlegen
+REIHE: MediaDB_Studio - Erklärvideos
+STAFFEL: 2 - Arbeiten
+DATEI: e04_mediadb_mediatabelle_anlegen.mp4
+DATEI_OHNE_STIMME: e04_mediadb_mediatabelle_anlegen_ohne_stimme.mp4
+DAUER: 1:03
+DAUER_S: 62.7
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: MediaDB_Studio 0.14.3
+ERSTELLT: 2026-12-25
+SCHLAGWORTE: Mediatabelle, Assistent, Entwurf, Eigene Spalten, Auswahl, DDL, Vorschau, Anlegen, MDB_TABELLEN, Tabellen, Sichten, Trigger
+
+== KURZBESCHREIBUNG ==
+Das Video legt mit dem Assistenten die Mediatabelle FOTO an: Name und Titel, zwei eigene Spalten,
+die Vorschau der Anweisungen und das Anlegen.
+
+== KAPITEL ==
+0:00  Vorspann
+0:07  Name und Titel
+0:16  Eigene Spalten
+0:33  Vorschau
+0:38  Anlegen
+0:53  Kurz gemerkt
+
+== SCHRITTE ==
+1. „Mediatabellen“ öffnen und auf „Neu …“ klicken.
+2. Name (höchstens 20 Zeichen aus A–Z, 0–9 und _), Titel und auf Wunsch eine Beschreibung eintragen, dann „Weiter“. Damit steht der Entwurf im Katalog, und der Name liegt fest.
+3. Eigene Spalten eintragen: Name, Titel, Art (Text, Zahl, Datum, Ja/Nein, Auswahl), dazu die Länge oder die Werte der Auswahl, getrennt durch |. „Übernehmen“ nimmt die Spalte in die Liste, „Nach oben“ und „Nach unten“ ordnen sie.
+4. „Weiter“ zeigt die Vorschau: jede Anweisung, die ausgeführt wird.
+5. „Weiter“ und „Anlegen“. Es entstehen drei Tabellen, zwei Sichten, drei Sequenzen und die Trigger, dazu die Indizes für die Suche.
+6. Wer vorher schließt, findet den Entwurf in der Liste und setzt ihn mit „Fortsetzen …“ fort.
+7. Später kommen mit „Spalte hinzufügen …“ weitere Spalten dazu. Pflicht können sie nur sein, solange die Mediatabelle leer ist.
+
+== TASTEN ==
+Alt+2  Mediatabellen öffnen
+
+== GESPROCHENER TEXT ==
+0:01  Eigene Medien bekommen eine eigene Mediatabelle. Ein Assistent legt sie an.
+0:07  Unter „Mediatabellen“ öffnet der Knopf „Neu“ den Assistenten.
+0:11  Name und Titel genügen. Nach dem ersten „Weiter“ liegt der Name fest.
+0:16  Titel, Art und Beschreibung hat jedes Medium von Haus aus.
+0:20  Dazu kommen eigene Spalten. Hier ist es der Ort, als Text.
+0:26  Eine Auswahl lässt nur die Werte zu, die du vorgibst.
+0:33  Die Vorschau zeigt jede Anweisung, bevor etwas entsteht.
+0:38  Noch ist alles ein Entwurf. Wer schließt, setzt ihn später aus der Liste fort.
+0:43  „Anlegen“ baut drei Tabellen und alles, was dazugehört.
+0:47  Da ist die neue Mediatabelle, noch leer. Weitere Spalten gehen auch später.
+0:54  Viel Erfolg beim Anlegen! Im nächsten Video kommen die ersten Medien hinein.
+
+== SIEHE AUCH ==
+E01 Rundgang
+E05 Medien anlegen
+
+== NACHWEISE ==
+Bilder: MediaDB_Studio 0.14.3; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)
+vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.
+Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.
+Das Anlegen ist nachgespielt: Der Mitschnitt liest nur. Die Anweisungen in der Vorschau sind die der Mediatabelle ERKLAERVIDEO,
+mit Namen, Titel und eigenen Spalten von FOTO. In der Datenbank ist beim Dreh nichts entstanden.

@@ -23,6 +23,7 @@ import com.dan.mediadbstudio.modul.Modulleiste;
 import com.dan.mediadbstudio.oberflaeche.Ampel;
 import com.dan.mediadbstudio.oberflaeche.Befehlsleiste;
 import com.dan.mediadbstudio.oberflaeche.Glyphe;
+import com.dan.mediadbstudio.oberflaeche.Look;
 import com.dan.mediadbstudio.oberflaeche.Statuszeile;
 import com.dan.mediadbstudio.protokoll.Protokoll;
 import com.dan.mediadbstudio.protokoll.ProtokollAnsicht;
@@ -733,6 +734,7 @@ public final class Hauptfenster {
         }
         Thema t = Thema.aktuell();
         Faerber.fenster(frame, t);
+        Look.menues();
         if (menue != null) {
             menue.bauen();
         }

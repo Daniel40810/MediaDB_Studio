@@ -16,6 +16,7 @@ Baut die Videos in `docs/videos/`. Nichts davon gehört zum Programm; `build.xml
 | E01 Rundgang | `e01_mediadb_rundgang` | 1:07 |
 | E02 Filme ansehen | `e02_mediadb_filme_ansehen` | 1:02 |
 | E03 Suchen | `e03_mediadb_suchen` | 1:02 |
+| E04 Mediatabelle anlegen | `e04_mediadb_mediatabelle_anlegen` | 1:03 |
 
 `stand.py e01 12.5` malt ein einzelnes Bild. Einen Abschnitt neu: `bauen.py e01 NAME 4`. Was die Drehbücher teilen, steht in `helfer.py`.
 
@@ -35,6 +36,10 @@ Beim Filmen antwortet `Abspieler.java` aus dieser Datei. Fehlt dort eine Antwort
 **Filme im Film:** Die Bilder eines Films holt `Inhalte.java` aus den Projekten nebenan (`docs/videos`) und die Standbilder aus
 `medien/standbilder`. Statt VLC spielt `Bildabspieler.java`: Er liest den Film aus demselben Strom, zerlegt ihn mit `ffmpeg` und zeigt
 Bild für Bild im Takt der Aufnahme. Einen eigenen Ton hat er dabei nicht. Java und VLC im Umgebungscheck sind die aus dem Mitschnitt.
+
+**Schreiben im Film:** Der Mitschnitt liest nur. Wo ein Film etwas anlegt, spielt `Katalogspiel.java` die Aufrufe des Katalogs nach:
+Es nimmt entgegen, was das Studio schickt, und antwortet danach mit dem neuen Stand. In der Datenbank entsteht dabei nichts; die
+Beschreibung des Films sagt es unter `NACHWEISE`.
 
 **Die Regie** (`Regie.java`) startet das Studio mit leeren Einstellungen und bedient es mit Maus und Tastatur. Einige Stellen erreicht
 sie über Zugänge der Prüfklassen unter `test/`.

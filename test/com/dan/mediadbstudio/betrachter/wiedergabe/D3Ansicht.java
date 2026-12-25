@@ -103,6 +103,9 @@ public final class D3Ansicht {
         p.pruefe("umgeschaltet auf „Gesprochener Text“: drei Zeilen, die dritte läuft", !ml.zeigtKapitel()
                 && ml.zeilen().size() == 3 && ml.laufend() == 2 && ml.laufendeImBlick(), ml.zeilen().size()
                 + " Zeilen · laufend " + ml.laufend());
+        // seit 0.14.3: Umbrochen war nach der normalen Schrift, der laufende Satz steht aber fett
+        p.gleich("jeder Satz passt auch fett in die Liste, also auch, wenn er gerade läuft", "0", String.valueOf(ml
+                .ueberhang()));
         String aus = v[0].flaeche().untertitel();
         SwingUtilities.invokeAndWait(() -> v[0].springe(33_000));
         D2Ansicht.taste(v[0], KeyEvent.VK_U);

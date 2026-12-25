@@ -627,6 +627,10 @@ public final class F3SmokeTest {
                 + " · " + letztes(E2Zugang.pillen(suche)) + " · " + E2Zugang.kennungen(suche) + " · " + (E2Zugang.suchen(
                 suche) - gesucht));
 
+        // seit 0.14.3: Aufklappende Listen waren hell, weil niemand Look.menues() rief
+        p.gleich("eine aufgeklappte Liste malt in den Farben des Themas, auch nach einem Themenwechsel", "ja · ja · ja",
+                E2Zugang.listeImThema(suche) + " · " + mitThema(h, suche, "Labor") + " · " + mitThema(h, suche, "Nautik"));
+
         // Abgleich und Umlagern
         dashboard(h, d);
         F3Zugang.balkenKlick(d, "ORDNER", "VIDEOS_ORD");
@@ -663,6 +667,11 @@ public final class F3SmokeTest {
     }
 
     /** Holt das Dashboard wieder nach vorn und wartet, bis es gelesen hat. */
+    private static String mitThema(Hauptfenster h, Modul suche, String thema) throws Exception {
+        SwingUtilities.invokeAndWait(() -> h.befehle().finde("thema." + thema.toLowerCase(java.util.Locale.ROOT)).ausfuehren());
+        return E2Zugang.listeImThema(suche);
+    }
+
     private static void dashboard(Hauptfenster h, Modul d) throws Exception {
         int vorher = F3Zugang.lesungen(d);
         SwingUtilities.invokeAndWait(() -> h.befehle().finde("modul.dashboard").ausfuehren());

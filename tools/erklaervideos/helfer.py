@@ -43,5 +43,7 @@ class Buch:
         F.szene(p1,p1+ab,blende(lambda s,a:s.ansicht(a),lambda s,a:aus(s,a-p1-ab*.55,a,99),ab)); F.szene(p1+ab,schluss,lambda s,t,a,d:aus(s,a-p1-ab*.55,a,schluss-p1-ab*.55))
         F.fertig(math.ceil(schluss*FPS)/FPS); return p1
     def zeig(self,p1): F=self.F; print('Dauer %.2f'%F.dauer,[(round(a,1),n) for a,n in F.kap],'Abspann %.1f'%p1)
-SCHLUSS=['Bilder: MediaDB_Studio 0.14.2; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)','vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.','Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.','Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.']
+def schluss(stand):
+    """Die Nachweise am Ende der Beschreibung, mit dem Stand des Programms, das zu sehen ist."""
+    return ['Bilder: '+stand+'; die Antworten der Datenbank sind ein Mitschnitt aus dem Schema MEDIADB (Oracle Database 21c)','vom 25.12.2026. Zu sehen sind Erklärvideos von CTX Studio, GeoTIFF Studio, Oracle_Developer und ORD_Studio.','Musik: Walzer für Violine und Klavier, für diese Videos komponiert; eingespielt mit FluidSynth und MuseScore_General.','Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.']
 FILM='Der Film im Bild läuft ohne eigenen Ton; seine Bilder kommen aus der Datei, nicht aus VLC.'
